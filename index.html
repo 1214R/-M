@@ -1632,8 +1632,14 @@ body { background-color:#d1d5db; font-family:"PingFang SC","Microsoft YaHei",sys
 .app-container.fs-on { height:calc(100dvh - var(--fs-top) - var(--fs-bottom)) !important; top:var(--fs-top); }
 /* body 原本把 #app 垂直居中；内容区变矮后会整体下移，全屏时改成贴顶 */
 body.fs-active { align-items:flex-start !important; justify-content:flex-start !important; }
-.fs-bar { position:fixed; left:0; right:0; z-index:50; box-sizing:border-box; display:flex; align-items:center;
-          gap:10px; padding:0 18px; background:var(--color-bg); color:var(--color-text);
+/* #app 的淡入动画会自成一「层」：不提权的话，里面再高的 z-index 也压不住页面里铺满的弹层，
+   阅读室、弹窗一开就把上下状态栏吞掉，退出按钮自然按不到。全屏时把整个根容器提到最上层。 */
+body.fs-active #app { position:relative; z-index:9998; }
+/* 阅读室这类视图直接挂在 #app 下（不在被下推的 app-container 里），
+   全屏时会从屏幕 0 开始，header 连同左上返回键被顶栏盖住。这里让它们也避让上下条。 */
+body.fs-active #app > .absolute.inset-0 { top:var(--fs-top) !important; bottom:var(--fs-bottom) !important; }
+.fs-bar { position:fixed; left:0; right:0; z-index:10000; box-sizing:border-box; display:flex; align-items:center;
+          gap:10px; padding:0 18px; background:var(--color-bg); color:var(--color-text); pointer-events:auto;
           border-color:var(--color-border); transition:none;
           font-family:"Noto Serif SC",'Noto Serif SC Offline',"Songti SC",serif; user-select:none; }
 .fs-bar.top { top:0; height:var(--fs-top);
@@ -2485,6 +2491,7 @@ html.dark.theme-xinghua .music-page {
 .mc-lib-tip { font-size:9.5px; color:var(--color-muted); line-height:1.7; }
 .mc-lib-chips, .mc-chips { display:flex; gap:6px; flex-wrap:wrap; }
 .mc-chips.off { opacity:.42; }
+.mc-rate-off { opacity:.42; }
 .mc-lib-chips button, .mc-chips button { font-size:9.5px; padding:5px 11px; border-radius:999px;
       cursor:pointer; border:1px solid var(--color-border); background:transparent; color:var(--color-muted); }
 .mc-lib-chips button.on, .mc-chips button.on { color:var(--color-bg); background:var(--color-accent);
@@ -3739,8 +3746,10 @@ html.dark textarea, html.dark input { color: #ffffff !important; caret-color: #f
 .mens-cell:active { background:var(--color-bg); }
 .mens-cell.period { background:var(--menstrual-primary); color:#fff; font-weight:600; box-shadow:0 3px 10px var(--menstrual-primary-ring); }
 .mens-cell.period-outside { background:var(--menstrual-primary); color:#fff; opacity:.45; font-weight:600; }
-.mens-cell.predict { background:var(--menstrual-primary-soft); color:var(--menstrual-primary); font-weight:600; }
-.mens-cell.predict-outside { background:var(--menstrual-primary-soft); color:var(--menstrual-primary); opacity:.5; }
+.mens-cell.predict { background:var(--menstrual-primary-soft); color:var(--menstrual-primary); font-weight:600;
+                     box-shadow:inset 0 0 0 1.5px var(--menstrual-primary); }
+.mens-cell.predict-outside { background:var(--menstrual-primary-soft); color:var(--menstrual-primary); opacity:.5;
+                             box-shadow:inset 0 0 0 1px var(--menstrual-primary); }
 .mens-cell.predict .mens-dot, .mens-cell.period .mens-dot { background:#fff; }
 .mens-dot { position:absolute; bottom:5px; left:50%; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:var(--menstrual-primary); }
 .mens-cell.today { outline:1.5px solid var(--menstrual-primary); outline-offset:-1.5px; }
@@ -3748,6 +3757,8 @@ html.dark textarea, html.dark input { color: #ffffff !important; caret-color: #f
 .mens-summary-card { flex:1; background:var(--color-surface); border:1px solid var(--color-border); border-radius:14px; padding:12px; display:flex; flex-direction:column; align-items:center; gap:4px; }
 .mens-summary-num { font-family:'Noto Serif SC','Noto Serif SC Offline',serif; font-size:22px; font-weight:400; color:var(--menstrual-primary); line-height:1; }
 .mens-summary-lbl { font-size:10px; color:var(--color-muted); letter-spacing:.08em; }
+.mens-summary-jump { cursor:pointer; }
+.mens-summary-jump:active { background:var(--menstrual-primary-soft); }
 .mens-legend { display:flex; align-items:center; gap:12px; padding:6px 16px 12px; flex-shrink:0; }
 .mens-legend-item { display:flex; align-items:center; gap:5px; font-size:10px; color:var(--color-muted); }
 .mens-legend-dot { width:9px; height:9px; border-radius:50%; }
@@ -4788,10 +4799,10 @@ html.dark[class*="theme-"] .home-sub { color:var(--home-ink-soft) !important; }
 
 html[class*="theme-"] [class*="bg-bg/30"] { background-color:transparent !important; }
 
-/* ================= [MOD-24] 首页重做：两页左右滑 ================= */
+/* ================= [MOD-24] 首页重做：三页左右滑 ================= */
 .hp-root { padding:0 !important; }
-.hp-track { display:flex; width:200%; height:100%; transition:transform .38s cubic-bezier(.3,.9,.35,1); }
-.hp-page { width:50%; height:100%; flex-shrink:0; padding:12px 18px 34px; display:flex; flex-direction:column; overflow-y:auto; scrollbar-width:none; }
+.hp-track { display:flex; width:300%; height:100%; transition:transform .38s cubic-bezier(.3,.9,.35,1); }
+.hp-page { width:33.3333%; height:100%; flex-shrink:0; padding:12px 18px 34px; display:flex; flex-direction:column; overflow-y:auto; scrollbar-width:none; }
 .hp-page::-webkit-scrollbar { display:none; }
 
 /* 顶部两个头像 */
@@ -5287,6 +5298,485 @@ html.dark .hr-cell.bond .hr-cell-v, .dark .hr-cell.bond .hr-cell-v { color:var(-
                font-family:"Noto Serif SC",'Noto Serif SC Offline',"Songti SC","STSong",serif; font-weight:600; line-height:1.25; }
 .hp-top-sub  { font-size:12px; letter-spacing:.2em; text-indent:.2em; color:var(--color-muted);
                margin-top:8px; line-height:1.4; }
+
+/* ================= [MOD-25] 第三面：两端时间 · 链接程度 · 朋友圈 ================= */
+.hp3-hd { display:flex; align-items:center; justify-content:center; gap:10px; margin:2px 0 10px; flex-shrink:0; }
+.hp3-hd i { width:24px; height:1px; background:var(--color-border); opacity:.9; }
+.hp3-hd span { font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+               font-size:11px; letter-spacing:.26em; color:var(--color-muted); }
+.hp3-hd em { font-style:normal; font-size:8px; color:var(--color-accent); opacity:.6; }
+
+/* 时间卡：左边我（本地准确），右边他（随机时差） */
+.hp3-card { background:var(--color-surface); border:1px solid var(--color-border); border-radius:16px;
+            padding:10px 12px 9px; box-shadow:0 2px 10px rgba(0,0,0,.03); flex-shrink:0;
+            position:relative; overflow:hidden; }
+.dark .hp3-card { box-shadow:0 2px 14px rgba(0,0,0,.28); }
+.hp3-card::before, .hp3-link::before {
+    content:''; position:absolute; left:0; right:0; top:0; height:62%; pointer-events:none;
+    background:
+      radial-gradient(72% 62% at 14% 0%, rgba(139,124,246,.055), transparent 72%),
+      linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,0));
+}
+.dark .hp3-card::before, .dark .hp3-link::before {
+    background:
+      radial-gradient(72% 62% at 14% 0%, rgba(167,139,250,.09), transparent 72%),
+      linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,0));
+}
+.hp3-card::after, .hp3-link::after {
+    content:''; position:absolute; bottom:4px; left:50%; transform:translateX(-50%);
+    width:34px; height:1px; pointer-events:none;
+    background:linear-gradient(90deg, transparent, var(--color-border), transparent); opacity:.85;
+}
+.hp3-orn { position:absolute; inset:7px; border-radius:11px; pointer-events:none; opacity:.78;
+    background:
+      linear-gradient(var(--color-border),var(--color-border)) left top/9px 2px no-repeat,
+      linear-gradient(var(--color-border),var(--color-border)) left top/2px 9px no-repeat,
+      linear-gradient(var(--color-border),var(--color-border)) right top/9px 2px no-repeat,
+      linear-gradient(var(--color-border),var(--color-border)) right top/2px 9px no-repeat,
+      linear-gradient(var(--color-border),var(--color-border)) left bottom/9px 2px no-repeat,
+      linear-gradient(var(--color-border),var(--color-border)) left bottom/2px 9px no-repeat,
+      linear-gradient(var(--color-border),var(--color-border)) right bottom/9px 2px no-repeat,
+      linear-gradient(var(--color-border),var(--color-border)) right bottom/2px 9px no-repeat;
+}
+.hp3-cap { display:flex; align-items:center; justify-content:center; gap:9px;
+           font-size:9px; letter-spacing:.24em; color:var(--color-muted); opacity:.8; margin-bottom:7px; }
+.hp3-cap i { width:26px; height:1px; background:linear-gradient(90deg,transparent,var(--color-border)); }
+.hp3-cap i:last-child { transform:rotate(180deg); }
+.hp3-cap span { font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+                font-size:9.5px; letter-spacing:.22em; white-space:nowrap; }
+.hp3-times { display:flex; align-items:stretch; position:relative; }
+.hp3-bridge { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+              display:flex; flex-direction:column; align-items:center; gap:4px; z-index:2; }
+.hp3-bridge i { width:1px; height:12px; background:linear-gradient(180deg,var(--color-border),transparent); }
+.hp3-bridge i:last-child { transform:rotate(180deg); }
+.hp3-bridge em { font-style:normal; font-size:7px; line-height:1; color:var(--color-accent);
+                 background:var(--color-surface); opacity:.8; }
+.hp3-time { flex:1; min-width:0; text-align:center; }
+.hp3-time + .hp3-time { border-left:1px solid var(--color-border); }
+.hp3-lab { display:flex; align-items:center; justify-content:center; gap:5px;
+           font-size:9px; letter-spacing:.16em; color:var(--color-muted); }
+.hp3-mini { display:inline-flex; align-items:center; justify-content:center; font-style:normal;
+            line-height:1; flex:none; color:var(--color-muted); opacity:.72; }
+.hp3-mini svg { width:11px; height:11px; display:block; }
+.hp3-mini.tiny svg { width:9px; height:9px; }
+.hp3-cap .hp3-mini { opacity:.62; }
+.hp3-link-cap > span { display:inline-flex; align-items:center; gap:6px; }
+.hp3-h-star { position:absolute; top:50%; transform:translateY(-50%); width:8px; height:8px;
+              color:var(--color-accent); opacity:.5; flex:none; }
+.hp3-h-star svg { width:100%; height:100%; display:block; }
+.hp3-h-star.l { left:37px; }
+.hp3-h-star.r { right:37px; }
+.hp3-num { font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif; font-weight:600;
+           font-size:23px; letter-spacing:.04em; color:var(--color-text); line-height:1.15; margin:3px 0 2px;
+           font-variant-numeric:tabular-nums; white-space:nowrap; }
+.hp3-num small { font-size:11px; font-weight:400; opacity:.42; letter-spacing:0; margin-left:2px; }
+.hp3-sub { font-size:9px; letter-spacing:.06em; color:var(--color-muted); opacity:.85; white-space:nowrap; }
+.hp3-diff { margin-top:8px; padding-top:7px; border-top:1px dashed var(--color-border);
+            text-align:center; font-size:9px; letter-spacing:.1em; color:var(--color-muted); }
+
+/* 链接程度：五颗细描边爱心 */
+.hp3-link { margin-top:9px; background:var(--color-surface); border:1px solid var(--color-border);
+            border-radius:16px; padding:9px 12px 12px; flex-shrink:0;
+            position:relative; overflow:hidden; }
+.hp3-link-cap { display:flex; align-items:center; justify-content:space-between;
+                padding:0 8px; font-size:9px; letter-spacing:.2em; color:var(--color-muted); }
+.hp3-link-cap b { font-weight:400; opacity:.65; letter-spacing:.04em; }
+.hp3-link-cap b::before { content:'✦'; font-style:normal; font-size:7px; margin-right:5px;
+                          color:var(--color-accent); opacity:.75; }
+.hp3-hearts { display:flex; justify-content:center; gap:9px; margin:8px 0 6px; position:relative; }
+.hp3-hearts::before, .hp3-hearts::after {
+    content:''; position:absolute; top:50%; transform:translateY(-50%);
+    width:30px; height:1px; pointer-events:none;
+    background:linear-gradient(90deg,transparent,var(--color-border)); opacity:.9;
+}
+.hp3-hearts::before { left:1px; }
+.hp3-hearts::after { right:1px; transform:translateY(-50%) rotate(180deg); }
+.hp3-hearts .hp3-heart { width:15px; height:15px; color:var(--color-border) !important; flex:none; }
+.hp3-hearts .hp3-heart.on { color:var(--color-accent) !important; }
+.hp3-heart svg { width:100%; height:100%; display:block; }
+.hp3-lv { text-align:center; font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+          font-size:13px; letter-spacing:.24em; color:var(--color-text); }
+.hp3-lv::before, .hp3-lv::after { content:''; display:inline-block; width:4px; height:4px;
+    border:1px solid var(--color-border); transform:rotate(45deg); vertical-align:middle;
+    margin:0 11px 1px; opacity:.85; }
+.hp3-lv i { font-style:normal; font-size:9px; letter-spacing:.16em; color:var(--color-muted); margin-right:8px; }
+.hp3-lv-desc { text-align:center; font-size:9px; line-height:1.6; color:var(--color-muted); opacity:.85; margin-top:3px; }
+
+/* 朋友圈：仿微信的时间流，但用站内白卡细边 */
+.hp3-mom-hd { display:flex; align-items:center; gap:9px; margin:17px 0 10px; flex-shrink:0; }
+.hp3-mom-hd i { flex:1; height:1px; background:var(--color-border); }
+.hp3-mom-hd span { font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+                   font-size:11px; letter-spacing:.24em; color:var(--color-muted); white-space:nowrap; }
+.mm-cover { position:relative; z-index:2; height:118px; border-radius:16px 16px 0 0;
+            border:1px solid var(--color-border); border-bottom:none;
+            background:linear-gradient(160deg, var(--color-surface), var(--color-bg)); flex-shrink:0; }
+.mm-cover-art { position:absolute; inset:0; border-radius:16px 16px 0 0; overflow:hidden;
+                color:var(--color-muted); opacity:.30; }
+.mm-cover-art svg { width:100%; height:100%; display:block; }
+.mm-cover-foot { position:absolute; z-index:3; right:12px; bottom:-19px; display:flex; align-items:flex-end; gap:9px; }
+.mm-cover-name { font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+                 font-size:11px; letter-spacing:.14em; color:var(--color-text); padding-bottom:24px;
+                 text-shadow:0 1px 2px var(--color-surface); }
+.mm-av { width:42px; height:42px; border-radius:9px; overflow:hidden; flex:none;
+         border:2px solid var(--color-surface); background:var(--color-bg); }
+.mm-av img { width:100%; height:100%; object-fit:cover; display:block; }
+.mm-av-txt { width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+             font-size:15px; color:var(--color-muted); }
+.mm-cover-sub { padding:26px 12px 11px; border:1px solid var(--color-border); border-top:none;
+                border-radius:0 0 16px 16px; background:var(--color-surface);
+                font-size:9px; letter-spacing:.1em; color:var(--color-muted); text-align:right; flex-shrink:0; }
+
+.mm-list { margin-top:13px; }
+.mm-item { background:var(--color-surface); border:1px solid var(--color-border); border-radius:16px;
+           padding:12px 12px 10px; margin-bottom:11px; position:relative; }
+.mm-row { display:flex; gap:9px; align-items:flex-start; }
+.mm-item .mm-av { width:32px; height:32px; border-radius:8px; border-width:1px; }
+.mm-item .mm-av-txt { font-size:12px; }
+.mm-body { flex:1; min-width:0; }
+.mm-name { font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+           font-size:11.5px; letter-spacing:.1em; color:var(--color-text); }
+.mm-src { display:inline-block; margin-left:7px; padding:1px 6px; border-radius:999px;
+          border:1px solid var(--color-border); font-family:-apple-system,"Noto Sans CJK SC",sans-serif;
+          font-size:8.5px; letter-spacing:.06em; color:var(--color-muted); vertical-align:middle; }
+.mm-he-note { display:flex; align-items:flex-start; gap:10px; padding:13px 12px; margin-bottom:4px;
+              border:1px solid var(--color-border); border-radius:11px; background:var(--color-bg); }
+.mm-he-note i { font-style:normal; font-size:10px; color:var(--color-muted); padding-top:2px; }
+.mm-he-note span { font-size:10.5px; line-height:1.85; color:var(--color-muted); }
+.mm-he-note b { font-weight:400; color:var(--color-text); }
+.mm-he-note em { font-style:normal; color:var(--color-text); opacity:.78; }
+.mm-auto-img { width:100%; margin:2px 0 4px; padding:7px 10px; display:flex; align-items:center; gap:8px;
+               border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg);
+               font-family:inherit; font-size:10px; letter-spacing:.06em; color:var(--color-muted); cursor:pointer; }
+.mm-auto-img i { width:9px; height:9px; border-radius:50%; border:1px solid var(--color-border); flex:none; }
+.mm-auto-img.on i { background:var(--color-accent); border-color:var(--color-accent); }
+.mm-auto-img b { margin-left:auto; font-weight:400; font-size:9px; opacity:.7; }
+.ib-cap b { font-weight:400; color:var(--color-text); }
+.ib-size { position:absolute; left:3px; bottom:3px; padding:1px 4px; border-radius:5px;
+           background:rgba(0,0,0,.42); color:#fff; font-size:8px; letter-spacing:.04em; z-index:2; }
+.mm-text { font-size:11.5px; line-height:1.75; color:var(--color-text); margin-top:5px;
+           word-break:break-word; white-space:pre-wrap; }
+.mm-pic { margin-top:9px; height:104px; border-radius:10px; overflow:hidden;
+          border:1px solid var(--color-border); background:var(--color-bg);
+          display:flex; align-items:center; justify-content:center; color:var(--color-muted); }
+.mm-pic-art { width:100%; height:100%; opacity:.52; }
+.mm-pic-art svg { width:100%; height:100%; display:block; }
+.mm-meta { display:flex; align-items:center; justify-content:space-between; margin-top:9px; }
+.mm-time { font-size:9px; letter-spacing:.06em; color:var(--color-muted); opacity:.85; }
+.mm-more { width:26px; height:18px; border-radius:6px; border:1px solid var(--color-border);
+           background:var(--color-bg); display:flex; align-items:center; justify-content:center;
+           gap:3px; cursor:pointer; flex:none; }
+.mm-more b { width:3px; height:3px; border-radius:50%; background:var(--color-muted); }
+.mm-more.on { background:var(--color-border); }
+.mm-actions { position:absolute; right:12px; top:38px; z-index:5; display:flex; gap:6px;
+              padding:6px; border-radius:10px; background:var(--color-surface);
+              border:1px solid var(--color-border); box-shadow:0 4px 16px rgba(0,0,0,.12); }
+.mm-act { padding:5px 10px; border-radius:7px; font-size:10px; letter-spacing:.08em;
+          color:var(--color-text); cursor:pointer; white-space:nowrap; }
+.mm-act:active { background:var(--color-border); }
+.mm-act.on { color:var(--color-accent); }
+.mm-act + .mm-act { border-left:1px solid var(--color-border); border-radius:0 7px 7px 0; }
+.mm-foot { margin-top:9px; padding-top:8px; border-top:1px solid var(--color-border); }
+.mm-likes { display:flex; align-items:center; gap:6px; font-size:10px; color:var(--color-muted); line-height:1.6; }
+.mm-likes svg { width:11px; height:11px; color:var(--color-accent); flex:none; }
+.mm-likes b { font-weight:400; color:var(--color-text); }
+.mm-cmt { font-size:10.5px; line-height:1.7; color:var(--color-text); margin-top:4px; word-break:break-word; }
+.mm-cmt b { font-weight:400; color:var(--color-accent); }
+.mm-empty { font-size:9px; color:var(--color-muted); opacity:.7; }
+.mm-tip { text-align:center; font-size:9px; letter-spacing:.1em; color:var(--color-muted);
+          opacity:.65; padding:4px 0 8px; }
+
+/* ================= [MOD-26] 第三面应用格 / 朋友圈整页 / 图片库 ================= */
+.hp3-apps-hd { display:flex; align-items:center; justify-content:center; gap:10px; margin:14px 0 10px; flex-shrink:0; }
+.hp3-apps-hd i { width:26px; height:1px; background:var(--color-border); }
+.hp3-apps-hd span { font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+                    font-size:11px; letter-spacing:.26em; color:var(--color-muted); }
+.hp3-apps { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; flex-shrink:0; }
+.hp3-app { display:flex; flex-direction:column; align-items:center; gap:7px; cursor:pointer; }
+.hp3-app-box { width:56px; height:56px; border-radius:14px; border:1px solid var(--color-border);
+               background:radial-gradient(90% 80% at 22% 8%, rgba(139,124,246,.085), transparent 72%), var(--color-surface);
+               display:flex; align-items:center; justify-content:center;
+               color:var(--color-text); transition:transform .2s ease; position:relative; }
+.dark .hp3-app-box { background:radial-gradient(90% 80% at 22% 8%, rgba(167,139,250,.13), transparent 72%), var(--color-surface); }
+.hp3-app-box::after { content:''; position:absolute; inset:4px; border-radius:10px;
+                      border:1px solid var(--color-border); opacity:.42; pointer-events:none; }
+.hp3-app:active .hp3-app-box { transform:scale(.94); }
+.hp3-app-box svg { width:24px; height:24px; }
+.hp3-app-name { font-size:11px; letter-spacing:.08em; color:var(--color-text); }
+
+/* 语料库：图片库 tab 横滑 */
+.mm-tabs > button { flex:none; white-space:nowrap; min-width:62px; }
+.mm-tabs > button.flex-1 { flex:1; min-width:0; }
+.ib-wrap { padding:4px 16px 12px; }
+.ib-cap { font-size:10px; letter-spacing:.1em; line-height:1.7; color:var(--color-muted); margin-bottom:12px; }
+.ib-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+.ib-cell { position:relative; aspect-ratio:1/1; border-radius:11px; overflow:hidden;
+           border:1px solid var(--color-border); background:var(--color-bg); }
+.ib-cell img { width:100%; height:100%; object-fit:cover; display:block; }
+.ib-del { position:absolute; right:4px; top:3px; width:18px; height:18px; border-radius:50%;
+          background:var(--color-surface); border:1px solid var(--color-border); color:var(--color-muted);
+          font-size:12px; line-height:16px; text-align:center; cursor:pointer; }
+.ib-empty { display:flex; flex-direction:column; align-items:center; gap:10px; padding:38px 0;
+            color:var(--color-muted); opacity:.7; font-size:10px; letter-spacing:.1em; }
+.ib-empty svg { width:30px; height:30px; }
+.ib-tip { margin-top:14px; font-size:9px; letter-spacing:.08em; color:var(--color-muted); opacity:.65; text-align:center; }
+.ib-back { display:block; margin:14px auto 0; padding:7px 16px; border-radius:999px;
+           border:1px solid var(--color-border); background:var(--color-surface);
+           color:var(--color-text); font-size:10px; letter-spacing:.1em; cursor:pointer; font-family:inherit; }
+
+/* 朋友圈独立页 */
+.mm-page { background:var(--color-bg); }
+.mm-hd { display:flex; align-items:center; justify-content:space-between; padding:10px 14px 8px;
+         flex-shrink:0; border-bottom:1px solid var(--color-border); background:var(--color-surface); }
+.mm-hd-btn { width:30px; height:30px; border-radius:9px; border:1px solid var(--color-border);
+             background:var(--color-bg); color:var(--color-text); display:flex; align-items:center;
+             justify-content:center; cursor:pointer; }
+.mm-hd-btn svg { width:15px; height:15px; }
+.mm-hd-title { display:flex; align-items:center; gap:9px; font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+               font-size:13px; letter-spacing:.3em; color:var(--color-text); }
+.mm-hd-title::before, .mm-hd-title::after { content:''; width:18px; height:1px;
+    background:linear-gradient(90deg,transparent,var(--color-border)); opacity:.95; }
+.mm-hd-title::after { transform:rotate(180deg); }
+.mm-scroll { flex:1; overflow-y:auto; scrollbar-width:none; padding-bottom:20px; }
+.mm-scroll::-webkit-scrollbar { display:none; }
+.mm-cover-big { position:relative; z-index:2; height:172px; margin:12px 14px 0; border-radius:16px 16px 0 0;
+                border:1px solid var(--color-border); border-bottom:none;
+                background:linear-gradient(160deg,var(--color-surface),var(--color-bg)); cursor:pointer; }
+.mm-cover-big .mm-cover-art { border-radius:16px 16px 0 0; }
+.mm-cover-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+                border-radius:16px 16px 0 0; display:block; }
+.mm-cover-sub { position:relative; z-index:3; display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+               margin:0 14px; padding:10px 14px 12px; border:1px solid var(--color-border); border-top:none;
+               border-radius:0 0 16px 16px; background:var(--color-surface); }
+.mm-cover-txt { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0; padding-top:2px; }
+.mm-cover-name { padding-bottom:0; font-size:13px; }
+.mm-cover-tag { font-size:9.5px; letter-spacing:.08em; color:var(--color-muted);
+                max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mm-av.big { width:52px; height:52px; border-radius:11px; border-width:2px; margin-top:-42px; flex:none; }
+.mm-av.big .mm-av-txt { font-size:19px; }
+.mm-cover-pick { position:absolute; left:12px; top:10px; font-size:9px; letter-spacing:.1em;
+                display:flex; align-items:center; gap:5px;
+                color:var(--color-muted); opacity:.8; }
+.mm-cover-pick::before { content:'✦'; font-size:7px; color:var(--color-accent); opacity:.9; }
+.mm-side { display:flex; justify-content:center; gap:8px; margin:14px 14px 0; }
+.mm-side-btn { padding:6px 13px; border-radius:999px; border:1px solid var(--color-border);
+               background:var(--color-surface); color:var(--color-muted); font-size:10px;
+               letter-spacing:.08em; cursor:pointer; font-family:inherit; }
+.mm-side-btn.on { background:var(--color-accent); color:var(--color-surface); border-color:var(--color-accent); }
+.mm-filters { display:flex; gap:7px; padding:13px 14px 4px; overflow-x:auto; scrollbar-width:none; }
+.mm-filter { flex:none; padding:5px 11px; border-radius:999px; border:1px solid var(--color-border);
+             background:transparent; color:var(--color-muted); font-size:10px; letter-spacing:.08em;
+             cursor:pointer; font-family:inherit; white-space:nowrap; }
+.mm-filter.on { border-color:var(--color-accent); color:var(--color-text); background:var(--color-surface); }
+.mm-compose { position:relative; display:flex; align-items:center; gap:9px; width:calc(100% - 28px);
+              margin:9px 14px 4px; padding:11px 13px; border-radius:13px; overflow:hidden;
+              border:1px solid var(--color-border); background:var(--color-surface);
+              color:var(--color-text); font-size:11px; letter-spacing:.08em; cursor:pointer; text-align:left; }
+.mm-compose-plus { font-size:16px; line-height:1; color:var(--color-accent); }
+.mm-compose-art { position:absolute; right:6px; top:0; width:96px; height:100%; opacity:.18; pointer-events:none; }
+.mm-compose-art svg { width:100%; height:100%; }
+.mm-list { margin-top:10px; padding:0 14px; }
+.mm-item { margin-bottom:11px; padding-top:12px; }
+.mm-pin { position:absolute; right:12px; top:11px; font-size:9px; letter-spacing:.1em;
+          color:var(--color-muted); opacity:.8; }
+.mm-imgs { display:grid; gap:5px; margin-top:9px; }
+.mm-imgs.n1 { grid-template-columns:1fr; }
+.mm-imgs.n2 { grid-template-columns:1fr 1fr; }
+.mm-imgs.n3 { grid-template-columns:repeat(3,1fr); }
+.mm-imgs img { width:100%; height:84px; object-fit:cover; border-radius:8px;
+               border:1px solid var(--color-border); display:block; cursor:pointer; }
+.mm-imgs.n1 img { height:140px; }
+.mm-acts { display:flex; flex-wrap:wrap; gap:6px; margin:9px 0 0 41px; }
+.mm-act { padding:5px 10px; border-radius:8px; border:1px solid var(--color-border);
+          background:var(--color-bg); font-size:10px; letter-spacing:.06em; color:var(--color-text); cursor:pointer; }
+.mm-act.on { color:var(--color-accent); border-color:var(--color-accent); }
+/* 强制全屏：底部白卡让开下状态栏；键盘弹起时再往上让开键盘 */
+body.fs-active .mm-mask { bottom:calc(var(--fs-bottom) + var(--kb-h, 0px)); }
+body.fs-active .mm-input-card { padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+/* 全屏下键盘弹起：把整张卡收紧，取消/发出去钉在底部，不挤没 */
+html.kb-on body.fs-active .mm-input-card {
+    max-height:calc(100dvh - var(--fs-top) - var(--fs-bottom) - var(--kb-h, 0px) - 4px);
+    padding:9px 14px 10px; }
+html.kb-on body.fs-active .mm-input-hd { margin-bottom:6px; font-size:11px; }
+html.kb-on body.fs-active .mm-by { margin-bottom:7px; }
+html.kb-on body.fs-active .mm-input { min-height:42px; padding:8px 10px; }
+html.kb-on body.fs-active .mm-emoji-row { margin:6px 0 4px; }
+html.kb-on body.fs-active .mm-he-note { padding:8px 10px; margin:4px 0; }
+html.kb-on body.fs-active .mm-input-btns {
+    position:sticky; bottom:-10px; z-index:2; padding:8px 0 2px;
+    background:var(--color-surface); box-shadow:0 -6px 10px -8px rgba(0,0,0,.16); }
+.mm-he-soft { display:flex; align-items:center; justify-content:center; gap:7px; margin:-3px 0 11px;
+              font-size:9.5px; letter-spacing:.08em; color:var(--color-muted); opacity:.72; }
+.mm-he-soft i { font-style:normal; font-size:9px; color:var(--color-accent); }
+/* ===== 朋友圈 · 个人主页（单开一面）===== */
+.mh-page { background:var(--color-bg); }
+.mh-hd { display:flex; align-items:center; justify-content:space-between; flex:none;
+         height:52px; padding:0 14px; border-bottom:1px solid var(--color-border);
+         background:var(--color-surface); }
+.mh-hd-btn { width:32px; height:32px; display:flex; align-items:center; justify-content:center;
+             border:none; background:transparent; color:var(--color-text); cursor:pointer; padding:0; }
+.mh-hd-btn svg { width:20px; height:20px; }
+.mh-hd-star { width:32px; text-align:center; font-size:11px; color:var(--color-muted); opacity:.55; }
+.mh-hd-title { font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+               font-size:13px; letter-spacing:.24em; color:var(--color-text); }
+.mh-scroll { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:34px; }
+/* 顶部：我 / 他 切换 */
+.mh-side { display:flex; justify-content:center; gap:8px; padding:13px 14px 4px; }
+.mh-side-btn { padding:6px 17px; border-radius:999px; border:1px solid var(--color-border);
+               background:var(--color-surface); color:var(--color-muted); font-family:inherit;
+               font-size:10px; letter-spacing:.12em; cursor:pointer; }
+.mh-side-btn.on { color:var(--color-text); border-color:var(--color-accent); background:var(--color-bg); }
+/* 大封面 */
+.mh-cover { position:relative; height:148px; margin:10px 14px 0; border-radius:14px; overflow:hidden;
+            border:1px solid var(--color-border); background:var(--color-surface); cursor:pointer; }
+.mh-cover-art { position:absolute; inset:0; color:var(--color-muted); opacity:.42; }
+.mh-cover-art svg { width:100%; height:100%; display:block; }
+.mh-cover-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.mh-cover-pick { position:absolute; right:10px; top:10px; padding:3px 9px; border-radius:999px;
+                 border:1px solid var(--color-border); background:var(--color-surface);
+                 font-size:9px; letter-spacing:.1em; color:var(--color-muted); opacity:.86; }
+/* 资料卡：四角细直角 + 清透柔光 + 淡内线 */
+.mh-card { position:relative; margin:-30px 20px 0; padding:14px 16px 16px; border-radius:14px;
+           border:1px solid var(--color-border); background:var(--color-surface);
+           box-shadow:0 6px 20px -14px rgba(80,70,110,.28); }
+.mh-card::before { content:''; position:absolute; inset:0; border-radius:14px; pointer-events:none;
+                   background:radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 72%); }
+html.dark .mh-card::before { background:radial-gradient(120% 60% at 50% 0%, rgba(190,180,220,.10), rgba(255,255,255,0) 72%); }
+.mh-corner { position:absolute; width:11px; height:11px; border:2px solid var(--color-muted); opacity:.72; pointer-events:none; }
+.mh-corner.tl { top:6px; left:6px; border-right:none; border-bottom:none; }
+.mh-corner.tr { top:6px; right:6px; border-left:none; border-bottom:none; }
+.mh-corner.bl { bottom:6px; left:6px; border-right:none; border-top:none; }
+.mh-corner.br { bottom:6px; right:6px; border-left:none; border-top:none; }
+/* 大头像：外面一圈极淡的内线方框 */
+.mh-av-wrap { position:relative; width:84px; height:84px; margin:-52px auto 9px; padding:5px;
+              border-radius:16px; border:1px solid var(--color-border); background:var(--color-surface);
+              box-sizing:content-box; box-shadow:0 8px 18px -12px rgba(60,50,90,.35); cursor:pointer; }
+.mh-av-wrap::after { content:''; position:absolute; inset:4px; border-radius:12px;
+                     border:1px solid var(--color-border); opacity:.55; pointer-events:none; }
+.mh-av { width:100%; height:100%; border-radius:12px; overflow:hidden; display:flex;
+         align-items:center; justify-content:center; background:var(--color-bg); }
+.mh-av img { width:100%; height:100%; object-fit:cover; }
+.mh-av-txt { font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+             font-size:30px; color:var(--color-accent); opacity:.72; }
+.mh-av-hint { position:absolute; bottom:-19px; left:0; right:0; text-align:center;
+              font-size:8.5px; letter-spacing:.16em; color:var(--color-muted); opacity:.6; }
+.mh-name { margin-top:26px; text-align:center; font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+           font-size:17px; letter-spacing:.14em; color:var(--color-text); cursor:pointer; }
+.mh-name i, .mh-tag i { font-style:normal; font-size:9px; color:var(--color-muted); opacity:.6; margin-left:6px; }
+.mh-rule { display:flex; align-items:center; justify-content:center; gap:9px; margin:9px 0; }
+.mh-rule span { width:46px; height:1px; background:linear-gradient(90deg,transparent,var(--color-border)); }
+.mh-rule span:last-child { background:linear-gradient(90deg,var(--color-border),transparent); }
+.mh-rule b { font-weight:400; font-size:8px; color:var(--color-muted); opacity:.7; }
+.mh-tag { text-align:center; font-size:11px; line-height:1.9; color:var(--color-muted);
+          letter-spacing:.06em; cursor:pointer; min-height:21px; }
+.mh-count { text-align:center; margin-top:11px; font-size:9px; letter-spacing:.14em;
+            color:var(--color-muted); opacity:.72; }
+/* 历史动态 */
+.mh-sec-hd { display:flex; align-items:center; gap:10px; padding:20px 20px 9px; }
+.mh-sec-hd span { flex:none; font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+                  font-size:11px; letter-spacing:.18em; color:var(--color-text); }
+.mh-sec-hd i { flex:1; height:1px; background:linear-gradient(90deg,var(--color-border),transparent); }
+.mh-sec-hd b { font-weight:400; font-size:8px; letter-spacing:.1em; color:var(--color-muted); opacity:.7; }
+.mh-list { padding:0 14px; }
+.mh-item { display:flex; gap:11px; padding:11px 12px; margin-bottom:9px; border-radius:12px;
+           border:1px solid var(--color-border); background:var(--color-surface); cursor:pointer; }
+.mh-item-time { flex:none; width:44px; text-align:center; padding-top:2px;
+                font-size:9px; line-height:1.7; color:var(--color-muted); letter-spacing:.04em; }
+.mh-item-time b { display:block; font-family:'Noto Serif SC','Noto Serif SC Offline',serif;
+                  font-size:14px; font-weight:400; color:var(--color-text); }
+.mh-item-main { flex:1; min-width:0; }
+.mh-item-txt { font-size:10.5px; line-height:1.8; color:var(--color-text);
+               display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+               white-space:pre-wrap; word-break:break-word; }
+.mh-item-src { display:inline-block; margin-top:5px; padding:1px 7px; border-radius:999px;
+               border:1px solid var(--color-border); font-size:8px; color:var(--color-muted); letter-spacing:.08em; }
+.mh-item-imgs { display:flex; gap:5px; margin-top:7px; }
+.mh-item-imgs img { width:46px; height:46px; object-fit:cover; border-radius:7px;
+                    border:1px solid var(--color-border); }
+.mh-item-arrow { flex:none; align-self:center; font-size:12px; color:var(--color-muted); opacity:.5; }
+.mh-empty { padding:42px 20px; text-align:center; font-size:10px; line-height:2.1;
+            letter-spacing:.1em; color:var(--color-muted); opacity:.72; }
+.mm-cmt { cursor:pointer; border-radius:6px; transition:background .18s ease; }
+.mm-cmt:active { background:var(--color-bg); }
+.mm-quote { margin:0 0 3px; padding:3px 8px; border-left:2px solid var(--color-border);
+            background:var(--color-bg); border-radius:0 6px 6px 0;
+            font-size:9.5px; color:var(--color-muted); line-height:1.6; }
+.mm-reply-to { display:flex; align-items:center; gap:7px; margin-bottom:9px; padding:6px 9px;
+               border:1px solid var(--color-border); border-radius:9px; background:var(--color-bg);
+               font-size:10px; color:var(--color-muted); white-space:nowrap; overflow:hidden; }
+.mm-reply-to i { width:2px; height:12px; flex:none; background:var(--color-accent); opacity:.6; border-radius:2px; }
+.mm-reply-to span { overflow:hidden; text-overflow:ellipsis; }
+.mm-emoji-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:12px 0; }
+.mm-emoji-cell { min-height:38px; border:1px solid var(--color-border); border-radius:9px;
+                 background:var(--color-bg); color:var(--color-text); font-family:inherit;
+                 font-size:16px; cursor:pointer; padding:4px; word-break:break-all; }
+.mm-emoji-cell:active { background:var(--color-border); }
+.mm-clear { display:flex; justify-content:center; padding:2px 0 14px; }
+.mm-clear button { background:transparent; border:none; font-family:inherit; font-size:9px;
+                   letter-spacing:.1em; color:var(--color-muted); opacity:.55; cursor:pointer; }
+.mm-cmt-img { width:44px; height:44px; object-fit:cover; border-radius:6px;
+              border:1px solid var(--color-border); vertical-align:middle; margin-left:4px; cursor:pointer; }
+
+/* 底部白卡：评论 / 发布 / 设置 / 选图 */
+.mm-mask { position:fixed; inset:0; z-index:130; background:rgba(0,0,0,.28); display:flex; align-items:flex-end; }
+.mm-input-card { width:100%; box-sizing:border-box; background:var(--color-surface);
+                 border-top:1px solid var(--color-border); border-radius:18px 18px 0 0;
+                 padding:16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+                 max-height:82vh; overflow-y:auto; }
+.mm-input-hd { font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+               font-size:12px; letter-spacing:.2em; color:var(--color-text); text-align:center; margin-bottom:12px; }
+.mm-input { width:100%; box-sizing:border-box; min-height:64px; resize:none; outline:none;
+            border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg);
+            color:var(--color-text); font-size:12px; line-height:1.7; padding:9px 11px; font-family:inherit; }
+.mm-input::placeholder { color:var(--color-muted); opacity:.7; }
+.mm-input-btns { display:flex; gap:9px; margin-top:10px; }
+.mm-btn { flex:1; padding:9px 0; border-radius:10px; border:1px solid var(--color-border);
+          background:var(--color-bg); color:var(--color-muted); font-size:11px; letter-spacing:.16em;
+          cursor:pointer; font-family:inherit; }
+.mm-btn.go { background:var(--color-accent); color:var(--color-surface); border-color:var(--color-accent); }
+.mm-emoji-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:9px; }
+.mm-emoji-lb { font-size:9.5px; letter-spacing:.1em; color:var(--color-muted); }
+.mm-emoji-add { padding:5px 10px; border-radius:8px; border:1px solid var(--color-border);
+                background:var(--color-bg); color:var(--color-text); font-size:10px; cursor:pointer; font-family:inherit; }
+.mm-emoji-prev { width:36px; height:36px; object-fit:cover; border-radius:6px;
+                 border:1px solid var(--color-border); cursor:pointer; }
+.mm-by { display:flex; gap:8px; margin-bottom:10px; }
+.mm-by-btn { flex:1; padding:7px 0; border-radius:9px; border:1px solid var(--color-border);
+             background:var(--color-bg); color:var(--color-muted); font-size:10.5px; cursor:pointer; font-family:inherit; }
+.mm-by-btn.on { background:var(--color-accent); color:var(--color-surface); border-color:var(--color-accent); }
+.mm-compose-imgs { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.mm-compose-imgs img { width:58px; height:58px; object-fit:cover; border-radius:8px;
+                       border:1px solid var(--color-border); cursor:pointer; }
+.mm-set-card { padding-top:14px; }
+.mm-set-row { display:flex; align-items:center; justify-content:space-between; gap:12px;
+              padding:10px 2px; border-bottom:1px solid var(--color-border); font-size:11px; color:var(--color-text); }
+.mm-set-row > span:first-child { flex:none; letter-spacing:.08em; }
+.mm-set-val { background:transparent; border:none; color:var(--color-muted); font-size:10.5px;
+              cursor:pointer; font-family:inherit; max-width:62%; overflow:hidden;
+              text-overflow:ellipsis; white-space:nowrap; text-align:right; }
+.mm-picker-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; max-height:44vh; overflow-y:auto; }
+.mm-picker-grid img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px;
+                      border:1px solid var(--color-border); cursor:pointer; display:block; }
+.mm-picker-empty { text-align:center; font-size:10.5px; line-height:2; color:var(--color-muted); padding:22px 0; }
+.mm-big-mask { align-items:center; justify-content:center; background:rgba(0,0,0,.82); }
+.mm-big-img { max-width:92vw; max-height:82vh; border-radius:8px; }
+
+
+/* 评论输入：站内底部白卡，不弹系统框 */
+.mm-mask { position:fixed; inset:0; z-index:130; background:rgba(0,0,0,.28); display:flex; align-items:flex-end; }
+.mm-input-card { width:100%; box-sizing:border-box; background:var(--color-surface);
+                 border-top:1px solid var(--color-border); border-radius:18px 18px 0 0;
+                 padding:16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.mm-input-hd { font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+               font-size:12px; letter-spacing:.2em; color:var(--color-text); text-align:center; margin-bottom:11px; }
+.mm-input { width:100%; box-sizing:border-box; min-height:62px; resize:none; outline:none;
+            border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg);
+            color:var(--color-text); font-size:12px; line-height:1.7; padding:9px 11px; }
+.mm-input::placeholder { color:var(--color-muted); opacity:.7; }
+.mm-input-btns { display:flex; gap:9px; margin-top:10px; }
+.mm-btn { flex:1; padding:9px 0; border-radius:10px; border:1px solid var(--color-border);
+          background:var(--color-bg); color:var(--color-muted); font-size:11px; letter-spacing:.16em;
+          cursor:pointer; font-family:inherit; }
+.mm-btn.go { background:var(--color-accent); color:var(--color-surface); border-color:var(--color-accent); }
 
 /* 两个头像贴着相纸的对角白边，关于叠图区中心点严格对称：
    左上用 left/top、右下用 right/bottom，数值一一相同（都是 6px）。
@@ -5879,13 +6369,13 @@ html, body { overscroll-behavior-y: none; }
 <transition name="fade"><div v-if="showIntro" class="intro-overlay text-text" :style="{ '--intro-dur': introDur + 's' }" @click.stop="showIntro = false"><div class="intro-text">见字如面</div><div class="intro-sub">字里有你，便不算远</div></div></transition>
 
 <!-- ===== 强制全屏：上状态栏（站点名 / 时间 / 电量）===== -->
-<div v-if="fsBarsOn" class="fs-bar top" :class="{ tappable: fsHint === 'tap' }" @click="fsHint === 'tap' && fsEnter()">
+<div v-if="fsBarsOn" class="fs-bar top" :class="{ tappable: !fsActive }" @click="!fsActive && fsEnter()">
     <div class="fs-side">
         <span class="fs-brand">留白</span><i class="fs-rule"></i><i class="fs-star">✦</i>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex:none;">
         <span class="fs-clock">{{ fsTime }}</span>
-        <span v-if="fsHint" class="fs-hint">{{ fsHint === 'tap' ? '轻点进入全屏' : '沉浸中' }}</span>
+        <span v-if="!fsActive" class="fs-hint">{{ fsHint === 'quiet' ? '点屏幕再试一次' : '轻点进入全屏' }}</span>
     </div>
     <div class="fs-side right">
         <template v-if="fsBattery !== null">
@@ -5911,7 +6401,7 @@ html, body { overscroll-behavior-y: none; }
 <div v-if="currentView === 'home'" key="home" class="absolute inset-0 flex flex-col z-10 bg-bg/30 hp-root" style="overflow:hidden;">
 
     <!-- 两页，左右滑 -->
-    <div class="hp-track" :style="{ transform: 'translateX(' + (-hpPage * 50) + '%)' }"
+    <div class="hp-track" :style="{ transform: 'translateX(' + (-hpPage * 33.3333) + '%)' }"
          @touchstart="hpTs" @touchend="hpTe">
 
         <!-- ========== 第一面 ========== -->
@@ -6080,12 +6570,64 @@ html, body { overscroll-behavior-y: none; }
                 </div>
             </div>
         </div>
+    <!-- ========== 第三面：两端时间 · 链接程度 · 朋友圈 ========== -->
+    <div class="hp-page">
+        <div class="hp3-hd"><i></i><em>✦</em><span>此刻 · 两岸</span><em>✦</em><i></i></div>
+
+        <!-- 顶部时间卡：我这边取本地（准确），他那边按随机时差 -->
+        <div class="hp3-card">
+            <span class="hp3-orn"></span>
+            <div class="hp3-cap"><i></i>
+                <em class="hp3-mini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.1 1.8"/></svg></em>
+                <span>我这边 · 和 · 他那边</span>
+                <em class="hp3-mini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 15.8A8.1 8.1 0 0 1 9 5.1a8.2 8.2 0 1 0 10.6 10.7z"/></svg></em>
+                <i></i></div>
+            <div class="hp3-times">
+                <div class="hp3-time">
+                    <div class="hp3-lab"><em class="hp3-mini tiny"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5L17 7M7 17l-1.5 1.5"/></svg></em>我这边</div>
+                    <div class="hp3-num">{{ hp3MyTime }}<small>:{{ hp3MySec }}</small></div>
+                    <div class="hp3-sub">{{ hp3MyDate }}</div>
+                </div>
+                <div class="hp3-time">
+                    <div class="hp3-lab"><em class="hp3-mini tiny"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l1.5 5.3 5.3 1.5-5.3 1.5-1.5 5.3-1.5-5.3-5.3-1.5 5.3-1.5z"/><circle cx="18.6" cy="18" r="1.1"/></svg></em>他那边</div>
+                    <div class="hp3-num">{{ hp3TheirTime }}<small>:{{ hp3TheirSec }}</small></div>
+                    <div class="hp3-sub">{{ hp3TheirDate }}</div>
+                </div>
+                <span class="hp3-bridge"><i></i><em>✦</em><i></i></span>
+            </div>
+            <div class="hp3-diff">{{ hp3DiffText }}</div>
+        </div>
+
+        <!-- 链接程度：五颗心里随机亮 1~4 颗 -->
+        <div class="hp3-link">
+            <span class="hp3-orn"></span>
+            <div class="hp3-link-cap"><span><em class="hp3-mini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.4" cy="12" r="5.2"/><circle cx="14.6" cy="12" r="5.2"/></svg></em>链接程度</span><b>一天换一次</b></div>
+            <div class="hp3-hearts">
+                <em class="hp3-h-star l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 6.4L20 11l-6.4 1.6L12 19l-1.6-6.4L4 11l6.4-1.6z"/></svg></em>
+                <span v-for="n in 5" :key="n" class="hp3-heart" :class="{ on: n <= hp3Hearts }"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3C7.2 17.2 4.2 14.1 4.2 10.6A4.1 4.1 0 0 1 12 8.1a4.1 4.1 0 0 1 7.8 2.5c0 3.5-3 6.6-7.8 9.7z"/></svg></span>
+                <em class="hp3-h-star r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 6.4L20 11l-6.4 1.6L12 19l-1.6-6.4L4 11l6.4-1.6z"/></svg></em>
+            </div>
+            <div class="hp3-lv"><i>此刻</i>{{ hp3Level }}</div>
+            <div class="hp3-lv-desc">{{ hp3LevelDesc }}</div>
+        </div>
+
+        <!-- 应用：第一排第一列是朋友圈，其余先不放，以后想加自己加 -->
+        <div class="hp3-apps-hd"><i></i><span>应用</span><i></i></div>
+        <div class="hp3-apps">
+            <div class="hp3-app" @click="mmEnter()">
+                <div class="hp3-app-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.6" width="18" height="14.8" rx="3"/><path d="M3.5 16.4c3-3.1 5.3-3.2 8.1-.3 2.7-2.7 5.2-2.4 8.9 1.1"/><circle cx="16.5" cy="8.7" r="1.9"/><path d="M7.1 8.1l.55 1.35 1.35.55-1.35.55-.55 1.35-.55-1.35-1.35-.55 1.35-.55z"/></svg></div>
+                <span class="hp3-app-name">朋友圈</span>
+            </div>
+        </div>
+    </div>
+
     </div>
 
     <!-- 页码 -->
     <div class="hp-dots">
         <span class="hp-dot" :class="{ on: hpPage === 0 }" @click="hpGo(0)"></span>
         <span class="hp-dot" :class="{ on: hpPage === 1 }" @click="hpGo(1)"></span>
+        <span class="hp-dot" :class="{ on: hpPage === 2 }" @click="hpGo(2)"></span>
     </div>
 
     <input type="file" accept="image/*" ref="hpFileAv1" style="display:none" @change="hpUpload('av1', $event)">
@@ -6097,6 +6639,230 @@ html, body { overscroll-behavior-y: none; }
     <input id="hpFileBannerInput" type="file" accept="image/*" ref="hpFileBanner" style="display:none" @change="hpUpload('banner', $event)">
 </div>
 
+
+<!-- ===== [MOD-26] 朋友圈：独立整页 ===== -->
+<div v-else-if="currentView === 'moments'" key="moments" class="absolute inset-0 flex flex-col z-20 bg-bg mm-page">
+
+<header class="mm-hd">
+    <button class="mm-hd-btn" @click="switchView('home')" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <span class="mm-hd-title">朋友圈</span>
+    <button class="mm-hd-btn" @click="mmOpenProfilePage(mmHomeSide)" aria-label="我的主页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg>
+    </button>
+</header>
+
+<div class="mm-scroll">
+    <div class="mm-cover-big" @click="mmPickCover(mmHomeSide)">
+        <div class="mm-cover-art" v-html="mmCoverArt()"></div>
+        <img v-if="mmProf(mmHomeSide).cover" :src="mmProf(mmHomeSide).cover" class="mm-cover-img">
+        <span class="mm-cover-pick">换背景</span>
+    </div>
+    <div class="mm-cover-sub">
+        <div class="mm-cover-txt">
+            <span class="mm-cover-name">{{ mmProf(mmHomeSide).name }}</span>
+            <span class="mm-cover-tag">{{ mmProf(mmHomeSide).tag || '写一句个性标签' }}</span>
+        </div>
+        <div class="mm-av big">
+            <img v-if="mmProf(mmHomeSide).avatar" :src="mmProf(mmHomeSide).avatar">
+            <span v-else class="mm-av-txt">{{ (mmProf(mmHomeSide).name || '客').charAt(0) }}</span>
+        </div>
+    </div>
+    <div class="mm-side">
+        <button class="mm-side-btn" :class="{ on: mmHomeSide === 'me' }" @click="mmHomeSide = 'me'">我的主页</button>
+        <button class="mm-side-btn" :class="{ on: mmHomeSide === 'them' }" @click="mmHomeSide = 'them'">{{ profiles.them.name || '客' }}的主页</button>
+    </div>
+
+    <div class="mm-filters">
+        <button v-for="f in mmFilters" :key="f.k" class="mm-filter" :class="{ on: mmFilter === f.k }" @click="mmFilter = f.k">{{ f.n }}</button>
+    </div>
+
+    <button class="mm-compose" @click="mmOpenCompose()">
+        <span class="mm-compose-plus">＋</span>
+        <span>写一条 · 只写我的</span>
+        <span class="mm-compose-art" v-html="mmArt(2)"></span>
+    </button>
+
+    <div class="mm-list">
+        <div v-for="m in mmShown" :key="m.id" class="mm-item">
+            <span v-if="m.pinned" class="mm-pin">置顶</span>
+            <div class="mm-row">
+                <div class="mm-av" @click="mmOpenProfile(m.by)">
+                    <img v-if="mmProf(m.by).avatar" :src="mmProf(m.by).avatar">
+                    <span v-else class="mm-av-txt">{{ (mmProf(m.by).name || '客').charAt(0) }}</span>
+                </div>
+                <div class="mm-body">
+                    <div class="mm-name">{{ mmProf(m.by).name }}<span v-if="m.src" class="mm-src">{{ m.src }}</span></div>
+                    <div v-if="m.text" class="mm-text">{{ m.text }}</div>
+                    <div v-if="mmPostImgs(m).length" class="mm-imgs" :class="'n' + Math.min(mmPostImgs(m).length, 3)">
+                        <img v-for="(im, ii) in mmPostImgs(m)" :key="ii" :src="im" @click="mmViewImg(im)">
+                    </div>
+                    <div v-else-if="m.art !== undefined" class="mm-pic"><span class="mm-pic-art" v-html="mmArt(m.art)"></span></div>
+                    <div class="mm-meta">
+                        <span class="mm-time">{{ m.time }}<template v-if="m.place"> · {{ m.place }}</template></span>
+                        <span class="mm-more" :class="{ on: mmOpen === m.id }" @click="mmToggle(m)"><b></b><b></b></span>
+                    </div>
+                </div>
+            </div>
+            <div v-if="mmOpen === m.id" class="mm-acts">
+                <span class="mm-act" :class="{ on: m.liked }" @click="mmLike(m)">{{ m.liked ? '取消赞' : '赞' }}</span>
+                <span class="mm-act" @click="mmOpenInput(m)">评论</span>
+                <span class="mm-act" :class="{ on: m.faved }" @click="mmFav(m)">{{ m.faved ? '取消藏' : '收藏' }}</span>
+                <span class="mm-act" :class="{ on: m.pinned }" @click="mmPin(m)">{{ m.pinned ? '取消顶' : '置顶' }}</span>
+            </div>
+            <div v-if="m.likeNames.length || m.comments.length" class="mm-foot">
+                <div v-if="m.likeNames.length" class="mm-likes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3C7.2 17.2 4.2 14.1 4.2 10.6A4.1 4.1 0 0 1 12 8.1a4.1 4.1 0 0 1 7.8 2.5c0 3.5-3 6.6-7.8 9.7z"/></svg><span><b>{{ m.likeNames.join('、') }}</b></span></div>
+                <div v-for="(c, ci) in m.comments" :key="ci" class="mm-cmt"
+                     @click="mmCmtClick(m, c, ci)"
+                     @touchstart.passive="mmLongStart(m, c, ci)" @touchend="mmLongEnd()" @touchcancel="mmLongEnd()"
+                     @mousedown="mmLongStart(m, c, ci)" @mouseup="mmLongEnd()" @mouseleave="mmLongEnd()">
+                    <div v-if="c.quote" class="mm-quote"><b>{{ c.quote.by }}</b>：{{ c.quote.text }}</div>
+                    <b>{{ c.by }}</b><template v-if="c.to"> 回复 <b>{{ c.to }}</b></template>：<template v-if="c.text">{{ c.text }}</template><img v-if="c.img" :src="c.img" class="mm-cmt-img" @click.stop="mmViewImg(c.img)">
+                </div>
+            </div>
+        </div>
+        <div v-if="!mmShown.length" class="mm-empty">— 这里还空着 —</div>
+    </div>
+    <div class="mm-tip">— 点评论可回，长按可引用 · 他每天会自己发 1~2 条 —</div>
+    <div class="mm-clear"><button @click="mmClearAll">清空朋友圈 · 重新开始</button></div>
+</div>
+
+<!-- 评论：文字 / 表情包（从表情库挑） -->
+<div v-if="mmInputOpen && !mmEmojiPicker" class="mm-mask" @click.self="mmMaskTryClose">
+    <div class="mm-input-card">
+        <div class="mm-input-hd">{{ mmReply ? (mmReply.mode === 'quote' ? '引用这句话回' : '回复 ' + mmReply.by) : '留一句话' }}</div>
+        <div v-if="mmReply" class="mm-reply-to"><i></i><span>{{ mmReply.by }}：{{ mmReply.text || '（表情）' }}</span></div>
+        <textarea class="mm-input" v-model="mmDraft" maxlength="80" placeholder="写点什么…"></textarea>
+        <div class="mm-emoji-row">
+            <span class="mm-emoji-lb">表情包</span>
+            <button class="mm-emoji-add" @click="mmPickEmoji()">从表情库选</button>
+        </div>
+        <div class="mm-input-btns">
+            <button class="mm-btn" @click="mmInputOpen = false; mmReply = null">取消</button>
+            <button class="mm-btn go" @click="mmSubmit">发出去</button>
+        </div>
+    </div>
+</div>
+
+<!-- 表情库选择 -->
+<div v-if="mmEmojiPicker" class="mm-mask" @click.self="mmEmojiPicker = false">
+    <div class="mm-input-card mm-set-card">
+        <div class="mm-input-hd">从表情库选</div>
+        <div v-if="mmEmojiItems.length" class="mm-emoji-grid">
+            <button v-for="(e, i) in mmEmojiItems" :key="i" class="mm-emoji-cell" @click="mmChooseEmoji(e)">{{ e }}</button>
+        </div>
+        <div v-else class="mm-picker-empty">表情库还空着<br>去「语料库 → Emoji」添几个吧</div>
+        <div class="mm-input-btns">
+            <button class="mm-btn" @click="mmEmojiPicker = false">取消</button>
+            <button class="mm-btn" @click="mmEmojiPicker = false; mmInputOpen = false; libraryTab = 'emoji'; switchView('library')">去添表情</button>
+        </div>
+    </div>
+</div>
+
+<!-- 发一条：只管写我自己的；他自己会按节奏发 -->
+<div v-if="mmComposeOpen" class="mm-mask" @click.self="mmComposeOpen = false">
+    <div class="mm-input-card">
+        <div class="mm-input-hd">写一条朋友圈</div>
+        <div class="mm-he-soft"><i>✦</i><span>他每天会自己发 1~2 条，不用替他操心</span></div>
+        <textarea class="mm-input" v-model="mmComposeText" maxlength="200" placeholder="这一刻想说什么…"></textarea>
+        <div v-if="mmComposeImgs.length" class="mm-compose-imgs">
+            <img v-for="(im, ii) in mmComposeImgs" :key="ii" :src="im" @click="mmComposeImgs.splice(ii,1)">
+        </div>
+        <div class="mm-emoji-row">
+            <button class="mm-emoji-add" @click="mmPickComposeImg()">＋ 从图片库选图</button>
+            <button class="mm-emoji-add" @click="mmClickEl('mmFilePost')">＋ 本地上传</button>
+        </div>
+        <button v-if="imgBank.length" class="mm-auto-img" :class="{ on: mmAutoImg }" @click="mmAutoImg = !mmAutoImg">
+            <i></i><span>没选图时，随手带一张</span><b>{{ imgBank.length }} 张</b>
+        </button>
+        <div class="mm-input-btns">
+            <button class="mm-btn" @click="mmComposeOpen = false">取消</button>
+            <button class="mm-btn go" @click="mmPublish">发出去</button>
+        </div>
+    </div>
+</div>
+
+<!-- 图片库选择 -->
+<div v-if="mmImgPicker" class="mm-mask" @click.self="mmImgPicker = ''">
+    <div class="mm-input-card mm-set-card">
+        <div class="mm-input-hd">从图片库选</div>
+        <div v-if="imgBank.length" class="mm-picker-grid">
+            <img v-for="(im, i) in imgBank" :key="i" :src="im.src" @click="mmChooseImg(im.src)">
+        </div>
+        <div v-else class="mm-picker-empty">图片库还空着<br>去「语料库 → 图片库」导入几张吧</div>
+        <div class="mm-input-btns">
+            <button class="mm-btn" @click="mmImgPicker = ''">取消</button>
+            <button class="mm-btn" @click="mmGoImgBank()">去导入</button>
+        </div>
+    </div>
+</div>
+
+<div v-if="mmBigImg" class="mm-mask mm-big-mask" @click="mmBigImg = ''">
+    <img :src="mmBigImg" class="mm-big-img">
+</div>
+
+<input type="file" accept="image/*" ref="mmFileAvatar" id="mmFileAvatar" style="display:none" @change="mmOnAvatar">
+<input type="file" accept="image/*" ref="mmFileCover" id="mmFileCover" style="display:none" @change="mmOnCover">
+<input type="file" accept="image/*" ref="mmFilePost" id="mmFilePost" style="display:none" @change="mmOnPostImg">
+</div>
+
+<!-- ===== 朋友圈 · 个人主页：单开一面 ===== -->
+<div v-else-if="currentView === 'mmhome'" key="mmhome" class="absolute inset-0 flex flex-col z-20 mh-page">
+
+    <header class="mh-hd">
+        <button class="mh-hd-btn" @click="switchView('moments')" aria-label="返回朋友圈">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="mh-hd-title">主页</span>
+        <span class="mh-hd-star" aria-hidden="true">✦</span>
+    </header>
+
+    <div class="mh-scroll">
+        <div class="mh-side">
+            <button class="mh-side-btn" :class="{ on: mmSetSide === 'me' }" @click="mmHomeSwitch('me')">我的主页</button>
+            <button class="mh-side-btn" :class="{ on: mmSetSide === 'them' }" @click="mmHomeSwitch('them')">{{ mmProf('them').name || '客' }}的主页</button>
+        </div>
+
+        <div class="mh-cover" @click="mmPickCover(mmSetSide)">
+            <div class="mh-cover-art" v-html="mmCoverArt()"></div>
+            <img v-if="mmProf(mmSetSide).cover" :src="mmProf(mmSetSide).cover" class="mh-cover-img">
+            <span class="mh-cover-pick">换背景 ✦</span>
+        </div>
+
+        <div class="mh-card">
+            <i class="mh-corner tl"></i><i class="mh-corner tr"></i><i class="mh-corner bl"></i><i class="mh-corner br"></i>
+            <div class="mh-av-wrap" @click="mmPickAvatar(mmSetSide)">
+                <div class="mh-av">
+                    <img v-if="mmProf(mmSetSide).avatar" :src="mmProf(mmSetSide).avatar">
+                    <span v-else class="mh-av-txt">{{ (mmProf(mmSetSide).name || '客').charAt(0) }}</span>
+                </div>
+                <span class="mh-av-hint">点一下换头像</span>
+            </div>
+            <div class="mh-name" @click="mmEditProfile('name')">{{ mmProf(mmSetSide).name || '写个昵称' }}<i>✎</i></div>
+            <div class="mh-rule"><span></span><b>✦</b><span></span></div>
+            <div class="mh-tag" @click="mmEditProfile('tag')">{{ mmProf(mmSetSide).tag || '写一句个性简介' }}<i>✎</i></div>
+            <div class="mh-count">共 {{ mmHomePosts.length }} 条 · 慢慢攒起来的</div>
+        </div>
+
+        <div class="mh-sec-hd"><span>发过的朋友圈</span><i></i><b>按时间</b></div>
+        <div class="mh-list" v-if="mmHomePosts.length">
+            <div v-for="m in mmHomePosts" :key="m.id" class="mh-item" @click="mmHomeGoPost(m)">
+                <div class="mh-item-time"><b>{{ mmHomeTime(m).big }}</b>{{ mmHomeTime(m).small }}</div>
+                <div class="mh-item-main">
+                    <div class="mh-item-txt">{{ m.text || '（只放了几张图）' }}</div>
+                    <div v-if="m.src" class="mh-item-src">{{ m.src }}</div>
+                    <div class="mh-item-imgs" v-if="mmPostImgs(m).length">
+                        <img v-for="(im, ii) in mmPostImgs(m).slice(0,3)" :key="ii" :src="im" @click.stop="mmViewImg(im)">
+                    </div>
+                </div>
+                <span class="mh-item-arrow">›</span>
+            </div>
+        </div>
+        <div v-else class="mh-empty">这边还没发过<br>等他慢慢写第一句</div>
+        <div class="mm-tip">— 头像 · 昵称 · 简介 · 背景，点一下就能改 —</div>
+    </div>
+</div>
 
 <!-- ===== [MOD-02R] 天气 · iOS 风格：一个主视图随时切「我这边 / 对方那边」 ===== -->
 <div v-else-if="currentView === 'weather'" key="weather" class="absolute inset-0 flex flex-col z-20 weather-page ios-weather" :style="iwSky">
@@ -6460,7 +7226,7 @@ html, body { overscroll-behavior-y: none; }
                     <span>状态栏</span>
                     <span class="text-[10px] text-muted">{{ fsBattery === null ? '时间 · 日期' : '时间 · 日期 · 电量' }}</span>
                 </div>
-                <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">打开后整屏只留这个站：上面一条细状态栏显示现在几点、日期和手机电量，下面一条配手势细条与「退出全屏」。电量只在浏览器愿意给的时候才显示，读不到就留一颗小 ✦，不会编个数字；时间取自你手机本地，都不上传、不进备份。<br>安卓 Chrome 会连浏览器地址栏一起藏起来；iPhone 的网页不能直接全屏，把本页「添加到主屏幕」再打开就能做到，状态栏照样在。刷新后第一次轻点页面会补回全屏，按 ESC 退出也只需再点一下。</span></div>
+                <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">打开后整屏只留这个站：上面一条细状态栏显示现在几点、日期和手机电量，下面一条配手势细条与「退出全屏」。电量只在浏览器愿意给的时候才显示，读不到就留一颗小 ✦，不会编个数字；时间取自你手机本地，都不上传、不进备份。<br>安卓 Chrome 会连浏览器地址栏一起藏起来；iPhone 的网页不能直接全屏，把本页「添加到主屏幕」再打开就能做到，状态栏照样在。按 ESC 或手势退出系统全屏后，顶上会如实显示「轻点进入全屏」，随便点一下页面就会重新进，不会再挂着一个假的已全屏标志；浏览器真不支持时也不会假装全屏。</span></div>
             </div>
         </section>
         <section>
@@ -6924,15 +7690,16 @@ html, body { overscroll-behavior-y: none; }
         <div class="w-9"></div>
     </header>
 
-    <div class="flex px-4 pt-4 pb-3 gap-1.5 shrink-0">
+    <div class="flex px-4 pt-4 pb-3 gap-1.5 shrink-0 overflow-x-auto mm-tabs" style="scrollbar-width:none;">
         <button @click="libraryTab = 'cards'" class="flex-1 py-2 rounded-full text-[12px] font-medium transition-colors" :class="libraryTab === 'cards' ? 'bg-accent text-bg' : 'bg-surface text-muted border border-border'">主字卡</button>
         <button @click="libraryTab = 'emoji'" class="flex-1 py-2 rounded-full text-[12px] font-medium transition-colors" :class="libraryTab === 'emoji' ? 'bg-accent text-bg' : 'bg-surface text-muted border border-border'">Emoji</button>
         <button @click="libraryTab = 'qabank'" class="flex-1 py-2 rounded-full text-[12px] font-medium transition-colors" :class="libraryTab === 'qabank' ? 'bg-accent text-bg' : 'bg-surface text-muted border border-border'">问卷库</button>
         <button @click="libraryTab = 'pat'" class="flex-1 py-2 rounded-full text-[12px] font-medium transition-colors" :class="libraryTab === 'pat' ? 'bg-accent text-bg' : 'bg-surface text-muted border border-border'">拍一拍</button>
         <button @click="libraryTab = 'dict'" class="flex-1 py-2 rounded-full text-[12px] font-medium transition-colors" :class="libraryTab === 'dict' ? 'bg-accent text-bg' : 'bg-surface text-muted border border-border'">词典</button>
+        <button @click="libraryTab = 'imgs'" class="flex-none px-3 py-2 rounded-full text-[12px] font-medium transition-colors" :class="libraryTab === 'imgs' ? 'bg-accent text-bg' : 'bg-surface text-muted border border-border'">图片库</button>
     </div>
 
-    <div v-if="libraryTab !== 'qabank' && libraryTab !== 'pat' && libraryTab !== 'dict'" class="flex items-center gap-2 px-4 py-3 shrink-0">
+    <div v-if="libraryTab !== 'qabank' && libraryTab !== 'pat' && libraryTab !== 'dict' && libraryTab !== 'imgs'" class="flex items-center gap-2 px-4 py-3 shrink-0">
         <div class="flex-1 flex items-center bg-surface border border-border rounded-lg px-2 h-8">
             <i data-lucide="search" class="w-3.5 h-3.5 text-muted"></i>
             <input v-model="searchQuery" type="text" placeholder="搜索..." class="bg-transparent border-none outline-none text-[12px] ml-2 w-full" :style="{ color: settings.darkMode ? '#ffffff' : '#000000' }" :placeholder="'搜索...'">
@@ -6985,7 +7752,7 @@ html, body { overscroll-behavior-y: none; }
                     <span class="mc-lib-n">拼字卡模式</span>
                     <span class="mc-lib-state" :class="{ on: settings.myCardMode }">{{ settings.myCardMode ? '已开' : '关着' }}</span>
                 </div>
-                <div class="mc-lib-tip">随机档时，他这一轮可能用普通字卡、可能拼 1～3 句、也可能用词典；最多 3 句。开关在回复设置。</div>
+                <div class="mc-lib-tip">按「回复设置 → 拼字卡出现率」决定这一轮拼不拼；没中就发单句字卡，最多 3 句。开关和概率都在回复设置。</div>
                 <div class="mc-lib-chips">
                     <button v-for="c in MYCARD_CHOICES" :key="c.k" :class="{ on: (settings.myCardCount == null ? 0 : settings.myCardCount) === c.k }" @click="settings.myCardCount = c.k">{{ c.n }}</button>
                 </div>
@@ -7134,6 +7901,25 @@ html, body { overscroll-behavior-y: none; }
             </div>
             <div v-if="dictToast" class="rd-toast">{{ dictToast }}</div>
         </template>
+        <template v-if="libraryTab === 'imgs'">
+        <div class="ib-wrap">
+            <div class="ib-cap">导入的图，<b>我发能选、他自己发也会带上</b>；表情包请去 Emoji 页挑</div>
+            <div v-if="imgBank.length" class="ib-grid">
+                <div v-for="(im, i) in imgBank" :key="i" class="ib-cell">
+                    <img :src="im.src" @click="ibPreview(im.src)">
+                    <span v-if="im.kb" class="ib-size">{{ im.kb }}K</span>
+                    <span class="ib-del" @click="ibDelete(i)">×</span>
+                </div>
+            </div>
+            <div v-else class="ib-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/></svg>
+                <span>还空着 · 点下面导入几张</span>
+            </div>
+            <div class="ib-tip">每张自动压到约 100–180K，清晰又不占空间；WebP 优先、不支持自动用 JPEG。只存本机，不上传、不写进 index.html</div>
+            <button v-if="mmFromMoments" class="ib-back" @click="mmBackMoments()">回朋友圈 ›</button>
+        </div>
+        <input type="file" accept="image/*" multiple id="ibFile" style="display:none" @change="ibOnFile">
+        </template>
     </main>
 
     <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-bg via-bg to-transparent flex gap-3">
@@ -7146,7 +7932,10 @@ html, body { overscroll-behavior-y: none; }
         <button v-else-if="libraryTab === 'dict'" @click="dictOpenAdd" class="flex-1 py-3 bg-accent text-bg font-medium rounded-xl text-[14px] shadow-sm">
             + 自己加个词
         </button>
-        <button @click="switchView('home')" :class="(libraryTab === 'qabank' || libraryTab === 'pat' || libraryTab === 'dict') ? 'flex-1' : 'px-6'" class="py-3 bg-surface border border-border text-text rounded-xl text-[14px]">关闭</button>
+        <button v-else-if="libraryTab === 'imgs'" @click="mmClickEl('ibFile')" class="flex-1 py-3 bg-accent text-bg font-medium rounded-xl text-[14px] shadow-sm">
+        + 导入图片
+        </button>
+        <button @click="switchView('home')" :class="(libraryTab === 'qabank' || libraryTab === 'pat' || libraryTab === 'dict' || libraryTab === 'imgs') ? 'flex-1' : 'px-6'" class="py-3 bg-surface border border-border text-text rounded-xl text-[14px]">关闭</button>
     </div>
 
     <div v-if="showCardEditor" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
@@ -7678,9 +8467,18 @@ html, body { overscroll-behavior-y: none; }
                         <span>拼字卡模式</span>
                         <button @click="settings.myCardMode = !settings.myCardMode" class="w-10 h-5 rounded-full relative" :class="settings.myCardMode ? 'bg-text' : 'bg-border'"><div class="absolute top-1 left-1 w-3 h-3 bg-surface rounded-full transition-transform" :class="settings.myCardMode ? 'translate-x-5' : 'translate-x-0'"></div></button>
                     </div>
+                    <div class="flex items-center justify-between" :class="{ 'mc-rate-off': !settings.myCardMode }">
+                        <span>拼字卡出现率</span>
+                        <div class="flex items-center gap-3">
+                            <button @click="settings.myCardRate = Math.max(0, (settings.myCardRate == null ? 20 : settings.myCardRate) - 5)" class="w-7 h-7 rounded-full bg-bg flex items-center justify-center text-muted active:bg-border">−</button>
+                            <span class="w-10 text-center font-mono font-medium">{{ settings.myCardRate == null ? 20 : settings.myCardRate }}%</span>
+                            <button @click="settings.myCardRate = Math.min(100, (settings.myCardRate == null ? 20 : settings.myCardRate) + 5)" class="w-7 h-7 rounded-full bg-bg flex items-center justify-center text-muted active:bg-border">+</button>
+                        </div>
+                    </div>
                     <div class="mc-chips" :class="{ off: !settings.myCardMode }">
                         <button v-for="c in MYCARD_CHOICES" :key="c.k" :class="{ on: (settings.myCardCount == null ? 0 : settings.myCardCount) === c.k }" @click="settings.myCardCount = c.k">{{ c.n }}</button>
                     </div>
+                    <span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">功能说明：以前写死每轮约 1/3 会拼字卡，自己设的单句字卡常被挤掉。现在默认 20%，按每一轮回复算；没中时照常从字卡库发单句（词典另按「他拼句的概率」）。调到 0 就只发单句，调到 100 则每轮都拼；「随机 / 1 / 2 / 3 句」只决定命中时拼几句。语料库里「让他现在拼一组」不受限制。</span>
                 </div>
                 <div class="p-3.5 flex flex-col gap-2 border-t border-border">
                     <div class="flex items-center justify-between">
@@ -9163,9 +9961,9 @@ html, body { overscroll-behavior-y: none; }
                 <span class="mens-summary-num">{{ mensStats.duration }}</span>
                 <span class="mens-summary-lbl">平均经期(天)</span>
             </div>
-            <div class="mens-summary-card">
+            <div class="mens-summary-card mens-summary-jump" @click="mensJumpToNext" title="点一下跳到预测那个月">
                 <span class="mens-summary-num">{{ mensStats.nextIn }}</span>
-                <span class="mens-summary-lbl">距下次(天)</span>
+                <span class="mens-summary-lbl">距下次(天) · 去看</span>
             </div>
         </div>
         <div class="mens-legend">
@@ -11243,6 +12041,7 @@ createApp({
             emojiRate: 15,
             dictMode: true, dictRate: 20,
             myCardMode: false, myCardCount: 0,   // 拼字卡模式：0=随机 1~3 句，1/2/3=固定
+            myCardRate: 20,                      // 拼字卡出现率：每一轮回复走拼字卡的概率，0~100，可在回复设置里调
             blockedThem: false, blockedSince: 0, blockedMoodRate: 75,
             callRate: 8, floatStyle: 'bar', callVoiceSense: true,
             useAI: false, apiUrl: '', apiKey: '', apiModel: 'deepseek-chat', lastfmKey: '',
@@ -11650,13 +12449,17 @@ createApp({
             const h = Math.floor(m / 60), mm = m % 60;
             return mm ? h + '小时' + mm + '分' : h + '小时';
         };
+        let rdStatsReady = false;   // 存档读完前不许写回，免得把 0 盖上去
         const rdSaveStats = () => {
+            if (!rdStatsReady) return;
             try {
-                localforage.setItem(RD_STATS_KEY, {
+                // reactive 的 Proxy 不能被 IndexedDB 结构化克隆，必须转成纯值再存
+                const plain = {
                     totalSec: Math.max(0, Number(rdStats.totalSec) || 0),
                     togetherSec: Math.max(0, Number(rdStats.togetherSec) || 0),
-                    opened: rdStats.opened.filter(x => typeof x === 'string').slice(0, 200)
-                });
+                    opened: JSON.parse(JSON.stringify(rdStats.opened)).filter(x => typeof x === 'string').slice(0, 200)
+                };
+                localforage.setItem(RD_STATS_KEY, plain).catch(() => {});
             } catch (e) {}
         };
         const rdMarkOpened = (id) => {
@@ -11783,8 +12586,9 @@ createApp({
                     rdStats.togetherSec = Math.max(0, Number(rs.togetherSec) || 0);
                     rdStats.opened = Array.isArray(rs.opened) ? rs.opened.filter(x => typeof x === 'string').slice(0, 200) : [];
                 }
+                rdStatsReady = true;
                 if (rdBookId.value && !rdBooks.value.some(b => b.id === rdBookId.value)) rdBookId.value = '';
-            } catch (e) {}
+            } catch (e) { rdStatsReady = true; }
         };
 
         // ---- 翻页：只有 ±1，没有跳页 / 进度条 / 目录 ----
@@ -18392,17 +19196,31 @@ createApp({
 
         const mensPredictDays = computed(() => {
             const set = {};
-            const cycle = mensStats.value.cycle;
+            const cycle = Number(mensStats.value.cycle) || 0;
             const starts = mensPeriodStarts.value;
-            if (starts.length && cycle >= 20 && cycle <= 45) {
-                let seed = starts[0];
+            // 周期偏长（比如 46 天）也要照样预测，别把上限卡在 45
+            if (starts.length && cycle >= 15 && cycle <= 90) {
+                const seed = starts[0];
+                const len = Math.max(2, Math.min(10, Math.round(Number(mensStats.value.duration) || 5)));
                 for (let i = 0; i < 6; i++) {
                     const start = mensAddDays(seed, cycle * (i + 1));
-                    for (let j = 0; j < 5; j++) set[mensAddDays(start, j)] = 1;
+                    for (let j = 0; j < len; j++) set[mensAddDays(start, j)] = 1;
                 }
             }
             return set;
         });
+        // 下次预计从哪天开始（给「距下次」那张卡用，点一下跳到那个月）
+        const mensNextStart = computed(() => {
+            const starts = mensPeriodStarts.value;
+            const cycle = Number(mensStats.value.cycle) || 0;
+            if (!starts.length || cycle < 15 || cycle > 90) return '';
+            return mensAddDays(starts[0], cycle);
+        });
+        const mensJumpToNext = () => {
+            const d = mensNextStart.value; if (!d) return;
+            const p = d.split('-');
+            mensYear.value = Number(p[0]); mensMonth.value = Number(p[1]);
+        };
 
         const mensYear = ref(new Date().getFullYear());
         const mensMonth = ref(new Date().getMonth() + 1);
@@ -21462,7 +22280,8 @@ createApp({
                     patActions: await localforage.getItem('liubai_pat_actions_db'),
                     readingBooks: await localforage.getItem('liubai_reading_books_db'),
                     readingState: await localforage.getItem('liubai_reading_state_db'),
-                    readingStats: { totalSec: rdStats.totalSec, togetherSec: rdStats.togetherSec, opened: rdStats.opened.slice() },
+                    readingStats: { totalSec: rdStats.totalSec, togetherSec: rdStats.togetherSec, opened: JSON.parse(JSON.stringify(rdStats.opened)) },
+                    momentsAuto: await localforage.getItem('liubai_moments_auto_v1'),
                     dictCustom: await localforage.getItem('liubai_dict_custom_db'),
                     dictEdits: await localforage.getItem('liubai_dict_edits_db'),
                     menstrualRecords: await localforage.getItem('liubai_menstrual_records'),
@@ -21472,7 +22291,10 @@ createApp({
                     hpBanner: await localforage.getItem('liubai_hp_banner_img'),
                     letterFont: mailFontMe.value,
                 letterFontMe: mailFontMe.value, letterFontThem: mailFontThem.value,
-                    callHistory: await localforage.getItem(CALL_HIS_KEY)
+                    callHistory: await localforage.getItem(CALL_HIS_KEY),
+                    moments: (await localforage.getItem(MOMENTS_KEY)) || JSON.parse(JSON.stringify(moments.value)),
+                    imgBank: (await localforage.getItem(IMG_BANK_KEY)) || JSON.parse(JSON.stringify(imgBank.value)),
+                    mmProfiles: (await localforage.getItem(MM_PROF_KEY)) || JSON.parse(JSON.stringify(mmProfiles))
                 };
                 const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
@@ -21614,6 +22436,10 @@ createApp({
                               rdStats.togetherSec = _clean.togetherSec;
                               rdStats.opened = _clean.opened.slice();
                           }
+                          if (data.momentsAuto && data.momentsAuto.day && Array.isArray(data.momentsAuto.slots)) {
+                              await localforage.setItem('liubai_moments_auto_v1', data.momentsAuto);
+                              mmAutoState.value = data.momentsAuto;
+                          }
                           if (Array.isArray(data.dictCustom)) await localforage.setItem('liubai_dict_custom_db', 'liubai_dict_edits_db', data.dictCustom.filter(w => w && typeof w.t === 'string' && w.t.trim()).slice(0, 2000));
                           if (data.dictEdits && typeof data.dictEdits === 'object') await localforage.setItem('liubai_dict_edits_db', data.dictEdits);
                           if (data.menstrualRecords && typeof data.menstrualRecords === 'object') await localforage.setItem('liubai_menstrual_records', data.menstrualRecords);
@@ -21624,6 +22450,35 @@ createApp({
                               const clean = data.callHistory.filter(h => h && typeof h.at === 'number' && Array.isArray(h.msgs)).slice(0, CAP.callHistory);
                               await localforage.setItem(CALL_HIS_KEY, clean); callHistory.value = clean;
                           }
+                        if (Array.isArray(data.moments)) {
+                            const clean = data.moments.filter(o => o && typeof o.id === 'string' && (o.by === 'me' || o.by === 'them')).slice(0, 80).map(o => ({
+                                id: o.id, by: o.by, text: String(o.text || '').slice(0, 300),
+                                time: String(o.time || '刚刚').slice(0, 24), place: String(o.place || '').slice(0, 20), src: String(o.src || '').slice(0, 8),
+                                art: (typeof o.art === 'number') ? o.art : undefined,
+                                imgs: Array.isArray(o.imgs) ? o.imgs.filter(x => typeof x === 'string').slice(0, 3) : [],
+                                liked: !!o.liked, faved: !!o.faved, pinned: !!o.pinned,
+                                likeNames: Array.isArray(o.likeNames) ? o.likeNames.filter(x => typeof x === 'string').slice(0, 8) : [],
+                                comments: Array.isArray(o.comments) ? o.comments.filter(c => c && typeof c === 'object').slice(0, 30).map(c => ({ by: String(c.by || '我').slice(0, 12), text: String(c.text || '').slice(0, 80), img: String(c.img || '').slice(0, 200000) })) : []
+                            }));
+                            await localforage.setItem(MOMENTS_KEY, clean);
+                        }
+                        if (Array.isArray(data.imgBank)) {
+                            const clean = data.imgBank.filter(o => o && typeof o.src === 'string' && o.src.startsWith('data:image/')).slice(0, 24);
+                            await localforage.setItem(IMG_BANK_KEY, clean);
+                        }
+                        if (data.mmProfiles && typeof data.mmProfiles === 'object') {
+                            const out = {};
+                            ['me', 'them'].forEach(k => {
+                                const o = data.mmProfiles[k];
+                                if (o && typeof o === 'object') out[k] = {
+                                    name: String(o.name || '').slice(0, 12), tag: String(o.tag || '').slice(0, 30),
+                                    avatar: typeof o.avatar === 'string' && o.avatar.startsWith('data:image/') ? o.avatar : '',
+                                    cover: typeof o.cover === 'string' && o.cover.startsWith('data:image/') ? o.cover : '',
+                                    coverArt: Number(o.coverArt) || 0
+                                };
+                            });
+                            await localforage.setItem(MM_PROF_KEY, out);
+                        }
                         alert('全量备份导入成功，正在重新加载页面...'); skipFlushOnLeave = true; window.location.reload();
                     } else alert('未知的文件格式。');
                 } catch (err) { alert('解析文件失败，请确认是合法的 JSON 备份文件。'); }
@@ -22704,17 +23559,14 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 themMaybeTakeout(6000);    // AI 模式也按概率点外卖
                 return;
             }
-            // 拼字卡模式：固定档必定拼 N 句；随机档在「普通字卡 / 拼字卡 / 词典」里三选一
-            if (settings.myCardMode) {
-                const fixed = Number(settings.myCardCount == null ? 0 : settings.myCardCount);
-                const took = (fixed >= 1 && fixed <= 3) ? myCardTurn({ size: fixed }) : myCardRandomTurn();
-                if (took) {
-                    maybeCallFromReply();
-                    themMaybeTransfer();
-                    themMaybeFav();
-                    themMaybeTakeout();
-                    return;
-                }
+            // 拼字卡模式：先按「回复设置 → 拼字卡出现率」决定这一轮要不要拼；
+            // 命中时再按档位拼（随机 1~3 句 / 固定 1、2、3 句）；没命中就照常发单句字卡
+            if (settings.myCardMode && myCardRandomTurn()) {
+                maybeCallFromReply();
+                themMaybeTransfer();
+                themMaybeFav();
+                themMaybeTakeout();
+                return;
             }
             const total = Math.floor(Math.random() * (replyMaxCount.value - replyMinCount.value + 1)) + replyMinCount.value;
             isTyping.value = true; let elapsed = 0; const scheduled = [];
@@ -22801,14 +23653,19 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             const showTag = lines.length >= 2;
             lines.forEach((line, i) => setTimeout(() => myCardPushOne(line, 'mycard', showTag), i * 500));
         };
-        // 一轮回复：把一组句子按回复设置的速度依次发来；可指定句数，也可标成「词典」
-        // 随机档：这一轮在「普通字卡（一条一条单独发）/ 拼字卡 / 词典」里随机挑一种
+        // 拼字卡出现率：由「回复设置 → 拼字卡出现率」调，0=只发单句字卡，100=每轮都拼。
+        // 以前这里写死 1/3（普通字卡 / 拼字卡 / 词典三选一），我自己设的单句字卡常被挤掉；
+        // 现在没命中就安静落回普通回复流程（单句字卡，词典另按「他拼句的概率」）。
+        const myCardRateNow = () => {
+            const v = Number(settings.myCardRate);
+            return Math.max(0, Math.min(100, Number.isFinite(v) ? v : 20));
+        };
+        const myCardRateHit = () => Math.random() * 100 < myCardRateNow();
+        // 一轮回复：命中才拼，没命中落回原来的普通回复流程；档位只决定「命中时拼几句」
         const myCardRandomTurn = () => {
-            const r = Math.random();
-            if (r < 1 / 3) return false;                            // 普通字卡：落回原来的回复流程
-            if (r < 2 / 3) return myCardTurn({ size: 0 });           // 拼字卡：随机 1~3 句
-            if (settings.dictMode) return myCardTurn({ lines: [dictMakeLine()], dict: true });  // 词典
-            return false;                                           // 词典关着就回普通字卡
+            if (!myCardRateHit()) return false;
+            const fixed = Number(settings.myCardCount == null ? 0 : settings.myCardCount);
+            return myCardTurn({ size: (fixed >= 1 && fixed <= 3) ? fixed : 0 });
         };
         const myCardTurn = (opts) => {
             opts = opts || {};
@@ -22914,19 +23771,13 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             const usable = p.length ? p : VC_FALLBACK;
             return { text: vcDeco(usable[Math.floor(Math.random() * usable.length)]), tag: '字卡' };
         };
-        // 跟主聊天同一套：普通字卡 / 拼字卡 1~3 句 / 词典；单句拼字卡不挂「拼字卡」
+        // 跟主聊天同一套出现率：命中才拼，没命中就发单句字卡（词典按「他拼句的概率」）
         const vcMakeLines = () => {
-            const r = Math.random();
-            if (settings.myCardMode) {
+            if (settings.myCardMode && myCardRateHit()) {
                 const fixed = Number(settings.myCardCount == null ? 0 : settings.myCardCount);
-                let lines = null;
-                if (fixed >= 1 && fixed <= 3) lines = myCardPickLines(fixed);
-                else if (r < 1 / 3) return [vcPlainLine()];                 // 普通字卡
-                else if (r < 2 / 3) lines = myCardPickLines(0);             // 拼字卡：随机 1~3 句
-                else if (settings.dictMode) return [{ text: vcDeco(dictMakeLine()), tag: '词典' }];
-                else return [vcPlainLine()];
-                if (lines && lines.length) return lines.map(t => ({ text: vcDeco(t), tag: lines.length >= 2 ? '拼字卡' : '字卡' }));
-                return [vcPlainLine()];                                      // 字卡库空了安静回退
+                const lines = myCardPickLines((fixed >= 1 && fixed <= 3) ? fixed : 0);
+                if (lines && lines.length)
+                    return lines.map(t => ({ text: vcDeco(t), tag: lines.length >= 2 ? '拼字卡' : '字卡' }));
             }
             return [vcPlainLine()];
         };
@@ -25725,10 +26576,558 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             const t = e.changedTouches[0];
             const dx = t.clientX - hpStartX, dy = t.clientY - hpStartY;
             if (Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy)) return;   // 竖向滚不算翻页
-            hpPage.value = dx < 0 ? Math.min(1, hpPage.value + 1) : Math.max(0, hpPage.value - 1);
+            hpPage.value = dx < 0 ? Math.min(2, hpPage.value + 1) : Math.max(0, hpPage.value - 1);
         };
 
-        // 无论从哪个页面回首页、还是两页之间切换，都主动扫一次坏图
+        // ================= [MOD-26] 第三面：两岸时间 / 链接程度 / 朋友圈 / 图片库 =================
+const MOMENTS_KEY = 'liubai_moments_db';
+const IMG_BANK_KEY = 'liubai_img_bank_db';
+const MM_PROF_KEY = 'liubai_mm_profiles_db';
+const _p2 = (n) => String(n).padStart(2, '0');
+const _wk = ['日', '一', '二', '三', '四', '五', '六'];
+const hp3Now = ref(new Date());
+const hp3Timer = setInterval(() => { hp3Now.value = new Date(); }, 1000);
+onUnmounted(() => clearInterval(hp3Timer));
+
+// 按日期定种子：同一天刷新不变，隔天自己换
+const _hp3Seed = computed(() => { const d = hp3Now.value; return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); });
+const _hash = (n) => { let x = (Number(n) | 0) ^ 0x9e3779b9; x = Math.imul(x ^ (x >>> 16), 2654435761); x = Math.imul(x ^ (x >>> 13), 1597334677); return Math.abs(x ^ (x >>> 16)) | 0; };
+// 他那边：随机时差，但裁在「同一天」里，绝不跨到昨天/明天
+const hp3OffsetMin = computed(() => {
+    const h = _hash(_hp3Seed.value), h2 = _hash(_hp3Seed.value + 7717);
+    const sign = h % 2 ? 1 : -1;
+    let off = sign * (25 + (h2 % 155));
+    const nowMin = hp3Now.value.getHours() * 60 + hp3Now.value.getMinutes();
+    off = Math.max(-nowMin + 1, Math.min(1439 - nowMin - 1, off));
+    return off;
+});
+const hp3Hearts = computed(() => 1 + (_hash(_hp3Seed.value * 7 + 13) % 4));   // 五颗里亮 1~4 颗
+const _hp3D = (off) => new Date(hp3Now.value.getTime() + off * 60000);
+const hp3MyTime    = computed(() => _p2(hp3Now.value.getHours()) + ':' + _p2(hp3Now.value.getMinutes()));
+const hp3MySec     = computed(() => _p2(hp3Now.value.getSeconds()));
+const hp3MyDate    = computed(() => `${hp3Now.value.getMonth() + 1}月${hp3Now.value.getDate()}日 · 周${_wk[hp3Now.value.getDay()]}`);
+const hp3TheirTime = computed(() => { const d = _hp3D(hp3OffsetMin.value); return _p2(d.getHours()) + ':' + _p2(d.getMinutes()); });
+const hp3TheirSec  = computed(() => _p2(_hp3D(hp3OffsetMin.value).getSeconds()));
+const hp3TheirDate = computed(() => { const d = _hp3D(hp3OffsetMin.value); return `${d.getMonth() + 1}月${d.getDate()}日 · 周${_wk[d.getDay()]}`; });
+const hp3DiffText  = computed(() => {
+    const v = Math.abs(hp3OffsetMin.value), h = Math.floor(v / 60), m = v % 60;
+    return `他那边比这边${hp3OffsetMin.value > 0 ? '快' : '慢'} ${h ? h + ' 小时' : ''}${m ? (h ? ' ' : '') + m + ' 分' : ''} · 同一天 · 一天换一次`;
+});
+const hp3Level = computed(() => hp3Hearts.value >= 4 ? '稳' : hp3Hearts.value === 3 ? '中' : '低');
+const hp3LevelDesc = computed(() => ({
+    '稳': '信号稳稳的，像一直在身边',
+    '中': '不近不远，刚好能听见你',
+    '低': '今天隔着一点雾，慢慢靠过来'
+}[hp3Level.value]));
+
+// 内置细线条配图，不联网、不占体积
+const MM_ART = [
+    '<svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M218 20a23 23 0 1 0 21 33 26 26 0 0 1-21-33z"/><path d="M0 92c34-30 58-30 92 0M62 92c28-24 52-24 80 0M150 92c30-34 56-34 90 0M226 92c26-20 46-20 74 0"/><path d="M0 92h300"/><circle cx="44" cy="26" r="1.6"/><circle cx="76" cy="40" r="1.2"/><circle cx="128" cy="20" r="1.4"/><circle cx="168" cy="34" r="1.1"/></svg>',
+    '<svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="98" y="10" width="104" height="84" rx="4"/><path d="M150 10v84M98 54h104"/><path d="M114 20l-6 15M138 26l-6 15M166 18l-6 15M190 30l-6 15M118 62l-6 15M178 62l-6 15M146 42l-6 15"/><path d="M0 100h300"/></svg>',
+    '<svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M150 18c3 19 8 24 27 27-19 3-24 8-27 27-3-19-8-24-27-27 19-3 24-8 27-27z"/><path d="M62 32v14M55 39h14M238 62v12M232 68h12"/><circle cx="96" cy="70" r="1.5"/><circle cx="112" cy="26" r="1.2"/><circle cx="206" cy="30" r="1.4"/><circle cx="222" cy="88" r="1.1"/><path d="M0 100h300"/></svg>',
+    '<svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="96" y="18" width="108" height="74" rx="4"/><path d="M96 24l54 38 54-38"/><path d="M118 68h30M118 78h18"/><path d="M214 22v10M209 27h10"/><circle cx="72" cy="40" r="1.5"/><circle cx="232" cy="70" r="1.3"/></svg>',
+    '<svg viewBox="0 0 320 120" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M0 98c40-28 74-28 112 0M78 98c34-26 64-26 98 0M176 98c32-30 62-30 96 0M248 98c26-22 48-22 72 0"/><path d="M0 98h320"/><path d="M248 22a18 18 0 1 0 16 26 21 21 0 0 1-16-26z"/><path d="M28 42c8-10 22-10 30 0M62 34c6-8 18-8 24 0"/><circle cx="112" cy="24" r="1.4"/><circle cx="146" cy="38" r="1.1"/><circle cx="184" cy="18" r="1.3"/></svg>'
+];
+const mmArt = (i) => MM_ART[((Number(i) % MM_ART.length) + MM_ART.length) % MM_ART.length];
+const MM_COVER_ART = '<svg viewBox="0 0 320 120" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-6 112c40-30 74-30 112 0M72 112c34-28 64-28 98 0M170 112c32-32 62-32 96 0M242 112c26-24 48-24 78 0"/><path d="M248 20a18 18 0 1 0 16 26 21 21 0 0 1-16-26z"/><path d="M28 42c8-10 22-10 30 0M62 34c6-8 18-8 24 0"/><circle cx="112" cy="24" r="1.4"/><circle cx="146" cy="38" r="1.1"/><circle cx="184" cy="18" r="1.3"/><circle cx="66" cy="66" r="1.1"/></svg>';
+const mmCoverArt = () => MM_COVER_ART;
+
+// ---------- 图片库（语料库单开一页） ----------
+const imgBank = ref([]);
+// 图片压缩：最长边缩放 → WebP 优先（同画质比 JPEG 小约三成，不支持自动回落 JPEG）
+// → 逐级轻收质量/尺寸，单张尽量压到上限内；先保证清晰，再尽量少占空间
+const _shrink = (file, max = 1280, q = .82) => new Promise(resolve => {
+    const fr = new FileReader();
+    fr.onerror = () => resolve('');
+    fr.onload = () => {
+        const im = new Image();
+        im.onerror = () => resolve('');
+        im.onload = () => {
+            try {
+                const c = document.createElement('canvas');
+                const cx = c.getContext('2d', { alpha: false });
+                const base = Math.min(1, max / Math.max(im.width, im.height));
+                const draw = (sc) => {
+                    c.width = Math.max(1, Math.round(im.width * sc));
+                    c.height = Math.max(1, Math.round(im.height * sc));
+                    cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+                    cx.imageSmoothingEnabled = true;
+                    try { cx.imageSmoothingQuality = 'high'; } catch (e) {}
+                    cx.drawImage(im, 0, 0, c.width, c.height);
+                };
+                let mime = 'image/jpeg';
+                try { if (c.toDataURL('image/webp').indexOf('data:image/webp') === 0) mime = 'image/webp'; } catch (e) {}
+                // 头像这种小图上限更小，朋友圈大图留足清晰度
+                const LIMIT = max <= 400 ? 42 * 1024 : 180 * 1024;
+                // 先在同一尺寸上多试几档质量，尽量别把边缩太小 —— 清晰度优先
+                const steps = [[base, q], [base, q - .08], [base, q - .16], [base, q - .24],
+                               [base * .88, q - .16], [base * .78, q - .18], [base * .66, q - .20]];
+                let out = '';
+                for (const [sc, qq] of steps) {
+                    draw(sc);
+                    const cur = c.toDataURL(mime, Math.max(.5, qq));
+                    if (!out || cur.length < out.length) out = cur;
+                    if (out.length <= LIMIT) break;
+                }
+                resolve(out);
+            } catch (e) { resolve(''); }
+        };
+        im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+});
+const ibSave = () => { try { localforage.setItem(IMG_BANK_KEY, JSON.parse(JSON.stringify(imgBank.value))); } catch (e) {} };
+const ibLoad = async () => { try { const d = await localforage.getItem(IMG_BANK_KEY); if (Array.isArray(d)) imgBank.value = d.filter(x => x && typeof x.src === 'string').slice(0, 24); } catch (e) {} };
+ibLoad();
+const ibOnFile = async (e) => {
+    const fs = Array.from(e.target.files || []).slice(0, 24 - imgBank.value.length);
+    for (const f of fs) {
+        const src = await _shrink(f);
+        if (src) imgBank.value.push({ id: 'ib' + Date.now() + Math.random().toString(36).slice(2, 6),
+            src, kb: Math.round(src.length * 0.75 / 1024) });
+    }
+    ibSave(); e.target.value = '';
+};
+const ibDelete = (i) => { imgBank.value.splice(i, 1); ibSave(); };
+const ibPreview = (src) => { mmBigImg.value = src; };
+
+// ---------- 两个人的主页资料 ----------
+const mmProfiles = reactive({
+    me:   { name: '', tag: '把日子慢慢写给你', avatar: '', cover: '', coverArt: 4 },
+    them: { name: '', tag: '风会替我来看你',   avatar: '', cover: '', coverArt: 0 }
+});
+const mmProfLoad = async () => {
+    try {
+        const d = await localforage.getItem(MM_PROF_KEY);
+        if (d && typeof d === 'object') {
+            ['me', 'them'].forEach(k => { if (d[k] && typeof d[k] === 'object') Object.assign(mmProfiles[k], d[k]); });
+        }
+    } catch (e) {}
+    try {
+        if (!mmProfiles.me.name) mmProfiles.me.name = (profiles.me && profiles.me.name) || '我';
+        if (!mmProfiles.them.name) mmProfiles.them.name = (profiles.them && profiles.them.name) || '客';
+    } catch (e) { mmProfiles.me.name = mmProfiles.me.name || '我'; mmProfiles.them.name = mmProfiles.them.name || '客'; }
+};
+mmProfLoad();
+const mmProfSave = () => { try { localforage.setItem(MM_PROF_KEY, JSON.parse(JSON.stringify(mmProfiles))); } catch (e) {} };
+const mmProf = (side) => mmProfiles[side === 'them' ? 'them' : 'me'];
+const mmHomeSide = ref('me');
+const mmSetSide = ref('me');
+const mmProfileOpen = ref(false);
+const mmFileTarget = ref('me');
+const mmEditProfile = async (field) => {
+    const p = mmProf(mmSetSide.value);
+    const v = await lbPrompt(field === 'name' ? '改昵称' : '写一句个性标签', p[field] || '');
+    if (v !== null) { p[field] = String(v).trim().slice(0, field === 'name' ? 12 : 30); mmProfSave(); }
+};
+// 文件选择器挂在朋友圈整页里；个人主页是另一面，那边也能换头像/背景，
+// 所以找不到 input 时临时造一个，不依赖某一页是否还在 DOM 里。
+const mmEnsureFile = (id, cb) => {
+    let el = document.getElementById(id);
+    if (el) { el.click(); return; }
+    el = document.createElement('input');
+    el.type = 'file'; el.accept = 'image/*'; el.id = id;
+    el.style.display = 'none';
+    el.addEventListener('change', (e) => { try { cb(e); } finally { setTimeout(() => el.remove(), 0); } }, { once:true });
+    document.body.appendChild(el); el.click();
+};
+const mmPickAvatar = (side) => { mmFileTarget.value = side; mmEnsureFile('mmFileAvatar', mmOnAvatar); };
+const mmOnAvatar = async (e) => {
+    const f = (e.target.files || [])[0]; if (!f) return;
+    const src = await _shrink(f, 320, .85); if (src) { mmProf(mmFileTarget.value).avatar = src; mmProfSave(); }
+    e.target.value = '';
+};
+const mmPickCover = (side) => { mmFileTarget.value = side; mmEnsureFile('mmFileCover', mmOnCover); };
+const mmOnCover = async (e) => {
+    const f = (e.target.files || [])[0]; if (!f) return;
+    const src = await _shrink(f, 1000, .8); if (src) { mmProf(mmFileTarget.value).cover = src; mmProfSave(); }
+    e.target.value = '';
+};
+const mmOpenProfile = (by) => { mmHomeSide.value = by; };
+// 个人主页：不再弹小卡片，单开一面；我和他各一份，资料与历史动态都分开
+const mmOpenProfilePage = (by) => {
+    mmSetSide.value = by === 'them' ? 'them' : 'me';
+    mmHomeSide.value = mmSetSide.value;
+    switchView('mmhome');
+};
+const mmHomeSwitch = (by) => {
+    mmSetSide.value = by === 'them' ? 'them' : 'me';
+    mmHomeSide.value = mmSetSide.value;
+};
+const mmHomePosts = computed(() => moments.value.filter(m => m &&
+    (m.by === (mmSetSide.value === 'them' ? 'them' : 'me'))).slice(0, 120));
+const mmHomeTime = (m) => {
+    const t = String((m && m.time) || '刚刚').trim();
+    const hm = t.match(/\d{1,2}:\d{2}/);
+    if (hm) return { big:hm[0], small:t.replace(hm[0], '').trim() || '那天' };
+    if (t.indexOf('昨天') !== -1) return { big:'昨', small:t };
+    if (t.indexOf('前天') !== -1) return { big:'前', small:t };
+    return { big:'今', small:t };
+};
+const mmHomeGoPost = (m) => {
+    mmFilter.value = m.by === 'me' ? 'mine' : 'thems';
+    mmOpen.value = m.id;
+    switchView('moments');
+};
+const mmSeeMine = (by) => { mmFilter.value = by === 'me' ? 'mine' : 'thems'; mmProfileOpen.value = false; };
+
+// ---------- 朋友圈动态 ----------
+const MM_BUILTIN_IMGS = [
+    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E88A8%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.78%22%3E%3Cpath%20d%3D%22M176%2044a30%2030%200%201%200%2027%2043%2034%2034%200%200%201-27-43z%22%2F%3E%3Cpath%20d%3D%22M0%20178c44-38%2078-38%20120%200M82%20178c34-30%2062-30%2096%200M158%20178c28-26%2052-26%2082%200%22%2F%3E%3Cpath%20d%3D%22M0%20178h240%22%20opacity%3D%22.5%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2252%22%20r%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%2276%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2240%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22206%22%20cy%3D%22112%22%20r%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M28%20206h184%22%20opacity%3D%22.35%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E88A8%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.78%22%3E%3Crect%20x%3D%2244%22%20y%3D%2230%22%20width%3D%22152%22%20height%3D%22170%22%20rx%3D%228%22%2F%3E%3Cpath%20d%3D%22M120%2030v170M44%20116h152%22%2F%3E%3Cpath%20d%3D%22M66%2058l-9%2020M92%2066l-9%2020M146%2056l-9%2020M176%2070l-9%2020M68%20140l-9%2020M150%20142l-9%2020M182%20150l-9%2020M96%20160l-9%2020%22%2F%3E%3Cpath%20d%3D%22M20%20214h200%22%20opacity%3D%22.35%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E88A8%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.78%22%3E%3Cpath%20d%3D%22M120%2042c5%2030%2013%2038%2043%2043-30%205-38%2013-43%2043-5-30-13-38-43-43%2030-5%2038-13%2043-43z%22%2F%3E%3Cpath%20d%3D%22M52%2062v18M43%2071h18M188%20148v16M180%20156h16%22%2F%3E%3Ccircle%20cx%3D%2276%22%20cy%3D%22150%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%2256%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22196%22%20cy%3D%2294%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%22126%22%20r%3D%221.3%22%2F%3E%3Cpath%20d%3D%22M20%20214h200%22%20opacity%3D%22.35%22%2F%3E%3Cpath%20d%3D%22M62%20190c26-12%2050-12%2076%200%2024-11%2044-11%2066%200%22%20opacity%3D%22.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E88A8%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.78%22%3E%3Crect%20x%3D%2240%22%20y%3D%2262%22%20width%3D%22160%22%20height%3D%22112%22%20rx%3D%227%22%2F%3E%3Cpath%20d%3D%22M40%2070l80%2056%2080-56%22%2F%3E%3Cpath%20d%3D%22M178%2028v14M171%2035h14M196%2048v9M191.5%2052.5h9%22%2F%3E%3Cpath%20d%3D%22M120%20126c-9-6-16%201-16%208%200%208%2010%2014%2016%2019%206-5%2016-11%2016-19%200-7-7-14-16-8z%22%20opacity%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M20%20214h200%22%20opacity%3D%22.35%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E88A8%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.78%22%3E%3Cpath%20d%3D%22M120%2058c-24-14-50-14-76-4v128c26-10%2052-10%2076%204%2024-14%2050-14%2076-4V54c-26-10-52-10-76%204z%22%2F%3E%3Cpath%20d%3D%22M120%2058v128%22%2F%3E%3Cpath%20d%3D%22M58%2078c14-4%2028-4%2042%201M58%2096c14-4%2028-4%2042%201M58%20114c14-4%2028-4%2042%201M140%2079c14-5%2028-5%2042-1M140%2097c14-5%2028-5%2042-1M140%20115c14-5%2028-5%2042-1%22%20opacity%3D%22.65%22%2F%3E%3Cpath%20d%3D%22M20%20214h200%22%20opacity%3D%22.35%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E88A8%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.78%22%3E%3Cpath%20d%3D%22M72%20104h96v58a30%2030%200%200%201-30%2030h-36a30%2030%200%200%201-30-30z%22%2F%3E%3Cpath%20d%3D%22M168%20116h14a18%2018%200%200%201%200%2036h-14%22%2F%3E%3Cpath%20d%3D%22M96%2084c-8-10%208-14%200-24M120%2084c-8-10%208-14%200-24M144%2084c-8-10%208-14%200-24%22%20opacity%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M52%20192h136%22%20opacity%3D%22.4%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2260%22%20r%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M196%2062v12M190%2068h12%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+];
+// 内置的朋友圈文案：他发的时候可以随手挑一句（字卡库空了也有话说）
+const MM_HE_LINES = [
+    '今晚的风很轻，替我绕过去看了一眼你那边。',
+    '把窗开了一条缝，就当收到了你的消息。',
+    '路过一家小店，忽然想给你带点什么。',
+    '今天也没什么大事，就是有点想你。',
+    '灯还亮着，慢慢来，我不急。',
+    '这页写得真好，想留着下次念给你听。',
+    '雨停了，路上记得慢一点。',
+    '数到第七颗星的时候，停下来发了这条。',
+    '刚走神了，又把书翻回上一页。',
+    '把今天收进口袋里了，等见面一起看。',
+    '写了一半的信又收起来，还是发在这里吧。',
+    '月亮很薄，像你上次说的那张纸。'
+];
+// 旧版本里预置的 5 条示例动态：新版一律清掉，朋友圈从空开始
+const MM_SEED_IDS = ['m1', 'm2', 'm3', 'm4', 'm5'];
+const MM_SEED = [];
+const _mmFresh = () => MM_SEED.map(m => ({ ...m, likeNames:m.likeNames.slice(), comments:m.comments.map(c => ({ ...c })), imgs:[] }));
+const moments = ref(_mmFresh());
+const MM_CLEAN_KEY = 'liubai_moments_clean_v2';
+const mmLoad = async () => {
+    try {
+        // 新版第一次打开：把旧版示例 / 测试动态一次性清掉，朋友圈从空白开始
+        const cleaned = await localforage.getItem(MM_CLEAN_KEY);
+        if (!cleaned) {
+            moments.value = [];
+            await localforage.setItem(MM_CLEAN_KEY, true);
+            await localforage.setItem(MOMENTS_KEY, []);
+            return;
+        }
+        const d = await localforage.getItem(MOMENTS_KEY);
+        if (!Array.isArray(d)) return;
+        // 只留真正发出来的动态（id 以 mm 开头），旧版内置的示例一律不认
+        const kept = d.filter(x => x && typeof x.id === 'string' &&
+            x.id.slice(0, 2) === 'mm' && !MM_SEED_IDS.includes(x.id) &&
+            (x.by === 'me' || x.by === 'them')).slice(0, 60).map(x => ({
+            id:x.id, by:x.by, text:String(x.text || '').slice(0, 300), time:String(x.time || '刚刚'),
+            place:String(x.place || ''), src:String(x.src || '').slice(0, 8),
+            art: x.art === undefined ? undefined : Number(x.art) || 0,
+            imgs: Array.isArray(x.imgs) ? x.imgs.filter(y => typeof y === 'string').slice(0, 3) : [],
+            liked:!!x.liked, likeNames:Array.isArray(x.likeNames)?x.likeNames.slice(0,8):[], faved:!!x.faved, pinned:!!x.pinned,
+            comments:Array.isArray(x.comments) ? x.comments.filter(c => c && typeof c === 'object').slice(0, 40).map(c => ({
+                by:String(c.by || '我'), text:String(c.text || ''), img:String(c.img || ''),
+                to:c.to ? String(c.to).slice(0, 20) : '',
+                quote:c.quote && typeof c.quote === 'object' ? { by:String(c.quote.by || ''), text:String(c.quote.text || '').slice(0, 60) } : null
+            })) : []
+        }));
+        moments.value = kept;
+    } catch (e) {}
+};
+// 存档读完再排今天的自动发，避免刚发的一条被读档覆盖
+const mmLoadDone = mmLoad();
+const mmPersist = () => { try { localforage.setItem(MOMENTS_KEY, JSON.parse(JSON.stringify(moments.value))); } catch (e) {} };
+
+const mmFilters = [{ k:'all', n:'全部' }, { k:'mine', n:'我发的' }, { k:'thems', n:'他发的' }, { k:'fav', n:'收藏' }, { k:'pin', n:'置顶' }];
+const mmFilter = ref('all');
+const mmShown = computed(() => {
+    let a = moments.value.slice();
+    if (mmFilter.value === 'mine') a = a.filter(m => m.by === 'me');
+    else if (mmFilter.value === 'thems') a = a.filter(m => m.by === 'them');
+    else if (mmFilter.value === 'fav') a = a.filter(m => m.faved);
+    else if (mmFilter.value === 'pin') a = a.filter(m => m.pinned);
+    return a.sort((x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0));
+});
+
+const mmOpen = ref('');
+const mmToggle = (m) => { mmOpen.value = mmOpen.value === m.id ? '' : m.id; };
+const mmLike = (m) => {
+    m.liked = !m.liked;
+    if (m.liked) { if (!m.likeNames.includes('我')) m.likeNames.push('我'); }
+    else m.likeNames = m.likeNames.filter(x => x !== '我');
+    mmPersist(); mmOpen.value = '';
+};
+const mmFav = (m) => { m.faved = !m.faved; mmPersist(); mmOpen.value = ''; };
+const mmPin = (m) => { m.pinned = !m.pinned; mmPersist(); mmOpen.value = ''; };
+
+// 他也会回我：本地软话，不接接口、不联网
+const MM_REPLIES = ['看到了，我也在。', '这条我收好了。', '下次见面讲给我听呀。', '嗯，慢慢来，我等你。', '刚好我也想说这句。', '替我把窗也关小一点。'];
+const mmAutoReply = (post, withLike) => {
+    const delay = 3500 + Math.floor(Math.random() * 1800);
+    setTimeout(() => {
+        const p = moments.value.find(x => x.id === post.id); if (!p) return;
+        const nm = mmProfiles.them.name || '客';
+        const line = MM_REPLIES[Math.floor(Math.random() * MM_REPLIES.length)];
+        p.comments.push({ by:nm, text:line, img:'' });
+        if (withLike && !p.likeNames.includes(nm)) p.likeNames.push(nm);
+        mmPersist();
+    }, delay);
+};
+
+// 评论：文字 / 表情包
+const mmInputOpen = ref(false), mmDraft = ref(''), mmDraftImg = ref(''), mmTarget = ref('');
+const mmReply = ref(null);          // { by, text, mode:'reply'|'quote', ci }
+let mmLongTimer = null, mmLongFired = false;
+const mmLongLockUntil = ref(0);
+const mmOpenInput = (m) => {
+    mmTarget.value = m.id; mmDraft.value = ''; mmDraftImg.value = ''; mmReply.value = null;
+    mmInputOpen.value = true; mmOpen.value = '';
+};
+// 点一下＝回他／回自己；长按＝引用那句话回
+const mmReplyComment = (m, c, ci, mode) => {
+    mmTarget.value = m.id; mmDraft.value = ''; mmDraftImg.value = '';
+    mmReply.value = { by:String(c.by || '我'), text:String(c.text || '').slice(0, 60), mode, ci };
+    mmInputOpen.value = true; mmOpen.value = '';
+};
+const mmLongStart = (m, c, ci) => {
+    if (Date.now() < mmLongLockUntil.value) return;       // 刚引用过，别被模拟事件冲掉
+    mmLongFired = false; clearTimeout(mmLongTimer);
+    mmLongTimer = setTimeout(() => {
+        mmLongFired = true; mmLongLockUntil.value = Date.now() + 950;
+        mmReplyComment(m, c, ci, 'quote');
+    }, 480);
+};
+const mmLongEnd = () => { clearTimeout(mmLongTimer); };
+const mmCmtClick = (m, c, ci) => {
+    if (mmLongFired || Date.now() < mmLongLockUntil.value) return;
+    mmReplyComment(m, c, ci, 'reply');
+};
+// 长按松手时那一下 click 会落在遮罩上，别把刚打开的引用面板又关掉
+const mmMaskTryClose = () => {
+    if (Date.now() < mmLongLockUntil.value) return;
+    mmInputOpen.value = false; mmReply.value = null;
+};
+const mmSubmit = () => {
+    const t = String(mmDraft.value || '').trim(), im = mmDraftImg.value;
+    if (t || im) {
+        const m = moments.value.find(x => x.id === mmTarget.value);
+        if (m) {
+            const r = mmReply.value;
+            const c = { by:'我', text:t.slice(0, 80), img:im, to:'', quote:null };
+            if (r) {
+                c.to = r.by;
+                if (r.mode === 'quote' && r.text) c.quote = { by:r.by, text:r.text };
+            }
+            m.comments.push(c);
+            mmPersist();
+            if (r && r.by !== '我') mmAutoBack(m);        // 我回了他 → 他也回我一句
+            else if (!r && m.by === 'them') mmAutoReply(m, false);
+        }
+    }
+    mmInputOpen.value = false; mmDraft.value = ''; mmDraftImg.value = ''; mmReply.value = null;
+};
+// 他回我的回复：一条动态最多来回两轮，不刷屏
+const mmAutoBack = (post) => {
+    if (post.comments.filter(c => c.by !== '我' && c.to === '我').length >= 2) return;
+    if (Math.random() < .45) return;
+    setTimeout(() => {
+        const p = moments.value.find(x => x.id === post.id); if (!p) return;
+        const nm = mmProfiles.them.name || '客';
+        p.comments.push({ by:nm, text:MM_REPLIES[Math.floor(Math.random() * MM_REPLIES.length)],
+                          img:'', to:'我', quote:null });
+        mmPersist();
+    }, 3200 + Math.floor(Math.random() * 2200));
+};
+// 一键清空，朋友圈回到干干净净
+const mmClearAll = async () => {
+    try { if (!await lbConfirm('清空朋友圈里全部动态？图片库和表情库不会被删。')) return; } catch (e) { return; }
+    moments.value = []; mmFilter.value = 'all'; mmOpen.value = '';
+    mmInputOpen.value = false; mmComposeOpen.value = false;
+    mmPersist();
+};
+
+// 发一条：我发 / 替他发，可带图
+const mmComposeOpen = ref(false), mmComposeBy = ref('me'), mmComposeText = ref(''), mmComposeImgs = ref([]);
+const mmOpenCompose = () => { mmComposeText.value = ''; mmComposeImgs.value = []; mmComposeOpen.value = true; };
+const mmOnPostImg = async (e) => {
+    const f = (e.target.files || [])[0]; if (!f) return;
+    const src = await _shrink(f, 1000, .8);
+    if (src && mmComposeImgs.value.length < 3) mmComposeImgs.value.push(src);
+    e.target.value = '';
+};
+// 我发：默认纯文字，不自动带图；想带图就手动选，或把下面这个开关打开
+const mmAutoImg = ref(false);
+const mmArtKey = (m) => {
+    let k = Number(m && m.art);
+    if (!Number.isFinite(k) || k < 0) {
+        const t = String((m && (m.id + m.text)) || '');
+        k = 0; for (let i = 0; i < t.length; i++) k = (k * 31 + t.charCodeAt(i)) >>> 0;
+    }
+    return k >>> 0;
+};
+// 每条文案都配一张图：先用自己的图片库，没导入就用内置的细线条图
+const mmPostImgs = (m) => {
+    if (m && m.imgs && m.imgs.length) return m.imgs.slice(0, 3);
+    if (!m || m.by !== 'them') return [];        // 我发的一句话就是一句话，不硬塞图
+    const k = mmArtKey(m);
+    try {
+        if (imgBank.value && imgBank.value.length) return [imgBank.value[k % imgBank.value.length].src];
+    } catch (e) {}
+    return [MM_BUILTIN_IMGS[k % MM_BUILTIN_IMGS.length]];
+};
+const mmPickImgsForPost = (count) => {
+    const out = [];
+    try {
+        if (imgBank.value && imgBank.value.length) {
+            const bank = imgBank.value, start = Math.floor(Math.random() * bank.length);
+            for (let i = 0; i < count; i++) out.push(bank[(start + i) % bank.length].src);
+            return out;
+        }
+    } catch (e) {}
+    const start = Math.floor(Math.random() * MM_BUILTIN_IMGS.length);
+    for (let i = 0; i < count; i++) out.push(MM_BUILTIN_IMGS[(start + i) % MM_BUILTIN_IMGS.length]);
+    return out;
+};
+const mmPublish = () => {
+    const t = String(mmComposeText.value || '').trim();
+    const imgs = mmComposeImgs.value.slice();
+    if (!imgs.length && mmAutoImg.value) imgs.push(...mmPickImgsForPost(1));
+    if (!t && !imgs.length) { mmComposeOpen.value = false; return; }
+    const post = {
+        id:'mm' + Date.now(), by:'me', text:t.slice(0, 200),
+        time:'刚刚', place:'', art:undefined,
+        imgs, liked:false, likeNames:[], faved:false, pinned:false, comments:[]
+    };
+    moments.value.unshift(post); mmPersist();
+    mmComposeOpen.value = false; mmComposeText.value = ''; mmComposeImgs.value = []; mmComposeBy.value = 'me';
+    mmAutoReply(post, true);
+};
+
+// 他自己发：内容只从字卡库里出（普通字卡 / 拼字卡 / 词典拼句），这边一个字都不替他写
+const mmHePost = () => {
+    let pool = [];
+    try { pool = (typeof myCardPool === 'function' ? myCardPool() : []) || []; } catch (e) {}
+    const r = Math.random();
+    let text = '', src = '内置';
+    try {
+        if (r < 0.25 || (!pool.length && typeof dictMakeLine !== 'function')) {   // 内置朋友圈文案
+            text = MM_HE_LINES[Math.floor(Math.random() * MM_HE_LINES.length)]; src = '内置';
+        } else if (r < 0.5 || !pool.length) {                 // 词典拼句
+            text = String(dictMakeLine() || '').trim(); src = '词典';
+        } else if (r < 0.75 && pool.length >= 2) {            // 拼字卡：2~3 句连在一起
+            const lines = myCardPickLines(2 + Math.floor(Math.random() * 2)) || [];
+            text = lines.join('\n').trim(); src = lines.length >= 2 ? '拼字卡' : '字卡';
+        } else {                                               // 普通字卡：单句
+            text = String(pool[Math.floor(Math.random() * pool.length)] || '').trim(); src = '字卡';
+        }
+    } catch (e) { text = ''; }
+    if (!text) { text = MM_HE_LINES[Math.floor(Math.random() * MM_HE_LINES.length)]; src = '内置'; }
+    const heImgs = mmPickImgsForPost(1 + Math.floor(Math.random() * 3));
+    const post = {
+        id:'mm' + Date.now() + Math.random().toString(36).slice(2, 5), by:'them',
+        text:text.slice(0, 300), time:'刚刚', place:'', src,
+        art: undefined, imgs: heImgs,
+        liked:false, likeNames:[], faved:false, pinned:false, comments:[]
+    };
+    moments.value.unshift(post); mmPersist();
+    mmComposeOpen.value = false; mmComposeBy.value = 'me';
+    mmComposeText.value = ''; mmComposeImgs.value = [];
+};
+
+// 图片库选图 / 大图
+const mmImgPicker = ref('');
+// 表情包从「表情库（Emoji 页）」里挑，不从图片库挑
+const mmEmojiPicker = ref(false);
+const mmEmojiItems = computed(() => emojiList.value
+    .filter(e => e && typeof e.text === 'string' && e.text.trim())
+    .map(e => e.text.trim()).slice(0, 60));
+const mmPickEmoji = () => { mmEmojiPicker.value = true; };
+const mmChooseEmoji = (t) => { mmDraft.value = String(mmDraft.value + t).slice(0, 80); mmEmojiPicker.value = false; };
+const mmPickComposeImg = () => { mmImgPicker.value = 'compose'; };
+const mmChooseImg = (src) => {
+    if (mmImgPicker.value === 'comment') mmDraftImg.value = src;
+    else if (mmImgPicker.value === 'compose' && mmComposeImgs.value.length < 3) mmComposeImgs.value.push(src);
+    mmImgPicker.value = '';
+};
+const mmFromMoments = ref(false);
+const mmGoImgBank = () => { mmImgPicker.value = ''; libraryTab.value = 'imgs'; mmFromMoments.value = true; switchView('library'); };
+const mmBackMoments = () => { mmFromMoments.value = false; switchView('moments'); };
+const mmBigImg = ref('');
+const mmViewImg = (src) => { mmBigImg.value = src; };
+const mmEnter = () => { mmOpen.value = ''; switchView('moments'); };
+// 系统全屏里键盘弹出不会缩小布局视口，底部白卡就卡在键盘后面。
+// 用 visualViewport 量出键盘高度，让白卡整体上浮，并把按钮钉在卡底。
+const fsKbSync = () => {
+    try {
+        const vv = window.visualViewport;
+        const full = window.innerHeight || document.documentElement.clientHeight;
+        const vis = vv ? (vv.height + (vv.offsetTop || 0)) : full;
+        const kb = Math.max(0, Math.round(full - vis));
+        const root = document.documentElement;
+        root.style.setProperty('--kb-h', kb + 'px');
+        root.classList.toggle('kb-on', kb > 80);
+    } catch (e) {}
+};
+try {
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', fsKbSync);
+        window.visualViewport.addEventListener('scroll', fsKbSync);
+    }
+    window.addEventListener('resize', fsKbSync);
+    window.addEventListener('focusin', () => setTimeout(fsKbSync, 260));
+    window.addEventListener('focusout', () => setTimeout(fsKbSync, 260));
+    fsKbSync();
+} catch (e) {}
+const mmClickEl = (id) => { const el = document.getElementById(id); if (el) el.click(); };
+
+// ---- 他每天自己发 1~2 条：打开时排好今天的时刻，到点轻轻发一条，刷新不重发 ----
+const MM_AUTO_KEY = 'liubai_moments_auto_v1';
+const mmAutoState = ref({ day:'', target:0, sent:0, slots:[], done:[] });
+const mmDayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const mmPlanToday = async () => {
+    const now = Date.now(), end = new Date();
+    end.setHours(24, 0, 0, 0);
+    const remain = Math.max(0, end.getTime() - now);
+    const target = 1 + Math.floor(Math.random() * 2);      // 今天 1 或 2 条
+    const slots = [];
+    for (let i = 0; i < target; i++) {
+        slots.push(Math.round(now + 30000 + Math.random() * Math.max(0, remain - 60000)));
+    }
+    slots.sort((a, b) => a - b);
+    const st = { day: mmDayKey(), target, sent: 0, slots, done: [] };
+    mmAutoState.value = st;
+    try { await localforage.setItem(MM_AUTO_KEY, st); } catch (e) {}
+};
+const mmAutoTick = () => {
+    const st = mmAutoState.value;
+    if (!st || st.day !== mmDayKey()) { mmPlanToday(); return; }
+    const now = Date.now();
+    for (let i = 0; i < st.slots.length; i++) {
+        if (st.done.indexOf(i) !== -1 || now < st.slots[i] || st.sent >= st.target) continue;
+        st.done.push(i); st.sent++;
+        mmHePost();                       // 一次最多发一条，不连着刷
+        try { localforage.setItem(MM_AUTO_KEY, JSON.parse(JSON.stringify(st))); } catch (e) {}
+        break;
+    }
+};
+const mmAutoStart = async () => {
+    try {
+        const saved = await localforage.getItem(MM_AUTO_KEY);
+        if (saved && saved.day === mmDayKey() && Array.isArray(saved.slots)) {
+            mmAutoState.value = {
+                day:saved.day, target:Math.max(0, Number(saved.target)||0), sent:Math.max(0, Number(saved.sent)||0),
+                slots:saved.slots.filter(x => typeof x === 'number').slice(0, 4),
+                done:Array.isArray(saved.done) ? saved.done.filter(x => typeof x === 'number') : []
+            };
+        } else await mmPlanToday();
+    } catch (e) { await mmPlanToday(); }
+    setTimeout(mmAutoTick, 1800);
+    setInterval(mmAutoTick, 45000);
+    try {
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mmAutoTick(); });
+        window.addEventListener('focus', mmAutoTick);
+    } catch (e) {}
+};
+Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
+
+// 无论从哪个页面回首页、还是两页之间切换，都主动扫一次坏图
         watch([currentView, hpPage], () => {
             nextTick(() => { hpIconGuard(); setTimeout(hpIconGuard, 300); });
         });
@@ -25885,8 +27284,9 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         const fsDate = ref('');
         const fsBattery = ref(null);      // null = 浏览器不给，绝不编数字
         const fsCharging = ref(false);
-        const fsHint = ref('');           // '' 正常 / 'tap' 轻点补进全屏 / 'quiet' 浏览器不支持 API
-        let fsBatObj = null, fsOnceBound = false;
+        const fsActive = ref(false);      // 真的在系统全屏里吗：只认浏览器事实，不认开关
+        const fsHint = ref('');           // '' 正常 / 'tap' 未全屏，点一下可重进 / 'quiet' 浏览器不支持
+        let fsBatObj = null, fsRetryBound = false, fsBusy = false;
 
         const fsStandalone = () => {
             try {
@@ -25894,6 +27294,10 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
                     (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches));
             } catch (e) { return false; }
+        };
+        const fsInFull = () => {
+            try { return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement); }
+            catch (e) { return false; }
         };
         const fsTick = () => {
             const d = new Date();
@@ -25913,26 +27317,42 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 try { fsBatObj.addEventListener('levelchange', upd); fsBatObj.addEventListener('chargingchange', upd); } catch (e) {}
             } catch (e) { fsBattery.value = null; }
         };
+        // 进入全屏：带参数失败就再试无参数，老浏览器 / WebView 常只认后者
         const fsEnter = async () => {
-            if (!settings.forceFullscreen) return;
-            if (fsStandalone() || document.fullscreenElement) { fsHint.value = ''; return; }
+            if (!settings.forceFullscreen || fsBusy) return;
+            if (fsStandalone()) { fsActive.value = true; fsHint.value = ''; return; }
+            if (fsInFull()) { fsActive.value = true; fsHint.value = ''; return; }
             const el = document.documentElement;
-            if (!el.requestFullscreen) { fsHint.value = 'quiet'; return; }  // iPhone：状态栏照常，只是不能藏系统栏
-            try { await el.requestFullscreen({ navigationUI: 'hide' }); fsHint.value = ''; }
-            catch (e) { fsHint.value = 'quiet'; }
+            const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+            if (!fn) { fsActive.value = false; fsHint.value = 'quiet'; return; }
+            fsBusy = true;
+            try {
+                try { await fn.call(el, { navigationUI: 'hide' }); }
+                catch (e) { await fn.call(el); }
+                fsActive.value = true; fsHint.value = '';
+            } catch (e2) {
+                // 失败也保持「可再点」，绝不挂一个假的已全屏标志
+                fsActive.value = false; fsHint.value = 'tap';
+            } finally { fsBusy = false; }
         };
-        const fsBindOnce = () => {
-            if (fsOnceBound) return;
-            fsOnceBound = true;
-            document.addEventListener('pointerdown', function once() {
-                document.removeEventListener('pointerdown', once, true);
-                fsOnceBound = false;
-                fsEnter();
-            }, true);
+        // 常驻重试：只要没真全屏，随便点一下页面都会再试一次（不再只绑一次就丢）
+        const fsRetry = (e) => {
+            if (!settings.forceFullscreen || fsBusy || fsActive.value || fsInFull() || fsStandalone()) return;
+            try { if (e && e.target && e.target.closest && e.target.closest('.fs-exit')) return; } catch (_) {}
+            fsEnter();
+        };
+        const fsBindRetry = () => {
+            if (fsRetryBound) return;
+            fsRetryBound = true;
+            document.addEventListener('pointerdown', fsRetry, false);
+            document.addEventListener('click', fsRetry, false);
         };
         const fsExit = () => {
-            try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
-            fsHint.value = '';
+            try {
+                const fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+                if (fsInFull() && fn) { const r = fn.call(document); if (r && r.catch) r.catch(() => {}); }
+            } catch (e) {}
+            fsActive.value = false; fsHint.value = '';
         };
         const fsToggle = () => {
             settings.forceFullscreen = !settings.forceFullscreen;
@@ -25940,16 +27360,20 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             saveAll();
         };
         const fsOnFullChange = () => {
-            if (!settings.forceFullscreen || fsStandalone()) return;
-            if (document.fullscreenElement) fsHint.value = '';
-            else { fsHint.value = 'tap'; fsBindOnce(); }
+            const inFs = fsInFull();
+            fsActive.value = inFs || fsStandalone();
+            if (!settings.forceFullscreen) { fsHint.value = ''; return; }
+            // ESC / 手势退出后：如实显示「轻点进入全屏」，点屏幕就能重进
+            fsHint.value = inFs ? '' : 'tap';
         };
         const fsBoot = () => {
             fsTick(); setInterval(fsTick, 30000);
             fsInitBattery();
             document.addEventListener('fullscreenchange', fsOnFullChange);
-            // 刷新后浏览器不允许无手势自动进全屏，等第一次轻点补上
-            if (settings.forceFullscreen && !fsStandalone()) { fsHint.value = 'tap'; fsBindOnce(); }
+            document.addEventListener('webkitfullscreenchange', fsOnFullChange);
+            fsActive.value = fsInFull() || fsStandalone();
+            fsBindRetry();
+            if (settings.forceFullscreen && !fsActive.value) fsHint.value = 'tap';
         };
 
         onMounted(async () => {
@@ -26438,7 +27862,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             slpSoundMode, slpStopAt, slpStopHHMM, slpStopAtText, slpSoundLabel, slpSoundMuted,
             slpSetSoundMode, slpSetStopTime, slpQuickMin, slpWakeSound, slpScheduleSound, slpLoadSound, cpFadeOut, cpCancelFade,
             slpTimePickerOpen, slpTP, slpTPPad, slpOpenTimePicker, slpConfirmTime,
-            mensPeriodStarts, mensStats, mensPredictDays,
+            mensPeriodStarts, mensStats, mensPredictDays, mensNextStart, mensJumpToNext,
             mensYear, mensMonth, mensCells, mensShiftMonth,
             mensRecordsSorted, 
             mensHasPeriod, mensCareLines, mensCareShuffle, mensCareSend, MENS_CARE, mensCareShift,
@@ -26448,7 +27872,7 @@ mensFmtDate, mensHasRecord, mensToggleSymptom,
             jbToast, jbSaved, jbItemH, jbWho, jbSetWho, jbThemWrite, jbThemBusy, jbThemHasText, jbThemAuto, jbToggleThemAuto, jbThemWaitText,
             jbThemArm, jbThemTick,
             toggleKeepAlive, kaResume, pendingReply,
-        fsBarsOn, fsTime, fsDate, fsBattery, fsCharging, fsHint, fsEnter, fsToggle,
+        fsBarsOn, fsTime, fsDate, fsBattery, fsCharging, fsActive, fsHint, fsEnter, fsToggle,
         habitTarget, habitDaysDone, habitReady, habitOpenText, habitTalkText, habitNowPct, habitSetDays, habitReset,
         habitPctTable, habitOnlinePct,
             jbMoods, jbWxList, jbWx, jbWxOpen, jbPanel, jbArtList, jbFileInput,
@@ -26482,6 +27906,19 @@ mensFmtDate, mensHasRecord, mensToggleSymptom,
             sgPlayNow, sgLater, sgPlayLater, themPushSong, themSearchSong, themPickPlaylist,
             pickEmojiToSend, insertEmojiNow, sendEmojiAsCard, sendAutoReply, autoGrow,
             hpTopMain, hpTopSub, hpTopMainStyle, hpEditTop,
+            hp3MyTime, hp3MySec, hp3MyDate, hp3TheirTime, hp3TheirSec, hp3TheirDate, hp3DiffText,
+            hp3Hearts, hp3Level, hp3LevelDesc, mmArt, mmCoverArt, mmEnter, mmClickEl,
+            imgBank, ibOnFile, ibDelete, ibPreview,
+            mmProf, mmHomeSide, mmSetSide, mmProfileOpen, mmEditProfile, mmPickAvatar, mmOnAvatar,
+            mmOpenProfilePage, mmHomeSwitch, mmHomePosts, mmHomeTime, mmHomeGoPost,
+            mmPickCover, mmOnCover, mmOpenProfile, mmSeeMine,
+            moments, mmFilters, mmFilter, mmShown, mmOpen, mmToggle, mmLike, mmFav, mmPin,
+            mmInputOpen, mmDraft, mmDraftImg, mmOpenInput, mmSubmit, mmPickEmoji,
+            mmComposeOpen, mmComposeBy, mmComposeText, mmComposeImgs, mmAutoImg, mmPostImgs, mmOpenCompose, mmOnPostImg, mmPublish, mmHePost,
+            mmEmojiPicker, mmEmojiItems, mmPickEmoji, mmChooseEmoji, mmReply, mmReplyComment,
+            mmLongStart, mmLongEnd, mmCmtClick, mmMaskTryClose, mmClearAll,
+            mmAutoState, mmDayKey, mmAutoTick, mmPlanToday,
+            mmImgPicker, mmPickComposeImg, mmChooseImg, mmGoImgBank, mmBackMoments, mmFromMoments, mmBigImg, mmViewImg,
             sp, spForm, spEditOpen, spCustomDraft, spCustomKind, spToast, spRenewedToday, spLeft, spSince, spPoolBuiltin, spPoolCount, spKindLabel,
             spOpen, spOpenFromMsg, spSign, spRenew, spDraw, spRedraw, spRelight, spOpenEdit, spSaveEdit, spDissolve, spAddCustom, spDelCustom, spCheck, spLoad, spSave, spPickOne, spKindName, spThemRenewedToday, spRemindHim, spHimRemindMe, spDailyTick,
             wxCare, wxCareToday, wxCareLevel, wxCareTemp, wxCareTempText, wxCareLevelLabel, wxCarePhen, wxCarePhenLabel, wxCareNowText, wxCareToggle, wxCareTune, wxCareManual, wxCareJudge, wxCareCands, wxCareLoad, wxCareSave,
@@ -26490,7 +27927,7 @@ mensFmtDate, mensHasRecord, mensToggleSymptom,
             hpAv1, hpAv2, hpFileAv1, hpFileAv2,
             hpFile1, hpFile2, hpFile3, hpFileAnniv, hpUpload, hpFlip, hpSetDays, hpGo, hpTs, hpTe,
             themeList, applyColorTheme,
-            MYCARD_CHOICES, myCardNow, myCardTurn, myCardRandomTurn, myCardPickLines, myCardPool,
+            MYCARD_CHOICES, myCardNow, myCardTurn, myCardRandomTurn, myCardRateNow, myCardRateHit, myCardPickLines, myCardPool,
             dictCats, dictAll, dictShown, dictFilteredCount, dictLimit, dictCustom, dictQuery, dictCat, dictAddOpen, dictAddText, dictAddCat, dictToast,
             dictDel, dictOpenAdd, dictSaveAdd, dictHeSend, dictHeSendWord, dictMakeLine, dictCountNow, dictLoad,
             dictEdits, dictHidden, dictEditOpen, dictEditId, dictEditMine, dictEditText, dictEditCat,
