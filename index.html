@@ -5484,6 +5484,17 @@ html.dark .hr-cell.bond .hr-cell-v, .dark .hr-cell.bond .hr-cell-v { color:var(-
 .mm-cover-art { position:absolute; inset:0; border-radius:16px 16px 0 0; overflow:hidden;
                 color:var(--color-muted); opacity:.30; }
 .mm-cover-art svg { width:100%; height:100%; display:block; }
+.mm-cover-art, .mh-cover-art {
+  background:linear-gradient(155deg, rgba(142,136,168,.16), rgba(142,136,168,0) 60%), var(--color-surface);
+}
+.mm-cover-art::before, .mh-cover-art::before {
+  content:'✦'; position:absolute; left:50%; top:46%; transform:translate(-50%,-50%);
+  font-size:13px; letter-spacing:.1em; color:var(--color-accent); opacity:.42;
+}
+.mm-cover-art::after, .mh-cover-art::after {
+  content:''; position:absolute; left:18%; right:18%; bottom:26%; height:1px;
+  background:linear-gradient(90deg, transparent, var(--color-border), transparent);
+}
 .mm-cover-foot { position:absolute; z-index:3; right:12px; bottom:-19px; display:flex; align-items:flex-end; gap:9px; }
 .mm-cover-name { font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
                  font-size:11px; letter-spacing:.14em; color:var(--color-text); padding-bottom:24px;
@@ -5526,11 +5537,6 @@ html.dark .hr-cell.bond .hr-cell-v, .dark .hr-cell.bond .hr-cell-v { color:var(-
            background:rgba(0,0,0,.42); color:#fff; font-size:8px; letter-spacing:.04em; z-index:2; }
 .mm-text { font-size:11.5px; line-height:1.75; color:var(--color-text); margin-top:5px;
            word-break:break-word; white-space:pre-wrap; }
-.mm-pic { margin-top:9px; height:104px; border-radius:10px; overflow:hidden;
-          border:1px solid var(--color-border); background:var(--color-bg);
-          display:flex; align-items:center; justify-content:center; color:var(--color-muted); }
-.mm-pic-art { width:100%; height:100%; opacity:.52; }
-.mm-pic-art svg { width:100%; height:100%; display:block; }
 .mm-meta { display:flex; align-items:center; justify-content:space-between; margin-top:9px; }
 .mm-time { font-size:9px; letter-spacing:.06em; color:var(--color-muted); opacity:.85; }
 .mm-more { width:26px; height:18px; border-radius:6px; border:1px solid var(--color-border);
@@ -5650,8 +5656,8 @@ html.dark .hr-cell.bond .hr-cell-v, .dark .hr-cell.bond .hr-cell-v { color:var(-
               border:1px solid var(--color-border); background:var(--color-surface);
               color:var(--color-text); font-size:11px; letter-spacing:.08em; cursor:pointer; text-align:left; }
 .mm-compose-plus { font-size:16px; line-height:1; color:var(--color-accent); }
-.mm-compose-art { position:absolute; right:6px; top:0; width:96px; height:100%; opacity:.18; pointer-events:none; }
-.mm-compose-art svg { width:100%; height:100%; }
+.mm-compose-art { position:absolute; right:14px; top:50%; transform:translateY(-50%);
+                   opacity:.5; pointer-events:none; font-size:11px; color:var(--color-accent); }
 .mm-list { margin-top:10px; padding:0 14px; }
 .mm-item { margin-bottom:11px; padding-top:12px; }
 .mm-imgs { display:grid; gap:5px; margin-top:9px; }
@@ -5835,6 +5841,24 @@ html.dark .mh-card::before { background:radial-gradient(120% 60% at 50% 0%, rgba
 .mm-picker-grid img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px;
                       border:1px solid var(--color-border); cursor:pointer; display:block; }
 .mm-picker-empty { text-align:center; font-size:10.5px; line-height:2; color:var(--color-muted); padding:22px 0; }
+/* 表情库：图片表情包上传 / 网格 */
+.ep-add { display:flex; align-items:center; justify-content:space-between; gap:8px; position:relative;
+          padding:10px 12px; border:1px dashed var(--color-border); border-radius:11px;
+          background:var(--color-bg); color:var(--color-text); font-size:11px; cursor:pointer; }
+.ep-add small { font-size:9px; color:var(--color-muted); }
+.ep-add input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
+.ep-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-top:12px; }
+.ep-item { position:relative; aspect-ratio:1; border:1px solid var(--color-border); border-radius:11px;
+           overflow:hidden; background:var(--color-surface); }
+.ep-item img { width:100%; height:100%; object-fit:contain; display:block; }
+.ep-item button { position:absolute; top:2px; right:2px; width:20px; height:20px; border-radius:50%;
+                  border:1px solid var(--color-border); background:var(--color-bg); color:var(--color-muted);
+                  font-size:13px; line-height:1; cursor:pointer; }
+.ep-empty { text-align:center; font-size:10.5px; line-height:2; color:var(--color-muted); padding:26px 0; }
+.ep-foot { text-align:center; font-size:9px; color:var(--color-muted); opacity:.75; padding:12px 0 4px; }
+.mm-ep-add { margin:10px 0 2px; }
+.mm-emoji-cell { aspect-ratio:1; padding:0; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.mm-emoji-cell img { width:100%; height:100%; object-fit:contain; display:block; }
 .mm-big-mask { align-items:center; justify-content:center; background:rgba(0,0,0,.82); }
 .mm-big-img { max-width:92vw; max-height:82vh; border-radius:8px; }
 
@@ -6735,7 +6759,7 @@ html, body { overscroll-behavior-y: none; }
 
 <div class="mm-scroll">
     <div class="mm-cover-big" @click="mmPickCover(mmHomeSide)">
-        <div class="mm-cover-art" v-html="mmCoverArt()"></div>
+        <div class="mm-cover-art"></div>
         <img v-if="mmProf(mmHomeSide).cover" :src="mmProf(mmHomeSide).cover" class="mm-cover-img">
         <span class="mm-cover-pick">换背景</span>
     </div>
@@ -6761,7 +6785,7 @@ html, body { overscroll-behavior-y: none; }
     <button class="mm-compose" @click="mmOpenCompose()">
         <span class="mm-compose-plus">＋</span>
         <span>写一条 · 只写我的</span>
-        <span class="mm-compose-art" v-html="mmArt(2)"></span>
+        <span class="mm-compose-art">✦</span>
     </button>
 
     <div class="mm-list">
@@ -6777,9 +6801,8 @@ html, body { overscroll-behavior-y: none; }
                     <div v-if="mmPostImgs(m).length" class="mm-imgs" :class="'n' + Math.min(mmPostImgs(m).length, 3)">
                         <img v-for="(im, ii) in mmPostImgs(m)" :key="ii" :src="im" @click="mmViewImg(im)">
                     </div>
-                    <div v-else-if="m.art !== undefined" class="mm-pic"><span class="mm-pic-art" v-html="mmArt(m.art)"></span></div>
                     <div class="mm-meta">
-                        <span class="mm-time">{{ m.time }}<template v-if="m.place"> · {{ m.place }}</template></span>
+                        <span class="mm-time">{{ mmTimeOf(m) }}<template v-if="m.place"> · {{ m.place }}</template></span>
                         <span class="mm-more" :class="{ on: mmOpen === m.id }" @click="mmToggle(m)"><b></b><b></b></span>
                     </div>
                 </div>
@@ -6832,14 +6855,18 @@ html, body { overscroll-behavior-y: none; }
 <!-- 表情库选择 -->
 <div v-if="mmEmojiPicker" class="mm-mask" @click.self="mmEmojiPicker = false">
     <div class="mm-input-card mm-set-card">
-        <div class="mm-input-hd">{{ mmEmojiFor === 'compose' ? '给这条配个表情' : '从表情库选' }}</div>
+        <div class="mm-input-hd">{{ mmEmojiFor === 'compose' ? '给这条配个表情包' : '从表情库挑一张表情包' }}</div>
         <div v-if="mmEmojiItems.length" class="mm-emoji-grid">
-            <button v-for="(e, i) in mmEmojiItems" :key="i" class="mm-emoji-cell" @click="mmChooseEmoji(e)">{{ e }}</button>
+            <button v-for="(e, i) in mmEmojiItems" :key="i" class="mm-emoji-cell" @click="mmChooseEmoji(e)"><img :src="e"></button>
         </div>
-        <div v-else class="mm-picker-empty">表情库还空着<br>去「语料库 → Emoji」添几个吧</div>
+        <div v-else class="mm-picker-empty">表情库还空着<br>先在下面上传几张表情包吧</div>
+        <label class="ep-add mm-ep-add">
+            <span>＋ 上传表情包</span>
+            <input type="file" accept="image/*" multiple @change="addSticker">
+        </label>
         <div class="mm-input-btns">
             <button class="mm-btn" @click="mmEmojiPicker = false">取消</button>
-            <button class="mm-btn" @click="mmEmojiPicker = false; (mmEmojiFor === 'compose' ? mmComposeOpen = false : mmInputOpen = false); libraryTab = 'emoji'; switchView('library')">去添表情</button>
+            <button class="mm-btn" @click="mmEmojiPicker = false; (mmEmojiFor === 'compose' ? mmComposeOpen = false : mmInputOpen = false); libraryTab = 'emoji'; switchView('library')">去表情库</button>
         </div>
     </div>
 </div>
@@ -6910,7 +6937,7 @@ html, body { overscroll-behavior-y: none; }
         </div>
 
         <div class="mh-cover" @click="mmPickCover(mmSetSide)">
-            <div class="mh-cover-art" v-html="mmCoverArt()"></div>
+            <div class="mh-cover-art"></div>
             <img v-if="mmProf(mmSetSide).cover" :src="mmProf(mmSetSide).cover" class="mh-cover-img">
             <span class="mh-cover-pick">换背景 ✦</span>
         </div>
@@ -7785,14 +7812,14 @@ html, body { overscroll-behavior-y: none; }
 
     <div class="flex px-4 pt-4 pb-3 gap-1.5 shrink-0 overflow-x-auto mm-tabs" style="scrollbar-width:none;">
         <button @click="libraryTab = 'cards'" class="flex-1 py-2 rounded-full text-[12px] font-medium transition-colors" :class="libraryTab === 'cards' ? 'bg-accent text-bg' : 'bg-surface text-muted border border-border'">主字卡</button>
-        <button @click="libraryTab = 'emoji'" class="flex-1 py-2 rounded-full text-[12px] font-medium transition-colors" :class="libraryTab === 'emoji' ? 'bg-accent text-bg' : 'bg-surface text-muted border border-border'">Emoji</button>
+        <button @click="libraryTab = 'emoji'" class="flex-1 py-2 rounded-full text-[12px] font-medium transition-colors" :class="libraryTab === 'emoji' ? 'bg-accent text-bg' : 'bg-surface text-muted border border-border'">表情包</button>
         <button @click="libraryTab = 'qabank'" class="flex-1 py-2 rounded-full text-[12px] font-medium transition-colors" :class="libraryTab === 'qabank' ? 'bg-accent text-bg' : 'bg-surface text-muted border border-border'">问卷库</button>
         <button @click="libraryTab = 'pat'" class="flex-1 py-2 rounded-full text-[12px] font-medium transition-colors" :class="libraryTab === 'pat' ? 'bg-accent text-bg' : 'bg-surface text-muted border border-border'">拍一拍</button>
         <button @click="libraryTab = 'dict'" class="flex-1 py-2 rounded-full text-[12px] font-medium transition-colors" :class="libraryTab === 'dict' ? 'bg-accent text-bg' : 'bg-surface text-muted border border-border'">词典</button>
         <button @click="libraryTab = 'imgs'" class="flex-none px-3 py-2 rounded-full text-[12px] font-medium transition-colors" :class="libraryTab === 'imgs' ? 'bg-accent text-bg' : 'bg-surface text-muted border border-border'">图片库</button>
     </div>
 
-    <div v-if="libraryTab !== 'qabank' && libraryTab !== 'pat' && libraryTab !== 'dict' && libraryTab !== 'imgs'" class="flex items-center gap-2 px-4 py-3 shrink-0">
+    <div v-if="libraryTab !== 'qabank' && libraryTab !== 'pat' && libraryTab !== 'dict' && libraryTab !== 'imgs' && libraryTab !== 'emoji'" class="flex items-center gap-2 px-4 py-3 shrink-0">
         <div class="flex-1 flex items-center bg-surface border border-border rounded-lg px-2 h-8">
             <i data-lucide="search" class="w-3.5 h-3.5 text-muted"></i>
             <input v-model="searchQuery" type="text" placeholder="搜索..." class="bg-transparent border-none outline-none text-[12px] ml-2 w-full" :style="{ color: settings.darkMode ? '#ffffff' : '#000000' }" :placeholder="'搜索...'">
@@ -7879,17 +7906,22 @@ html, body { overscroll-behavior-y: none; }
         </template>
 
         <template v-if="libraryTab === 'emoji'">
-            <div class="text-[10px] text-muted/80 leading-relaxed px-1 pb-1">点格子＝插进输入框跟文字一起打；点左上 ↗＝单独发一条。<br>他回复时偶尔会把表情混进字卡，或单独发一条。</div>
-            <div class="grid grid-cols-4 gap-2">
-                <div v-for="e in filteredCards" :key="e.id" class="bg-surface border border-border rounded-xl aspect-square flex flex-col items-center justify-center relative group cursor-pointer" @click="pickEmojiToSend(e)">
-                    <span class="text-3xl emoji-safe">{{ e.text }}</span>
-                    <button @click.stop="sendEmojiAsCard(e)" title="单独发一条" class="absolute top-1 left-1 w-5 h-5 rounded-full text-white flex items-center justify-center" style="background:rgba(0,0,0,.45);opacity:.75">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
-                    </button>
-                    <button @click="deleteCard(e)" class="absolute top-1 right-1 opacity-0 group-hover:opacity-100 text-red-500 p-0.5"><i data-lucide="x" class="w-4 h-4"></i></button>
+            <div class="text-[10px] text-muted leading-relaxed px-1 pb-2">
+                表情包是图片：上传的都收在这里，朋友圈评论、发动态都能从这套里挑；聊天里也能用。
+            </div>
+            <label class="ep-add">
+                <span>＋ 上传表情包</span>
+                <small>可多选 · 自动压小</small>
+                <input type="file" accept="image/*" multiple @change="addSticker">
+            </label>
+            <div v-if="stickers.length" class="ep-grid">
+                <div v-for="(st, i) in stickers" :key="i" class="ep-item">
+                    <img :src="st">
+                    <button @click="deleteSticker(i)" title="删掉">×</button>
                 </div>
             </div>
-            <div v-if="filteredCards.length === 0" class="text-center text-muted text-[12px] py-10">暂无 Emoji</div>
+            <div v-else class="ep-empty">还没有表情包<br>点上面「＋ 上传表情包」添几张吧</div>
+            <div class="ep-foot">共 {{ stickers.length }} 个 · 只存本机，不写进 index.html</div>
         </template>
         <template v-if="libraryTab === 'qabank'">
             <div class="qa-wrap">
@@ -8019,8 +8051,8 @@ html, body { overscroll-behavior-y: none; }
         <button v-if="libraryTab === 'pat'" @click="patOpenEditor()" class="flex-1 py-3 bg-accent text-bg font-medium rounded-xl text-[14px] shadow-sm">
             + 新增拍一拍文案
         </button>
-        <button v-else-if="libraryTab === 'cards' || libraryTab === 'emoji'" @click="openCardEditor(null, activeGroupFilter !== 'all' && activeGroupFilter !== 'ungrouped' ? activeGroupFilter : '')" class="flex-1 py-3 bg-accent text-bg font-medium rounded-xl text-[14px] shadow-sm">
-            + 新增{{ libraryTab === 'cards' ? '字卡' : 'Emoji' }}
+        <button v-else-if="libraryTab === 'cards'" @click="openCardEditor(null, activeGroupFilter !== 'all' && activeGroupFilter !== 'ungrouped' ? activeGroupFilter : '')" class="flex-1 py-3 bg-accent text-bg font-medium rounded-xl text-[14px] shadow-sm">
+            + 新增字卡
         </button>
         <button v-else-if="libraryTab === 'dict'" @click="dictOpenAdd" class="flex-1 py-3 bg-accent text-bg font-medium rounded-xl text-[14px] shadow-sm">
             + 自己加个词
@@ -8028,7 +8060,7 @@ html, body { overscroll-behavior-y: none; }
         <button v-else-if="libraryTab === 'imgs'" @click="mmClickEl('ibFile')" class="flex-1 py-3 bg-accent text-bg font-medium rounded-xl text-[14px] shadow-sm">
         + 导入图片
         </button>
-        <button @click="switchView('home')" :class="(libraryTab === 'qabank' || libraryTab === 'pat' || libraryTab === 'dict' || libraryTab === 'imgs') ? 'flex-1' : 'px-6'" class="py-3 bg-surface border border-border text-text rounded-xl text-[14px]">关闭</button>
+        <button @click="switchView('home')" :class="(libraryTab === 'qabank' || libraryTab === 'pat' || libraryTab === 'dict' || libraryTab === 'imgs' || libraryTab === 'emoji') ? 'flex-1' : 'px-6'" class="py-3 bg-surface border border-border text-text rounded-xl text-[14px]">关闭</button>
     </div>
 
     <div v-if="showCardEditor" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
@@ -22585,8 +22617,8 @@ createApp({
                         if (Array.isArray(data.moments)) {
                             const clean = data.moments.filter(o => o && typeof o.id === 'string' && (o.by === 'me' || o.by === 'them')).slice(0, 80).map(o => ({
                                 id: o.id, by: o.by, text: String(o.text || '').slice(0, 300),
-                                time: String(o.time || '刚刚').slice(0, 24), place: String(o.place || '').slice(0, 20), src: String(o.src || '').slice(0, 8),
-                                art: (typeof o.art === 'number') ? o.art : undefined,
+                                time: String(o.time || '刚刚').slice(0, 24), ts: Number(o.ts) || 0,
+                                place: String(o.place || '').slice(0, 20), src: String(o.src || '').slice(0, 8),
                                 imgs: Array.isArray(o.imgs) ? o.imgs.filter(x => typeof x === 'string').slice(0, 3) : [],
                                 liked: !!o.liked, faved: !!o.faved, pinned: !!o.pinned,
                                 likeNames: Array.isArray(o.likeNames) ? o.likeNames.filter(x => typeof x === 'string').slice(0, 8) : [],
@@ -26887,17 +26919,7 @@ const hp3LevelDesc = computed(() => ({
     '低': '今天隔着一点雾，慢慢靠过来'
 }[hp3Level.value]));
 
-// 内置细线条配图，不联网、不占体积
-const MM_ART = [
-    '<svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M218 20a23 23 0 1 0 21 33 26 26 0 0 1-21-33z"/><path d="M0 92c34-30 58-30 92 0M62 92c28-24 52-24 80 0M150 92c30-34 56-34 90 0M226 92c26-20 46-20 74 0"/><path d="M0 92h300"/><circle cx="44" cy="26" r="1.6"/><circle cx="76" cy="40" r="1.2"/><circle cx="128" cy="20" r="1.4"/><circle cx="168" cy="34" r="1.1"/></svg>',
-    '<svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="98" y="10" width="104" height="84" rx="4"/><path d="M150 10v84M98 54h104"/><path d="M114 20l-6 15M138 26l-6 15M166 18l-6 15M190 30l-6 15M118 62l-6 15M178 62l-6 15M146 42l-6 15"/><path d="M0 100h300"/></svg>',
-    '<svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M150 18c3 19 8 24 27 27-19 3-24 8-27 27-3-19-8-24-27-27 19-3 24-8 27-27z"/><path d="M62 32v14M55 39h14M238 62v12M232 68h12"/><circle cx="96" cy="70" r="1.5"/><circle cx="112" cy="26" r="1.2"/><circle cx="206" cy="30" r="1.4"/><circle cx="222" cy="88" r="1.1"/><path d="M0 100h300"/></svg>',
-    '<svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="96" y="18" width="108" height="74" rx="4"/><path d="M96 24l54 38 54-38"/><path d="M118 68h30M118 78h18"/><path d="M214 22v10M209 27h10"/><circle cx="72" cy="40" r="1.5"/><circle cx="232" cy="70" r="1.3"/></svg>',
-    '<svg viewBox="0 0 320 120" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M0 98c40-28 74-28 112 0M78 98c34-26 64-26 98 0M176 98c32-30 62-30 96 0M248 98c26-22 48-22 72 0"/><path d="M0 98h320"/><path d="M248 22a18 18 0 1 0 16 26 21 21 0 0 1-16-26z"/><path d="M28 42c8-10 22-10 30 0M62 34c6-8 18-8 24 0"/><circle cx="112" cy="24" r="1.4"/><circle cx="146" cy="38" r="1.1"/><circle cx="184" cy="18" r="1.3"/></svg>'
-];
-const mmArt = (i) => MM_ART[((Number(i) % MM_ART.length) + MM_ART.length) % MM_ART.length];
-const MM_COVER_ART = '<svg viewBox="0 0 320 120" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-6 112c40-30 74-30 112 0M72 112c34-28 64-28 98 0M170 112c32-32 62-32 96 0M242 112c26-24 48-24 78 0"/><path d="M248 20a18 18 0 1 0 16 26 21 21 0 0 1-16-26z"/><path d="M28 42c8-10 22-10 30 0M62 34c6-8 18-8 24 0"/><circle cx="112" cy="24" r="1.4"/><circle cx="146" cy="38" r="1.1"/><circle cx="184" cy="18" r="1.3"/><circle cx="66" cy="66" r="1.1"/></svg>';
-const mmCoverArt = () => MM_COVER_ART;
+// 内置插画已全部移除：朋友圈配图只用「图片库」里自己导入的图；封面只留一层极淡柔光
 
 // ---------- 图片库（语料库单开一页） ----------
 const imgBank = ref([]);
@@ -27023,8 +27045,26 @@ const mmHomeSwitch = (by) => {
 };
 const mmHomePosts = computed(() => moments.value.filter(m => m &&
     (m.by === (mmSetSide.value === 'them' ? 'them' : 'me'))).slice(0, 120));
+// 发出的那一刻记成时间戳：显示那条的真实时间，刷新也不再变回「刚刚」
+const mmClock = (ts) => { const d = new Date(ts || Date.now()); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+const mmDayText = (ts) => {
+    const d = new Date(ts), n = new Date(), hm = mmClock(ts);
+    const same = (a, b) => a.toDateString() === b.toDateString();
+    if (same(d, n)) return '今天 ' + hm;
+    if (same(d, new Date(n.getTime() - 86400000))) return '昨天 ' + hm;
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
+};
+const mmTimeOf = (m) => {
+    let ts = Number(m && m.ts) || 0;
+    if (!ts && m && typeof m.id === 'string') {          // 老动态：从 id 里的时间戳补回
+        const h = /^mm(\d{13})/.exec(m.id); if (h) ts = Number(h[1]) || 0;
+    }
+    if (ts) return mmDayText(ts);
+    const t = String((m && m.time) || '').trim();
+    return (t && t !== '刚刚') ? t : '早些时候';
+};
 const mmHomeTime = (m) => {
-    const t = String((m && m.time) || '刚刚').trim();
+    const t = mmTimeOf(m);
     const hm = t.match(/\d{1,2}:\d{2}/);
     if (hm) return { big:hm[0], small:t.replace(hm[0], '').trim() || '那天' };
     if (t.indexOf('昨天') !== -1) return { big:'昨', small:t };
@@ -27039,29 +27079,9 @@ const mmHomeGoPost = (m) => {
 const mmSeeMine = (by) => { mmFilter.value = by === 'me' ? 'mine' : 'thems'; mmProfileOpen.value = false; };
 
 // ---------- 朋友圈动态 ----------
-const MM_BUILTIN_IMGS = [
-    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E88A8%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.78%22%3E%3Cpath%20d%3D%22M176%2044a30%2030%200%201%200%2027%2043%2034%2034%200%200%201-27-43z%22%2F%3E%3Cpath%20d%3D%22M0%20178c44-38%2078-38%20120%200M82%20178c34-30%2062-30%2096%200M158%20178c28-26%2052-26%2082%200%22%2F%3E%3Cpath%20d%3D%22M0%20178h240%22%20opacity%3D%22.5%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2252%22%20r%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%2276%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2240%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22206%22%20cy%3D%22112%22%20r%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M28%20206h184%22%20opacity%3D%22.35%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
-    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E88A8%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.78%22%3E%3Crect%20x%3D%2244%22%20y%3D%2230%22%20width%3D%22152%22%20height%3D%22170%22%20rx%3D%228%22%2F%3E%3Cpath%20d%3D%22M120%2030v170M44%20116h152%22%2F%3E%3Cpath%20d%3D%22M66%2058l-9%2020M92%2066l-9%2020M146%2056l-9%2020M176%2070l-9%2020M68%20140l-9%2020M150%20142l-9%2020M182%20150l-9%2020M96%20160l-9%2020%22%2F%3E%3Cpath%20d%3D%22M20%20214h200%22%20opacity%3D%22.35%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
-    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E88A8%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.78%22%3E%3Cpath%20d%3D%22M120%2042c5%2030%2013%2038%2043%2043-30%205-38%2013-43%2043-5-30-13-38-43-43%2030-5%2038-13%2043-43z%22%2F%3E%3Cpath%20d%3D%22M52%2062v18M43%2071h18M188%20148v16M180%20156h16%22%2F%3E%3Ccircle%20cx%3D%2276%22%20cy%3D%22150%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%2256%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22196%22%20cy%3D%2294%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%22126%22%20r%3D%221.3%22%2F%3E%3Cpath%20d%3D%22M20%20214h200%22%20opacity%3D%22.35%22%2F%3E%3Cpath%20d%3D%22M62%20190c26-12%2050-12%2076%200%2024-11%2044-11%2066%200%22%20opacity%3D%22.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
-    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E88A8%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.78%22%3E%3Crect%20x%3D%2240%22%20y%3D%2262%22%20width%3D%22160%22%20height%3D%22112%22%20rx%3D%227%22%2F%3E%3Cpath%20d%3D%22M40%2070l80%2056%2080-56%22%2F%3E%3Cpath%20d%3D%22M178%2028v14M171%2035h14M196%2048v9M191.5%2052.5h9%22%2F%3E%3Cpath%20d%3D%22M120%20126c-9-6-16%201-16%208%200%208%2010%2014%2016%2019%206-5%2016-11%2016-19%200-7-7-14-16-8z%22%20opacity%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M20%20214h200%22%20opacity%3D%22.35%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
-    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E88A8%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.78%22%3E%3Cpath%20d%3D%22M120%2058c-24-14-50-14-76-4v128c26-10%2052-10%2076%204%2024-14%2050-14%2076-4V54c-26-10-52-10-76%204z%22%2F%3E%3Cpath%20d%3D%22M120%2058v128%22%2F%3E%3Cpath%20d%3D%22M58%2078c14-4%2028-4%2042%201M58%2096c14-4%2028-4%2042%201M58%20114c14-4%2028-4%2042%201M140%2079c14-5%2028-5%2042-1M140%2097c14-5%2028-5%2042-1M140%20115c14-5%2028-5%2042-1%22%20opacity%3D%22.65%22%2F%3E%3Cpath%20d%3D%22M20%20214h200%22%20opacity%3D%22.35%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
-    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E88A8%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.78%22%3E%3Cpath%20d%3D%22M72%20104h96v58a30%2030%200%200%201-30%2030h-36a30%2030%200%200%201-30-30z%22%2F%3E%3Cpath%20d%3D%22M168%20116h14a18%2018%200%200%201%200%2036h-14%22%2F%3E%3Cpath%20d%3D%22M96%2084c-8-10%208-14%200-24M120%2084c-8-10%208-14%200-24M144%2084c-8-10%208-14%200-24%22%20opacity%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M52%20192h136%22%20opacity%3D%22.4%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2260%22%20r%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M196%2062v12M190%2068h12%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
-];
+// 内置示例配图已全部删掉：只用「语料库 → 图片库」里你导入的图
 // 内置的朋友圈文案：他发的时候可以随手挑一句（字卡库空了也有话说）
-const MM_HE_LINES = [
-    '今晚的风很轻，替我绕过去看了一眼你那边。',
-    '把窗开了一条缝，就当收到了你的消息。',
-    '路过一家小店，忽然想给你带点什么。',
-    '今天也没什么大事，就是有点想你。',
-    '灯还亮着，慢慢来，我不急。',
-    '这页写得真好，想留着下次念给你听。',
-    '雨停了，路上记得慢一点。',
-    '数到第七颗星的时候，停下来发了这条。',
-    '刚走神了，又把书翻回上一页。',
-    '把今天收进口袋里了，等见面一起看。',
-    '写了一半的信又收起来，还是发在这里吧。',
-    '月亮很薄，像你上次说的那张纸。'
-];
+// 他发朋友圈只用字卡库里的话（单句字卡 / 拼字卡 / 词典拼句），不再内置任何文案
 // 旧版本里预置的 5 条示例动态：新版一律清掉，朋友圈从空开始
 const MM_SEED_IDS = ['m1', 'm2', 'm3', 'm4', 'm5'];
 const MM_SEED = [];
@@ -27092,9 +27112,9 @@ const mmLoad = async () => {
             let imgs = Array.isArray(x.imgs) ? x.imgs.filter(y => typeof y === 'string').slice(0, 3) : [];
             if (!imgs.length && Array.isArray(old.imgs)) imgs = old.imgs.filter(y => typeof y === 'string').slice(0, 3);
             return {
-                id:x.id, by:x.by, text:String(x.text || '').slice(0, 300), time:String(x.time || '刚刚'),
+                id:x.id, by:x.by, text:String(x.text || '').slice(0, 300),
+                time:String(x.time || '刚刚'), ts:Number(x.ts) || 0,
                 place:String(x.place || ''), src:String(x.src || '').slice(0, 8),
-                art: x.art === undefined ? undefined : Number(x.art) || 0,
                 imgs, liked:!!x.liked, likeNames:Array.isArray(x.likeNames)?x.likeNames.slice(0,8):[],
                 faved:!!x.faved, pinned:!!x.pinned,
                 comments:Array.isArray(x.comments) ? x.comments.filter(c => c && typeof c === 'object').slice(0, 40).map(c => ({
@@ -27157,13 +27177,26 @@ const mmFav = (m) => { m.faved = !m.faved; mmPersist(); mmOpen.value = ''; };
 const mmPin = (m) => { m.pinned = !m.pinned; mmPersist(); mmOpen.value = ''; };
 
 // 他也会回我：本地软话，不接接口、不联网
-const MM_REPLIES = ['看到了，我也在。', '这条我收好了。', '下次见面讲给我听呀。', '嗯，慢慢来，我等你。', '刚好我也想说这句。', '替我把窗也关小一点。'];
+// 他回评论也只用字卡库里的话，不再内置固定句
+const mmPickTheirLine = () => {
+    let pool = [];
+    try { pool = (typeof myCardPool === 'function' ? myCardPool() : []) || []; } catch (e) {}
+    try {
+        if (pool.length && typeof pickReplyText === 'function') {
+            const t = String(pickReplyText(pool) || '').replace(/\s*\n\s*/g, ' ').trim();
+            if (t) return t.slice(0, 60);
+        }
+        if (pool.length) return String(pool[Math.floor(Math.random() * pool.length)] || '').trim().slice(0, 60);
+        if (typeof dictMakeLine === 'function') return String(dictMakeLine() || '').trim().slice(0, 60);
+    } catch (e) {}
+    return '';
+};
 const mmAutoReply = (post, withLike) => {
     const delay = 3500 + Math.floor(Math.random() * 1800);
     setTimeout(() => {
         const p = moments.value.find(x => x.id === post.id); if (!p) return;
         const nm = mmProfiles.them.name || '客';
-        const line = MM_REPLIES[Math.floor(Math.random() * MM_REPLIES.length)];
+        const line = mmPickTheirLine(); if (!line) return;
         p.comments.push({ by:nm, text:line, img:'' });
         if (withLike && !p.likeNames.includes(nm)) p.likeNames.push(nm);
         mmPersist();
@@ -27229,8 +27262,8 @@ const mmAutoBack = (post) => {
     setTimeout(() => {
         const p = moments.value.find(x => x.id === post.id); if (!p) return;
         const nm = mmProfiles.them.name || '客';
-        p.comments.push({ by:nm, text:MM_REPLIES[Math.floor(Math.random() * MM_REPLIES.length)],
-                          img:'', to:'我', quote:null });
+        const line = mmPickTheirLine(); if (!line) return;
+        p.comments.push({ by:nm, text:line, img:'', to:'我', quote:null });
         mmPersist();
     }, 3200 + Math.floor(Math.random() * 2200));
 };
@@ -27253,35 +27286,17 @@ const mmOnPostImg = async (e) => {
 };
 // 我发：默认纯文字，不自动带图；想带图就手动选，或把下面这个开关打开
 const mmAutoImg = ref(false);
-const mmArtKey = (m) => {
-    let k = Number(m && m.art);
-    if (!Number.isFinite(k) || k < 0) {
-        const t = String((m && (m.id + m.text)) || '');
-        k = 0; for (let i = 0; i < t.length; i++) k = (k * 31 + t.charCodeAt(i)) >>> 0;
-    }
-    return k >>> 0;
-};
-// 每条文案都配一张图：先用自己的图片库，没导入就用内置的细线条图
-const mmPostImgs = (m) => {
-    if (m && m.imgs && m.imgs.length) return m.imgs.slice(0, 3);
-    if (!m || m.by !== 'them') return [];        // 我发的一句话就是一句话，不硬塞图
-    const k = mmArtKey(m);
-    try {
-        if (imgBank.value && imgBank.value.length) return [imgBank.value[k % imgBank.value.length].src];
-    } catch (e) {}
-    return [MM_BUILTIN_IMGS[k % MM_BUILTIN_IMGS.length]];
-};
+// 只用图片库里的图；没导入、没选图就是不带图，不再补任何内置插画
+const mmPostImgs = (m) => (m && m.imgs && m.imgs.length) ? m.imgs.slice(0, 3) : [];
 const mmPickImgsForPost = (count) => {
     const out = [];
     try {
-        if (imgBank.value && imgBank.value.length) {
-            const bank = imgBank.value, start = Math.floor(Math.random() * bank.length);
+        const bank = imgBank.value;
+        if (bank && bank.length) {
+            const start = Math.floor(Math.random() * bank.length);
             for (let i = 0; i < count; i++) out.push(bank[(start + i) % bank.length].src);
-            return out;
         }
     } catch (e) {}
-    const start = Math.floor(Math.random() * MM_BUILTIN_IMGS.length);
-    for (let i = 0; i < count; i++) out.push(MM_BUILTIN_IMGS[(start + i) % MM_BUILTIN_IMGS.length]);
     return out;
 };
 const mmPublish = () => {
@@ -27289,9 +27304,10 @@ const mmPublish = () => {
     const imgs = mmComposeImgs.value.slice();
     if (!imgs.length && mmAutoImg.value) imgs.push(...mmPickImgsForPost(1));
     if (!t && !imgs.length) { mmComposeOpen.value = false; return; }
+    const now = Date.now();
     const post = {
-        id:'mm' + Date.now(), by:'me', text:t.slice(0, 200),
-        time:'刚刚', place:'', art:undefined,
+        id:'mm' + now, by:'me', text:t.slice(0, 200),
+        time:mmDayText(now), ts:now, place:'', art:undefined,
         imgs, liked:false, likeNames:[], faved:false, pinned:false, comments:[]
     };
     moments.value.unshift(post); mmPersist();
@@ -27299,29 +27315,36 @@ const mmPublish = () => {
     mmAutoReply(post, true);
 };
 
-// 他自己发：内容只从字卡库里出（普通字卡 / 拼字卡 / 词典拼句），这边一个字都不替他写
+// 他自己发：只从字卡库里出（单句字卡 / 拼字卡 / 词典拼句），一个内置字都不留
 const mmHePost = () => {
     let pool = [];
     try { pool = (typeof myCardPool === 'function' ? myCardPool() : []) || []; } catch (e) {}
     const r = Math.random();
-    let text = '', src = '内置';
+    let text = '', src = '';
     try {
-        if (r < 0.25 || (!pool.length && typeof dictMakeLine !== 'function')) {   // 内置朋友圈文案
-            text = MM_HE_LINES[Math.floor(Math.random() * MM_HE_LINES.length)]; src = '内置';
-        } else if (r < 0.5 || !pool.length) {                 // 词典拼句
+        if (r < 0.34 && typeof dictMakeLine === 'function') {
             text = String(dictMakeLine() || '').trim(); src = '词典';
-        } else if (r < 0.75 && pool.length >= 2) {            // 拼字卡：2~3 句连在一起
+        } else if (r < 0.67 && pool.length >= 2 && typeof myCardPickLines === 'function') {
             const lines = myCardPickLines(2 + Math.floor(Math.random() * 2)) || [];
             text = lines.join('\n').trim(); src = lines.length >= 2 ? '拼字卡' : '字卡';
-        } else {                                               // 普通字卡：单句，也全库轮着抽
+        } else if (pool.length) {
             text = String((typeof pickReplyText === 'function' ? pickReplyText(pool) : pool[Math.floor(Math.random() * pool.length)]) || '').trim(); src = '字卡';
+        } else if (typeof dictMakeLine === 'function') {
+            text = String(dictMakeLine() || '').trim(); src = '词典';
         }
     } catch (e) { text = ''; }
-    if (!text) { text = MM_HE_LINES[Math.floor(Math.random() * MM_HE_LINES.length)]; src = '内置'; }
-    const heImgs = mmPickImgsForPost(1 + Math.floor(Math.random() * 3));
+    if (!text) return;   // 字卡库、词典都空就安静跳过，不编话
+    // 可能带图，也可能不带图；带的话只用图片库里的图
+    let heImgs = [];
+    try {
+        if (imgBank.value && imgBank.value.length && Math.random() < 0.55) {
+            heImgs = mmPickImgsForPost(1 + Math.floor(Math.random() * 3));
+        }
+    } catch (e) {}
+    const now = Date.now();
     const post = {
-        id:'mm' + Date.now() + Math.random().toString(36).slice(2, 5), by:'them',
-        text:text.slice(0, 300), time:'刚刚', place:'', src,
+        id:'mm' + now + Math.random().toString(36).slice(2, 5), by:'them',
+        text:text.slice(0, 300), time:mmDayText(now), ts:now, place:'', src,
         art: undefined, imgs: heImgs,
         liked:false, likeNames:[], faved:false, pinned:false, comments:[]
     };
@@ -27334,14 +27357,15 @@ const mmHePost = () => {
 const mmImgPicker = ref('');
 // 表情包从「表情库（Emoji 页）」里挑，不从图片库挑
 const mmEmojiPicker = ref(false);
-const mmEmojiItems = computed(() => emojiList.value
-    .filter(e => e && typeof e.text === 'string' && e.text.trim())
-    .map(e => e.text.trim()).slice(0, 60));
+// 表情库＝图片表情包，从聊天那套 stickers 里来；文字 Emoji 不再混在这里
+const mmEmojiItems = computed(() => (stickers.value || [])
+    .filter(x => typeof x === 'string' && x.trim()).slice(0, 60));
 const mmEmojiFor = ref('comment');   // 'comment' 评论区 / 'compose' 发一条
 const mmPickEmoji = (forWho) => { mmEmojiFor.value = forWho || 'comment'; mmEmojiPicker.value = true; };
-const mmChooseEmoji = (t) => {
-    if (mmEmojiFor.value === 'compose') mmComposeText.value = String(mmComposeText.value + t).slice(0, 200);
-    else mmDraft.value = String(mmDraft.value + t).slice(0, 80);
+const mmChooseEmoji = (url) => {
+    if (mmEmojiFor.value === 'compose') {
+        if (mmComposeImgs.value.length < 3) mmComposeImgs.value.push(url);   // 发一条：当一张配图带上
+    } else mmDraftImg.value = url;                                           // 评论：单独贴一张表情包
     mmEmojiPicker.value = false;
 };
 const mmPickComposeImg = () => { mmImgPicker.value = 'compose'; };
@@ -28216,7 +28240,7 @@ mensFmtDate, mensHasRecord, mensToggleSymptom,
             pickEmojiToSend, insertEmojiNow, sendEmojiAsCard, sendAutoReply, autoGrow,
             hpTopMain, hpTopSub, hpTopMainStyle, hpEditTop,
             hp3MyTime, hp3MySec, hp3MyDate, hp3TheirTime, hp3TheirSec, hp3TheirDate, hp3DiffText,
-            hp3Hearts, hp3Level, hp3LevelDesc, mmArt, mmCoverArt, mmEnter, mmClickEl,
+            hp3Hearts, hp3Level, hp3LevelDesc, mmTimeOf, mmEnter, mmClickEl,
             imgBank, ibOnFile, ibDelete, ibPreview,
             mmProf, mmHomeSide, mmSetSide, mmProfileOpen, mmEditProfile, mmPickAvatar, mmOnAvatar,
             mmOpenProfilePage, mmHomeSwitch, mmHomePosts, mmHomeTime, mmHomeGoPost,
