@@ -1638,9 +1638,15 @@ body.fs-active #app { position:relative; z-index:9998; }
 /* 阅读室这类视图直接挂在 #app 下（不在被下推的 app-container 里），
    全屏时会从屏幕 0 开始，header 连同左上返回键被顶栏盖住。这里让它们也避让上下条。 */
 body.fs-active #app > .absolute.inset-0 { top:var(--fs-top) !important; bottom:var(--fs-bottom) !important; }
-/* 通话页是铺满整屏的黑色浮层，不在被下推的视图里：强制全屏时它仍从屏幕 0 开始，
-   左上「缩小」键与底部「挂断」键正好被上下状态栏吞掉。整层避让，两个键才点得到。 */
-body.fs-active .video-call-overlay { top:var(--fs-top) !important; bottom:var(--fs-bottom) !important; }
+/* 通话页是挂在 #app 下的整屏浮层。全屏时 #app 本身已被压成「内容区高度」，
+   再按 top/bottom 各让一次会让浮层提前收在底栏上方，聊天页的「书写…」输入栏
+   就从下面露出来（串页）。这里改成按视口精确算高度：从顶栏底一直铺到底栏顶，
+   把聊天页整段盖住；顶栏/底栏 z-index 更高，仍浮在最上面可点。 */
+body.fs-active .video-call-overlay {
+  top: var(--fs-top) !important;
+  bottom: auto !important;
+  height: calc(100dvh - var(--fs-top) - var(--fs-bottom)) !important;
+}
 .fs-bar { position:fixed; left:0; right:0; z-index:10000; box-sizing:border-box; display:flex; align-items:center;
           gap:10px; padding:0 18px; background:var(--color-bg); color:var(--color-text); pointer-events:auto;
           border-color:var(--color-border); transition:none;
@@ -3098,6 +3104,12 @@ html.dark .qa-tag.sys { color:#BEE7CD !important; background:rgba(159,211,180,.1
   .vc-reply { padding:7px 11px; }
   .vc-reply-text { -webkit-line-clamp:1; }
 }
+/* 字卡下面「AI 帮写的」小标签：站内细边胶囊，深色自动翻 */
+span.ai-card-tag { display:inline-flex; align-items:center; padding:2px 7px; border-radius:999px;
+               border:1px solid rgba(168,85,247,.34); color:#8B62B6 !important; background:rgba(168,85,247,.055);
+               font-size:9px; letter-spacing:.06em; white-space:nowrap; line-height:1.5; }
+html.dark span.ai-card-tag { border-color:rgba(139,98,182,.48); color:#7B4FA8 !important;
+               background:rgba(168,85,247,.10); }
 /* ===== AI 帮写字卡小窗：白卡细边 / 四角细直角 / 清透柔光 / 渐隐细线，深色自动翻 ===== */
 .ai-card-mask { position:fixed; inset:0; z-index:210; background:rgba(18,22,30,.44);
     display:flex; align-items:center; justify-content:center; padding:22px; }
@@ -7564,7 +7576,7 @@ html, body { overscroll-behavior-y: none; }
                         <div class="ai-fn-h"><em>✦</em>功能说明</div>
                         <div class="ai-fn-li">聊天里按系统固定的 25% 出现率，每隔一轮抽一次要不要写。</div>
                         <div class="ai-fn-li">只依据「角色设定」里他的人设，参考最近几句对话，写一句像顺手打出来的短句，是对你说的、能直接接上话。</div>
-                        <div class="ai-fn-li">写好先弹一张小窗给你看：框里能直接改字，点「不要这张」丢掉，点「保存」收进字卡库新建的「AI 帮写的」分组。</div>
+                        <div class="ai-fn-li">写好先弹一张小窗给你看：框里能直接改字，点「不要这张」丢掉，点「保存」按内容归到最贴近的原分组，卡片下面挂「AI 帮写的」标签；都不贴合就另开一组。</div>
                         <div class="ai-fn-li">存下之后，他回复时会和其它字卡一起轮着用，最近发过的会先避开。</div>
                     </div>
                 </div>
@@ -7884,9 +7896,12 @@ html, body { overscroll-behavior-y: none; }
             <div v-for="card in filteredCards" :key="card.id" class="rounded-xl p-3 flex flex-col gap-2 border" :style="{ backgroundColor: settings.darkMode ? '#171719' : '#ffffff', borderColor: settings.darkMode ? '#2a2a2a' : '#e2e2e2' }">
                 <div class="text-[14px] leading-relaxed whitespace-pre-wrap" @click="openCardEditor(card)" :style="{ color: settings.darkMode ? '#ffffff' : '#000000', cursor: 'pointer' }">{{ card.text }}</div>
                 <div class="flex items-center justify-between mt-1">
-                    <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-bg border border-border">
-                        <span class="w-1.5 h-1.5 rounded-full" :style="{ background: card.color || '#888' }"></span>
-                        <span class="text-[10px] text-muted">{{ card.groupName || '未分组' }}</span>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-bg border border-border">
+                            <span class="w-1.5 h-1.5 rounded-full" :style="{ background: card.color || '#888' }"></span>
+                            <span class="text-[10px] text-muted">{{ card.groupName || '未分组' }}</span>
+                        </div>
+                        <span v-if="card.ai" class="ai-card-tag">AI 帮写的</span>
                     </div>
                     <div class="flex items-center gap-1">
                         <button @click="toggleCardEnable(card)" class="p-1.5 transition-colors">
@@ -11872,7 +11887,7 @@ html, body { overscroll-behavior-y: none; }
             <textarea v-model="aiCardDraft" class="ai-card-ta" maxlength="200" rows="3"></textarea>
         </div>
         <div class="ai-card-tail"></div>
-        <div v-if="aiCardSaved" class="ai-card-done"><em>✦</em> 已收进字卡库 ·「AI 帮写的」 <em>✦</em></div>
+        <div v-if="aiCardSaved" class="ai-card-done"><em>✦</em> 已收进「{{ aiCardSavedTo }}」· 挂了「AI 帮写的」标签 <em>✦</em></div>
         <div v-else class="ai-card-acts">
             <button class="ai-card-del" @click="aiCardDiscard">不要这张</button>
             <button class="ai-card-ok" @click="aiCardSave">保存</button>
@@ -23462,6 +23477,7 @@ createApp({
         // ===== AI 帮写字卡：按出现率，照【对方的人设】写一张，弹小窗给我改 / 删 / 存 =====
         // 只用 settings.characterDesc（对方的人设），绝不带 settings.myDesc（我的设定）。
         const aiCardOpen = ref(false), aiCardDraft = ref(''), aiCardBusy = ref(false), aiCardSaved = ref(false);
+        const aiCardRaw = ref(''), aiCardSuggest = ref(''), aiCardSavedTo = ref('');
         // 出现率由系统定死 25%，界面只展示、不给调；老存档里带过 aiCardRate 也一律按 25 走
         const aiCardRateNow = () => 25;
         const aiCardMaybe = () => {
@@ -23479,6 +23495,18 @@ createApp({
                 .slice(-4)
                 .map(m => (m.sender === 'them' ? '你' : '我') + '：' + String(m.content).trim().slice(0, 60))
                 .join('\n');
+            // 已有分组清单：让 AI 写完那句话后顺手挑一个最贴近的组；这一行单独解析，不算进正文
+            const groupBrief = (replyGroups.value || [])
+                .filter(g => g && g.name && g.name !== 'AI 帮写的' && Array.isArray(g.replies))
+                .map(g => '· ' + String(g.name).trim() + '：' + g.replies
+                    .filter(r => r && r.text).slice(0, 3)
+                    .map(r => String(r.text).replace(/\s+/g, ' ').slice(0, 24)).join(' / '))
+                .slice(0, 12).join('\n');
+            const groupRule = groupBrief ? ('\n【归组 · 只多写一行，不是那句话的一部分】：\n'
+                + '下面是我已有的分组。在那句话之后另起一行，只写 <<<grp 组名>>>，组名照抄下面某一个；'
+                + '哪一个都不贴近就写 <<<grp 无>>>。这一行不会发给「我」，绝不要混进那句话里；'
+                + '每组的例句只是让你认组，别照抄、别复述。\n'
+                + groupBrief + '\n') : '';
             const sys = '你正在扮演「' + String((profiles.them && profiles.them.name) || 'TA') + '」。\n'
                 + '【角色设定（这是「你」＝对方的人设 · 最高优先级 · 绝不可 OOC）】：' + persona + '\n\n'
                 + '现在请替「你」写一条能直接发到聊天框里的字卡，是对「我」说的话，像手指顺手打出来的一句。\n'
@@ -23487,34 +23515,84 @@ createApp({
                 + '· 要像在接话：可以半句、可以带点没说完的感觉、可以有「嗯」「啊」「诶」「对了」「刚」这类自然的起头；允许一小句停顿，别写成一个完整、工整、漂亮的句子。\n'
                 + '· 写你此刻真会对我说的小事、一个小念头、一句随口的惦记或回应就行；具体、轻、不端着。别写格言、别写总结、别写感悟、别写鸡汤。\n'
                 + '【严禁】：客服腔、AI 腔、书面语、排比、堆形容词、「作为…」「愿你」「希望你」「今天」「此刻」「在这」「无论」这类模板开头；不解释、不说明、不总结、不写括号里的动作神态；不出现「设定」「人设」「字卡」「AI」这些词。\n'
-                + '【格式】：只输出这句话本身，第一人称，不加引号、不加前缀、不编号、不署名；最多两行，宁短勿长（一般十来字到三十字），绝不要多写。';
+                + '【格式】：只输出这句话本身，第一人称，不加引号、不加前缀、不编号、不署名；最多两行，宁短勿长（一般十来字到三十字），绝不要多写。'
+                + groupRule;
             try {
                 const txt = String(await aiFetch([
                     { role: 'system', content: sys },
                     { role: 'user', content: '最近这几句（可接可不接，别复述，也别编没发生过的事）：\n'
-                        + (recent || '（还没聊几句）') + '\n\n写一句现在能顺手发给我的话。' }
-                ], 0.95, 120) || '').trim();
-                const clean = txt.replace(/^["'「」『』\s]+|["'「」『』\s]+$/g, '')
+                        + (recent || '（还没聊几句）') + '\n\n写一句现在能顺手发给我的话。'
+                        + (groupBrief ? '\n最后另起一行写那行分组标记，别写进话里。' : '') }
+                ], 0.95, 180) || '').trim();
+                const gm = txt.match(/<<<\s*grp\s*([^>]*?)>>>/i);
+                const suggest = gm ? String(gm[1] || '').trim() : '';
+                const body = txt.replace(/<<<[\s\S]*?>>>/g, '');
+                const clean = body.replace(/^["'「」『』\s]+|["'「」『』\s]+$/g, '')
                                  .split(/\r?\n/).map(x => x.trim()).filter(Boolean).slice(0, 2).join('\n')
                                  .replace(/^(字卡|回复|TA|他|对方)[：:]\s*/, '').slice(0, 200);
                 if (!clean) return;
+                aiCardRaw.value = clean; aiCardSuggest.value = suggest;
                 aiCardDraft.value = clean; aiCardSaved.value = false; aiCardOpen.value = true;
             } catch (e) { /* 写不出来就静静跳过，不打扰 */ }
             finally { aiCardBusy.value = false; }
         };
         const aiCardDiscard = () => { aiCardOpen.value = false; aiCardDraft.value = ''; aiCardSaved.value = false; };
+        // 本地按内容找最贴近的原分组：组名 + 组内字卡的用字重合；够不上就返回 null
+        const aiCardGroupPick = (text) => {
+            const groups = (replyGroups.value || []).filter(g =>
+                g && g.name && g.name !== 'AI 帮写的' && Array.isArray(g.replies));
+            if (!groups.length) return null;
+            const norm = (x) => String(x || '').replace(/[\s，。！？、,.!?…~～「」『』"':：;；()（）\-—]/g, '');
+            const grams = (x) => { const t = norm(x), a = []; for (let i = 0; i < t.length - 1; i++) a.push(t.slice(i, i + 2)); return a; };
+            const tg = grams(text), tset = new Set(tg);
+            if (!tset.size) return null;
+            let best = null, bestScore = 0;
+            groups.forEach(g => {
+                let score = 0;
+                const gn = norm(g.name);
+                if (gn && norm(text).indexOf(gn) !== -1) score += 2.2;
+                const gset = new Set(grams(g.name));
+                score += (tg.filter(x => gset.has(x)).length / tset.size) * 0.8;
+                let maxHit = 0;
+                g.replies.slice(0, 60).forEach(r => {
+                    const rg = grams(r && r.text); if (!rg.length) return;
+                    const set = new Set(rg);
+                    const hit = tg.filter(x => set.has(x)).length / tset.size;
+                    if (hit > maxHit) maxHit = hit;
+                });
+                score += maxHit * 2;
+                if (score > bestScore) { bestScore = score; best = g; }
+            });
+            return bestScore >= 0.34 ? best : null;
+        };
         const aiCardSave = () => {
             const t = String(aiCardDraft.value || '').trim().slice(0, 200);
             if (!t) { aiCardDiscard(); return; }
-            let g = replyGroups.value.find(x => x && x.name === 'AI 帮写的');
-            if (!g) { g = { id: genId(), name: 'AI 帮写的', color: '#A855F7', replies: [] }; replyGroups.value.push(g); }
+            const groups = (replyGroups.value || []).filter(g => g && g.name);
+            let g = null;
+            // 没在小窗里改过字，就先听 AI 自己挑的组；改过字则重新按内容判
+            if (t === aiCardRaw.value && aiCardSuggest.value && aiCardSuggest.value !== '无') {
+                g = groups.find(x => x.name === aiCardSuggest.value && x.name !== 'AI 帮写的') || null;
+            }
+            if (!g) g = aiCardGroupPick(t);
+            if (!g) {   // 每个原分组都不贴合 → 自己另开一组
+                g = groups.find(x => x.name === 'AI 帮写的');
+                if (!g) {
+                    g = { id: genId(), name: 'AI 帮写的', color: '#A855F7', replies: [] };
+                    replyGroups.value.push(g);
+                }
+            }
             if (!Array.isArray(g.replies)) g.replies = [];
-            g.replies.unshift({ id: genId(), text: t, enabled: true });
+            g.replies.unshift({ id: genId(), text: t, enabled: true, ai: true });
+            aiCardSavedTo.value = g.name;
             // 立即落盘一份，避免刚存完就刷新把这张字卡丢了
             try { localforage.setItem('liubai_replyGroups_db', JSON.parse(JSON.stringify(replyGroups.value))).catch(() => {}); } catch (e) {}
             saveAll();
             aiCardSaved.value = true;
-            setTimeout(() => { aiCardOpen.value = false; aiCardDraft.value = ''; aiCardSaved.value = false; }, 900);
+            setTimeout(() => {
+                aiCardOpen.value = false; aiCardDraft.value = ''; aiCardSaved.value = false;
+                aiCardRaw.value = ''; aiCardSuggest.value = ''; aiCardSavedTo.value = '';
+            }, 1100);
         };
 
         // 隐藏动作块：AI 只在真应景时才附，解析不了就当普通文字，标记绝不显示给用户
@@ -28071,7 +28149,7 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
             // 全局 AI 的四项能力写死在这里，偏好页不再展示、不给调
             AI_GLOBAL_ON, AI_VISION_ON, AI_ACT_ON, AI_GLOBAL_GAP_MIN, AI_GLOBAL_DAILY,
             aiFullOn, aiTarotOn, aiCardOn, toggleAiFull, toggleAiLimited,
-            aiCardOpen, aiCardDraft, aiCardBusy, aiCardSaved, aiCardRateNow,
+            aiCardOpen, aiCardDraft, aiCardBusy, aiCardSaved, aiCardSavedTo, aiCardRateNow,
             aiCardMake, aiCardMaybe, aiCardDiscard, aiCardSave,
             showIntro, introDur, currentView, unreadCount, messages, inputText, isTyping, profiles, settings, replyGroups, emojiList, libraryTab, searchQuery, activeGroupFilter, showGroupManager, showCardEditor, editingCard, filteredCards,
             patActions, patAll, patEditorOpen, patEditingId, patDraftMe, patDraftThem, patPickerOpen, patFormat, patTail,
