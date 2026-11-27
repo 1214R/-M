@@ -1638,6 +1638,9 @@ body.fs-active #app { position:relative; z-index:9998; }
 /* 阅读室这类视图直接挂在 #app 下（不在被下推的 app-container 里），
    全屏时会从屏幕 0 开始，header 连同左上返回键被顶栏盖住。这里让它们也避让上下条。 */
 body.fs-active #app > .absolute.inset-0 { top:var(--fs-top) !important; bottom:var(--fs-bottom) !important; }
+/* 通话页是铺满整屏的黑色浮层，不在被下推的视图里：强制全屏时它仍从屏幕 0 开始，
+   左上「缩小」键与底部「挂断」键正好被上下状态栏吞掉。整层避让，两个键才点得到。 */
+body.fs-active .video-call-overlay { top:var(--fs-top) !important; bottom:var(--fs-bottom) !important; }
 .fs-bar { position:fixed; left:0; right:0; z-index:10000; box-sizing:border-box; display:flex; align-items:center;
           gap:10px; padding:0 18px; background:var(--color-bg); color:var(--color-text); pointer-events:auto;
           border-color:var(--color-border); transition:none;
@@ -3095,6 +3098,86 @@ html.dark .qa-tag.sys { color:#BEE7CD !important; background:rgba(159,211,180,.1
   .vc-reply { padding:7px 11px; }
   .vc-reply-text { -webkit-line-clamp:1; }
 }
+/* ===== AI 帮写字卡小窗：白卡细边 / 四角细直角 / 清透柔光 / 渐隐细线，深色自动翻 ===== */
+.ai-card-mask { position:fixed; inset:0; z-index:210; background:rgba(18,22,30,.44);
+    display:flex; align-items:center; justify-content:center; padding:22px; }
+.ai-card-sheet { position:relative; width:100%; max-width:340px; box-sizing:border-box;
+    background:var(--color-surface); border:1px solid var(--color-border); border-radius:18px;
+    padding:18px 18px 16px; box-shadow:0 16px 48px -20px rgba(70,60,100,.34); overflow:hidden; }
+/* 卡顶一层极淡的紫调柔光，跟第三面两张卡同一套 */
+.ai-card-sheet::before { content:''; position:absolute; inset:0; border-radius:18px; pointer-events:none;
+    background:radial-gradient(120% 62% at 50% 0%, rgba(255,255,255,.62), rgba(255,255,255,0) 72%); }
+html.dark .ai-card-sheet::before { background:radial-gradient(120% 62% at 50% 0%, rgba(190,180,220,.11), rgba(255,255,255,0) 72%); }
+/* 四角 2px 细直角 */
+.ai-card-corner { position:absolute; width:11px; height:11px; border:2px solid var(--color-muted);
+    opacity:.66; pointer-events:none; z-index:1; }
+.ai-card-corner.tl { top:7px; left:7px; border-right:none; border-bottom:none; }
+.ai-card-corner.tr { top:7px; right:7px; border-left:none; border-bottom:none; }
+.ai-card-corner.bl { bottom:7px; left:7px; border-right:none; border-top:none; }
+.ai-card-corner.br { bottom:7px; right:7px; border-left:none; border-top:none; }
+/* 标题：两侧渐隐细线 + 一对小星 */
+.ai-card-hd { position:relative; z-index:1; display:flex; align-items:center; justify-content:center;
+    gap:8px; margin:2px 0 9px; }
+.ai-card-hd i { flex:1; max-width:38px; height:1px; }
+.ai-card-hd i.l { background:linear-gradient(90deg, transparent, var(--color-border)); }
+.ai-card-hd i.r { background:linear-gradient(90deg, var(--color-border), transparent); }
+.ai-card-hd em { font-style:normal; font-size:8px; color:var(--color-accent); opacity:.72; }
+.ai-card-hd span { font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+    font-size:13px; letter-spacing:.16em; color:var(--color-text); }
+.ai-card-sub { position:relative; z-index:1; text-align:center; font-size:9.5px; color:var(--color-muted);
+    margin:0 0 13px; line-height:1.6; }
+.ai-card-sub em { font-style:normal; font-size:8px; color:var(--color-accent); opacity:.72; margin-right:5px; }
+/* 信纸：外细边 + 一圈极淡内线 */
+.ai-card-paper { position:relative; z-index:1; border:1px solid var(--color-border); border-radius:11px;
+    background:var(--color-bg); padding:2px; }
+.ai-card-paper::after { content:''; position:absolute; inset:4px; border-radius:8px;
+    border:1px solid var(--color-border); opacity:.42; pointer-events:none; }
+.ai-card-ta { position:relative; z-index:1; display:block; width:100%; min-height:78px;
+    padding:10px 12px; border:none; border-radius:9px; background:transparent;
+    color:var(--color-text); font-size:12.5px; line-height:1.75; outline:none; resize:none;
+    box-sizing:border-box; font-family:inherit; }
+/* 卡底收一条渐短细线 */
+.ai-card-tail { position:relative; z-index:1; width:52%; height:1px; margin:12px auto 0;
+    background:linear-gradient(90deg, transparent, var(--color-border), transparent); opacity:.8; }
+.ai-card-acts { position:relative; z-index:1; display:flex; gap:9px; margin-top:12px; }
+.ai-card-acts button { flex:1; min-height:40px; border-radius:11px; font-size:11.5px;
+    letter-spacing:.12em; font-family:inherit; cursor:pointer; }
+.ai-card-del { border:1px solid var(--color-border); background:var(--color-bg); color:var(--color-muted); }
+.ai-card-ok { position:relative; overflow:hidden; border:1px solid var(--color-accent);
+    background:var(--color-accent); color:var(--color-bg); }
+.ai-card-ok::before { content:''; position:absolute; top:0; left:16%; right:16%; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent); }
+.ai-card-done { position:relative; z-index:1; margin-top:12px; text-align:center; min-height:40px;
+    line-height:40px; font-size:11px; letter-spacing:.1em; color:var(--color-accent); }
+.ai-card-done em { font-style:normal; font-size:8px; opacity:.72; }
+/* 强制全屏：让开上下状态栏；键盘弹起时再让开键盘 */
+body.fs-active .ai-card-mask { top:var(--fs-top); bottom:var(--fs-bottom); }
+html.kb-on body.fs-active .ai-card-mask { bottom:calc(var(--fs-bottom) + var(--kb-h, 0px)); align-items:flex-start; padding-top:12px; }
+
+/* 偏好 · 只用在这两处 */
+.ai-only-hd { padding:0 0 8px; border-bottom:1px solid var(--color-border); }
+.ai-only-hd + .ai-hint { margin-top:9px; }
+.ai-only-sub { border-top:1px dashed var(--color-border); margin-top:2px; padding-top:5px; }
+.ai-only-row { display:flex; align-items:center; justify-content:space-between; padding:9px 0; }
+.ai-only-row .ai-label { font-size:12px; }
+.ai-only-rate { display:flex; align-items:center; justify-content:space-between; padding:8px 0 4px;
+    font-size:11px; color:var(--color-muted); }
+.ai-only-rate b { font-size:11px; color:var(--color-text); font-weight:500; letter-spacing:.04em; }
+.ai-only-row-tight { border-top:1px dashed var(--color-border); margin-top:4px; padding-top:12px; }
+/* 功能说明：细边小卡 + 一圈极淡内线，一条一行，深色自动翻 */
+.ai-fn { position:relative; margin:2px 0 12px; padding:10px 11px 11px;
+         border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg); }
+.ai-fn:last-child { margin-bottom:0; }
+.ai-fn-top { margin-top:11px; }
+.ai-fn::after { content:''; position:absolute; inset:4px; border-radius:7px;
+                border:1px solid var(--color-border); opacity:.4; pointer-events:none; }
+.ai-fn-h { position:relative; z-index:1; font-size:10px; letter-spacing:.14em;
+           color:var(--color-text); margin-bottom:6px; }
+.ai-fn-h em { font-style:normal; font-size:8px; color:var(--color-accent); opacity:.75; margin-right:5px; }
+.ai-fn-li { position:relative; z-index:1; font-size:10px; line-height:1.8;
+            color:var(--color-muted); padding-left:11px; margin-top:3px; }
+.ai-fn-li::before { content:'·'; position:absolute; left:2px; color:var(--color-accent); opacity:.7; }
+
 /* ===== 站内弹窗：圆角白卡 / 细线 / 衬线标题 / 软底选中，深色自动翻 ===== */
 .lb-mask { position:absolute; inset:0; z-index:200; background:rgba(18,22,30,.44);
     display:flex; align-items:center; justify-content:center; padding:22px; }
@@ -3715,18 +3798,6 @@ html.dark textarea, html.dark input { color: #ffffff !important; caret-color: #f
   border:1px solid rgba(255,255,255,.42); background:rgba(255,255,255,.16); color:#fff; font-size:11.5px; letter-spacing:.06em; }
 .wx-care-btn:disabled { opacity:.4; cursor:default; }
 /* AI 全局感知设置 */
-.ai-act-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:9px; }
-.ai-act-btn { padding:9px 10px; border-radius:12px; cursor:pointer; font-size:11.5px; text-align:center;
-  border:1px solid var(--color-border); background:var(--color-bg); color:var(--color-muted); line-height:1.5; }
-.ai-act-btn.on { background:var(--color-text); color:var(--color-bg); border-color:transparent; font-weight:600; }
-.ai-tune-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:11px; }
-.ai-tune-row > span { font-size:11px; color:var(--color-muted); }
-.ai-tune-step { display:flex; align-items:center; gap:9px; }
-.ai-tune-step b { min-width:64px; text-align:center; font-family:monospace; font-size:12px; font-weight:500; }
-.ai-tune-mini { width:26px; height:26px; border-radius:50%; cursor:pointer; font-size:14px; line-height:1;
-  border:1px solid var(--color-border); background:var(--color-bg); color:var(--color-text); }
-.ai-global-log { margin-top:11px; padding-top:10px; border-top:1px solid var(--color-border);
-  font-size:10px; color:var(--color-muted); line-height:1.8; }
 .iw-note { text-align:center; font-size:10px; line-height:1.8; color:rgba(255,255,255,.62);
       padding:18px 26px 0; }
 /* ============ 月经记录 ============ */
@@ -5525,13 +5596,20 @@ html.dark .hr-cell.bond .hr-cell-v, .dark .hr-cell.bond .hr-cell-v { color:var(-
 
 /* 朋友圈独立页 */
 .mm-page { background:var(--color-bg); }
-.mm-hd { display:flex; align-items:center; justify-content:space-between; padding:10px 14px 8px;
+.mm-hd { display:flex; align-items:center; gap:6px; padding:10px 12px 8px;
          flex-shrink:0; border-bottom:1px solid var(--color-border); background:var(--color-surface); }
+.mm-hd-left { display:flex; align-items:center; gap:6px; flex:none; }
+.mm-hd-home { font-family:inherit; font-size:9px; letter-spacing:.04em; white-space:nowrap;
+              padding:6px 9px; border-radius:999px; border:1px solid var(--color-border);
+              background:var(--color-surface); color:var(--color-muted); cursor:pointer; }
+.mm-hd-home:active { color:var(--color-accent); border-color:var(--color-accent); }
+.mm-hd-star { flex:none; width:30px; text-align:center; font-size:11px; color:var(--color-muted); opacity:.55; }
 .mm-hd-btn { width:30px; height:30px; border-radius:9px; border:1px solid var(--color-border);
              background:var(--color-bg); color:var(--color-text); display:flex; align-items:center;
              justify-content:center; cursor:pointer; }
 .mm-hd-btn svg { width:15px; height:15px; }
-.mm-hd-title { display:flex; align-items:center; gap:9px; font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
+.mm-hd-title { flex:1; min-width:0; justify-content:center; display:flex; align-items:center; gap:9px;
+               font-family:'Noto Serif SC','Noto Serif SC Offline',"Songti SC",serif;
                font-size:13px; letter-spacing:.3em; color:var(--color-text); }
 .mm-hd-title::before, .mm-hd-title::after { content:''; width:18px; height:1px;
     background:linear-gradient(90deg,transparent,var(--color-border)); opacity:.95; }
@@ -5576,8 +5654,6 @@ html.dark .hr-cell.bond .hr-cell-v, .dark .hr-cell.bond .hr-cell-v { color:var(-
 .mm-compose-art svg { width:100%; height:100%; }
 .mm-list { margin-top:10px; padding:0 14px; }
 .mm-item { margin-bottom:11px; padding-top:12px; }
-.mm-pin { position:absolute; right:12px; top:11px; font-size:9px; letter-spacing:.1em;
-          color:var(--color-muted); opacity:.8; }
 .mm-imgs { display:grid; gap:5px; margin-top:9px; }
 .mm-imgs.n1 { grid-template-columns:1fr; }
 .mm-imgs.n2 { grid-template-columns:1fr 1fr; }
@@ -5589,6 +5665,8 @@ html.dark .hr-cell.bond .hr-cell-v, .dark .hr-cell.bond .hr-cell-v { color:var(-
 .mm-act { padding:5px 10px; border-radius:8px; border:1px solid var(--color-border);
           background:var(--color-bg); font-size:10px; letter-spacing:.06em; color:var(--color-text); cursor:pointer; }
 .mm-act.on { color:var(--color-accent); border-color:var(--color-accent); }
+.mm-act-heart { display:inline-flex; align-items:center; justify-content:center; padding:5px 9px; }
+.mm-heart-ico { width:14px; height:14px; display:block; }
 /* 强制全屏：底部白卡让开下状态栏；键盘弹起时再往上让开键盘 */
 body.fs-active .mm-mask { bottom:calc(var(--fs-bottom) + var(--kb-h, 0px)); }
 body.fs-active .mm-input-card { padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
@@ -6644,13 +6722,15 @@ html, body { overscroll-behavior-y: none; }
 <div v-else-if="currentView === 'moments'" key="moments" class="absolute inset-0 flex flex-col z-20 bg-bg mm-page">
 
 <header class="mm-hd">
-    <button class="mm-hd-btn" @click="switchView('home')" aria-label="返回">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
+    <div class="mm-hd-left">
+        <button class="mm-hd-btn" @click="switchView('home')" aria-label="返回">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button class="mm-hd-home" @click="mmOpenProfilePage('me')">我的主页</button>
+        <button class="mm-hd-home" @click="mmOpenProfilePage('them')">对方的主页</button>
+    </div>
     <span class="mm-hd-title">朋友圈</span>
-    <button class="mm-hd-btn" @click="mmOpenProfilePage(mmHomeSide)" aria-label="我的主页">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg>
-    </button>
+    <span class="mm-hd-star" aria-hidden="true">✦</span>
 </header>
 
 <div class="mm-scroll">
@@ -6686,7 +6766,6 @@ html, body { overscroll-behavior-y: none; }
 
     <div class="mm-list">
         <div v-for="m in mmShown" :key="m.id" class="mm-item">
-            <span v-if="m.pinned" class="mm-pin">置顶</span>
             <div class="mm-row">
                 <div class="mm-av" @click="mmOpenProfile(m.by)">
                     <img v-if="mmProf(m.by).avatar" :src="mmProf(m.by).avatar">
@@ -6706,7 +6785,12 @@ html, body { overscroll-behavior-y: none; }
                 </div>
             </div>
             <div v-if="mmOpen === m.id" class="mm-acts">
-                <span class="mm-act" :class="{ on: m.liked }" @click="mmLike(m)">{{ m.liked ? '取消赞' : '赞' }}</span>
+                <span class="mm-act mm-act-heart" :class="{ on: m.liked }" @click="mmLike(m)" aria-label="点赞">
+                    <svg class="mm-heart-ico" viewBox="0 0 24 24" :fill="m.liked ? 'currentColor' : 'none'"
+                         stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </span>
                 <span class="mm-act" @click="mmOpenInput(m)">评论</span>
                 <span class="mm-act" :class="{ on: m.faved }" @click="mmFav(m)">{{ m.faved ? '取消藏' : '收藏' }}</span>
                 <span class="mm-act" :class="{ on: m.pinned }" @click="mmPin(m)">{{ m.pinned ? '取消顶' : '置顶' }}</span>
@@ -6748,28 +6832,29 @@ html, body { overscroll-behavior-y: none; }
 <!-- 表情库选择 -->
 <div v-if="mmEmojiPicker" class="mm-mask" @click.self="mmEmojiPicker = false">
     <div class="mm-input-card mm-set-card">
-        <div class="mm-input-hd">从表情库选</div>
+        <div class="mm-input-hd">{{ mmEmojiFor === 'compose' ? '给这条配个表情' : '从表情库选' }}</div>
         <div v-if="mmEmojiItems.length" class="mm-emoji-grid">
             <button v-for="(e, i) in mmEmojiItems" :key="i" class="mm-emoji-cell" @click="mmChooseEmoji(e)">{{ e }}</button>
         </div>
         <div v-else class="mm-picker-empty">表情库还空着<br>去「语料库 → Emoji」添几个吧</div>
         <div class="mm-input-btns">
             <button class="mm-btn" @click="mmEmojiPicker = false">取消</button>
-            <button class="mm-btn" @click="mmEmojiPicker = false; mmInputOpen = false; libraryTab = 'emoji'; switchView('library')">去添表情</button>
+            <button class="mm-btn" @click="mmEmojiPicker = false; (mmEmojiFor === 'compose' ? mmComposeOpen = false : mmInputOpen = false); libraryTab = 'emoji'; switchView('library')">去添表情</button>
         </div>
     </div>
 </div>
 
 <!-- 发一条：只管写我自己的；他自己会按节奏发 -->
-<div v-if="mmComposeOpen" class="mm-mask" @click.self="mmComposeOpen = false">
+<div v-if="mmComposeOpen && !(mmEmojiPicker && mmEmojiFor === 'compose')" class="mm-mask" @click.self="mmComposeOpen = false">
     <div class="mm-input-card">
         <div class="mm-input-hd">写一条朋友圈</div>
-        <div class="mm-he-soft"><i>✦</i><span>他每天会自己发 1~2 条，不用替他操心</span></div>
+        <div class="mm-he-soft"><i>✦</i><span>文字、表情包、图片都能一起带；他每天自己发 1~2 条</span></div>
         <textarea class="mm-input" v-model="mmComposeText" maxlength="200" placeholder="这一刻想说什么…"></textarea>
         <div v-if="mmComposeImgs.length" class="mm-compose-imgs">
             <img v-for="(im, ii) in mmComposeImgs" :key="ii" :src="im" @click="mmComposeImgs.splice(ii,1)">
         </div>
         <div class="mm-emoji-row">
+            <button class="mm-emoji-add" @click="mmPickEmoji('compose')">＋ 从表情库选</button>
             <button class="mm-emoji-add" @click="mmPickComposeImg()">＋ 从图片库选图</button>
             <button class="mm-emoji-add" @click="mmClickEl('mmFilePost')">＋ 本地上传</button>
         </div>
@@ -7394,13 +7479,70 @@ html, body { overscroll-behavior-y: none; }
     </main>
 
     <main v-show="settingsTab === 'api'" class="flex-1 overflow-y-auto p-4 space-y-6 pb-12">
-        <section class="ai-switch-row">
-            <span class="ai-label font-medium">启用 AI 模式</span>
-            <button @click="settings.useAI = !settings.useAI" class="w-10 h-5 rounded-full relative" :class="settings.useAI ? 'bg-text' : 'bg-border'">
-                <div class="absolute top-1 left-1 w-3 h-3 bg-surface rounded-full transition-transform" :class="settings.useAI ? 'translate-x-5' : 'translate-x-0'"></div>
-            </button>
+        <!-- 全局 AI · 全部功能：和下面「只用在这两处」同一套白卡 -->
+        <section class="bg-surface border border-border rounded-xl p-4 ai-only-card">
+            <div class="ai-switch-row ai-only-hd">
+                <span class="ai-label font-medium">全局 AI · 全部功能</span>
+                <button @click="toggleAiFull" class="w-10 h-5 rounded-full relative" :class="settings.useAI ? 'bg-text' : 'bg-border'">
+                    <div class="absolute top-1 left-1 w-3 h-3 bg-surface rounded-full transition-transform" :class="settings.useAI ? 'translate-x-5' : 'translate-x-0'"></div>
+                </button>
+            </div>
+            <p class="ai-hint px-0 pb-0">打开后各处都能用 AI，下面「只用在这两处」会自动关掉；关掉就回到本地字卡。</p>
+            <div class="ai-fn ai-fn-top">
+                <div class="ai-fn-h"><em>✦</em>功能说明</div>
+                <div class="ai-fn-li">主聊天里按「角色设定」「我的设定」和当前对话模式回消息。</div>
+                <div class="ai-fn-li">我发图片时，他看着图里的内容回。</div>
+                <div class="ai-fn-li">他自己说句话、推一首歌、发个表情包、买件小东西或打来电。</div>
+                <div class="ai-fn-li">一起观影的聊天、写信与回信、语音通话里听我说话并接话、手账里他自己写的一段，都由 AI 来写。</div>
+                <div class="ai-fn-li">塔罗页的「让 TA 解」、按固定 25% 出现的「AI 帮写字卡」同样可用。</div>
+            </div>
         </section>
-        <p class="ai-hint px-4 pb-2">打开后，角色将完全由 AI 驱动，暂停使用本地字卡。关闭后恢复字卡随机回复。</p>
+
+        <!-- 只用在这两处：两个功能，各自的开关 -->
+        <section class="bg-surface border border-border rounded-xl p-4 ai-only-card">
+            <div class="ai-switch-row ai-only-hd">
+                <span class="ai-label font-medium">只用在这两处</span>
+                <button @click="toggleAiLimited" class="w-10 h-5 rounded-full relative" :class="settings.aiLimited ? 'bg-text' : 'bg-border'">
+                    <div class="absolute top-1 left-1 w-3 h-3 bg-surface rounded-full transition-transform" :class="settings.aiLimited ? 'translate-x-5' : 'translate-x-0'"></div>
+                </button>
+            </div>
+            <p class="ai-hint px-0 pb-2">打开后，只有下面两项用 AI，别处一概不用。</p>
+            <template v-if="settings.aiLimited">
+                <div class="ai-only-sub">
+                    <div class="ai-only-row">
+                        <span class="ai-label">AI 解塔罗牌</span>
+                        <button @click="settings.aiTarotRead = !settings.aiTarotRead" class="w-10 h-5 rounded-full relative" :class="settings.aiTarotRead ? 'bg-text' : 'bg-border'">
+                            <div class="absolute top-1 left-1 w-3 h-3 bg-surface rounded-full transition-transform" :class="settings.aiTarotRead ? 'translate-x-5' : 'translate-x-0'"></div>
+                        </button>
+                    </div>
+                    <div class="ai-fn">
+                        <div class="ai-fn-h"><em>✦</em>功能说明</div>
+                        <div class="ai-fn-li">在塔罗页抽好牌、写下想问的事之后，点「让 TA 解」。</div>
+                        <div class="ai-fn-li">按你选的牌阵、每张牌的名字与正逆位逐张解读，每张一到两句；正位说想对你说的话，逆位说两人之间隔着什么。</div>
+                        <div class="ai-fn-li">最后另起一段「合起来看」，把整组牌串成一条线索，不逐条重复。</div>
+                        <div class="ai-fn-li">解读用「角色设定」里他的口吻、第一人称写，直接落在每张牌下面和总结里；可点「TA 再说一遍」重新解、存进这次抽牌记录，点「发到聊天」把整套牌送进聊天。</div>
+                    </div>
+
+                    <div class="ai-only-row ai-only-row-tight">
+                        <span class="ai-label">AI 帮写字卡</span>
+                        <button @click="settings.aiCardWrite = !settings.aiCardWrite" class="w-10 h-5 rounded-full relative" :class="settings.aiCardWrite ? 'bg-text' : 'bg-border'">
+                            <div class="absolute top-1 left-1 w-3 h-3 bg-surface rounded-full transition-transform" :class="settings.aiCardWrite ? 'translate-x-5' : 'translate-x-0'"></div>
+                        </button>
+                    </div>
+                    <div class="ai-only-rate">
+                        <span>帮写字卡出现率</span>
+                        <b>{{ aiCardRateNow() }}% · 固定</b>
+                    </div>
+                    <div class="ai-fn">
+                        <div class="ai-fn-h"><em>✦</em>功能说明</div>
+                        <div class="ai-fn-li">聊天里按系统固定的 25% 出现率，每隔一轮抽一次要不要写。</div>
+                        <div class="ai-fn-li">只依据「角色设定」里他的人设，参考最近几句对话，写一句像顺手打出来的短句，是对你说的、能直接接上话。</div>
+                        <div class="ai-fn-li">写好先弹一张小窗给你看：框里能直接改字，点「不要这张」丢掉，点「保存」收进字卡库新建的「AI 帮写的」分组。</div>
+                        <div class="ai-fn-li">存下之后，他回复时会和其它字卡一起轮着用，最近发过的会先避开。</div>
+                    </div>
+                </div>
+            </template>
+        </section>
         <section class="bg-surface border border-border rounded-xl p-4">
             <label class="ai-label font-medium block mb-1">接口地址 (Base URL)</label>
             <input v-model="settings.apiUrl" class="ai-input" placeholder="例如：https://api.deepseek.com/v1">
@@ -7422,55 +7564,6 @@ html, body { overscroll-behavior-y: none; }
             <input v-model="settings.lastfmKey" type="password" class="ai-input" placeholder="留空即可" autocomplete="off">
             <p class="ai-hint px-0 pb-0">只用于抓歌封面；留空就只走 iTunes。</p>
         </section>
-        <!-- ===== AI 全局感知：看得见卡片、能主动做动作 ===== -->
-        <section class="bg-surface border border-border rounded-xl p-4">
-            <div class="ai-switch-row" style="margin-bottom:2px;">
-                <span class="ai-label font-medium">AI 全局感知</span>
-                <button @click="settings.aiGlobal = !settings.aiGlobal" class="w-10 h-5 rounded-full relative" :class="settings.aiGlobal ? 'bg-text' : 'bg-border'">
-                    <div class="absolute top-1 left-1 w-3 h-3 bg-surface rounded-full transition-transform" :class="settings.aiGlobal ? 'translate-x-5' : 'translate-x-0'"></div>
-                </button>
-            </div>
-            <p class="ai-hint px-0 pb-2">开着他会在合适的时候，自己推首歌、发个表情包或送点小东西。</p>
-            <div class="ai-switch-row" style="margin-top:4px;">
-                <span class="ai-label">让它真的「看」图片</span>
-                <button @click="settings.aiVision = !settings.aiVision" class="w-10 h-5 rounded-full relative" :class="settings.aiVision ? 'bg-text' : 'bg-border'">
-                    <div class="absolute top-1 left-1 w-3 h-3 bg-surface rounded-full transition-transform" :class="settings.aiVision ? 'translate-x-5' : 'translate-x-0'"></div>
-                </button>
-            </div>
-            <h3 class="text-[11px] font-semibold text-muted tracking-widest mb-1 mt-3">允许他主动做</h3>
-            <div class="ai-act-grid">
-                <div class="ai-act-btn" :class="{ on: settings.aiActSong !== false }" @click="settings.aiActSong = settings.aiActSong === false">推一首歌</div>
-                <div class="ai-act-btn" :class="{ on: settings.aiActSticker !== false }" @click="settings.aiActSticker = settings.aiActSticker === false">发个表情包</div>
-                <div class="ai-act-btn" :class="{ on: settings.aiActGift !== false }" @click="settings.aiActGift = settings.aiActGift === false">买件小东西</div>
-                <div class="ai-act-btn" :class="{ on: settings.aiActCall === true }" @click="settings.aiActCall = !settings.aiActCall">主动打视频</div>
-            </div>
-
-            <div class="ai-tune-row">
-                <span>两次主动至少隔</span>
-                <div class="ai-tune-step">
-                    <button class="ai-tune-mini" @click="settings.aiGlobalGap = Math.max(1, (Number(settings.aiGlobalGap)||12) - 2)">−</button>
-                    <b>{{ Number(settings.aiGlobalGap)||12 }} 分钟</b>
-                    <button class="ai-tune-mini" @click="settings.aiGlobalGap = Math.min(120, (Number(settings.aiGlobalGap)||12) + 2)">＋</button>
-                </div>
-            </div>
-            <div class="ai-tune-row" style="margin-top:8px;">
-                <span>每天最多主动</span>
-                <div class="ai-tune-step">
-                    <button class="ai-tune-mini" @click="settings.aiGlobalDaily = Math.max(1, (Number(settings.aiGlobalDaily)||8) - 1)">−</button>
-                    <b>{{ Number(settings.aiGlobalDaily)||8 }} 次</b>
-                    <button class="ai-tune-mini" @click="settings.aiGlobalDaily = Math.min(40, (Number(settings.aiGlobalDaily)||8) + 1)">＋</button>
-                </div>
-            </div>
-
-            <div class="ai-global-log">
-                今天已主动 {{ aiGlobalState.date === aiGlobalToday() ? aiGlobalState.count : 0 }} / {{ Number(settings.aiGlobalDaily)||8 }} 次<br>
-                <template v-if="aiGlobalState.log.length">最近：{{ aiGlobalState.log[0].text }}</template>
-                <template v-else>还没有主动记录</template>
-            </div>
-            <button @click="aiGlobalManual" class="ai-btn ai-btn-outline mt-3" style="width:100%;">让他现在感知一次 ♡</button>
-            <div v-if="aiToast" class="ai-hint px-0 pt-2" style="color:var(--color-text);">{{ aiToast }}</div>
-        </section>
-
         <section class="bg-surface border border-border rounded-xl p-4">
             <h3 class="text-[11px] font-semibold text-muted tracking-widest mb-2">角色设定</h3>
             <textarea v-model="settings.characterDesc" class="ai-textarea" maxlength="5000" placeholder="请在此处写下角色的设定..."></textarea>
@@ -8478,7 +8571,7 @@ html, body { overscroll-behavior-y: none; }
                     <div class="mc-chips" :class="{ off: !settings.myCardMode }">
                         <button v-for="c in MYCARD_CHOICES" :key="c.k" :class="{ on: (settings.myCardCount == null ? 0 : settings.myCardCount) === c.k }" @click="settings.myCardCount = c.k">{{ c.n }}</button>
                     </div>
-                    <span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">功能说明：以前写死每轮约 1/3 会拼字卡，自己设的单句字卡常被挤掉。现在默认 20%，按每一轮回复算；没中时照常从字卡库发单句（词典另按「他拼句的概率」）。调到 0 就只发单句，调到 100 则每轮都拼；「随机 / 1 / 2 / 3 句」只决定命中时拼几句。语料库里「让他现在拼一组」不受限制。</span>
+                    <span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">功能说明：对方的回复会用字卡库里所有内容——单句字卡、拼字卡、词典拼句都能来，最近发过的会先避开，全库轮着回，不再老固定一句。默认 20% 按每轮算；没中时照常发单句字卡（词典另按「他拼句的概率」）。调到 0 就只发单句，调到 100 则每轮都拼；「随机 / 1 / 2 / 3 句」只决定命中时拼几句。语料库里「让他现在拼一组」不受限制。</span>
                 </div>
                 <div class="p-3.5 flex flex-col gap-2 border-t border-border">
                     <div class="flex items-center justify-between">
@@ -11735,6 +11828,27 @@ html, body { overscroll-behavior-y: none; }
 </div>
 </transition>
 
+<!-- ===== AI 帮写字卡：写好先弹给我看，能改 / 删 / 存 ===== -->
+<transition name="fade">
+<div v-if="aiCardOpen" class="ai-card-mask" @click.self="aiCardDiscard">
+    <div class="ai-card-sheet">
+        <i class="ai-card-corner tl"></i><i class="ai-card-corner tr"></i>
+        <i class="ai-card-corner bl"></i><i class="ai-card-corner br"></i>
+        <div class="ai-card-hd"><i class="l"></i><em>✦</em><span>他写了一张字卡</span><em>✦</em><i class="r"></i></div>
+        <div class="ai-card-sub"><em>✦</em>照着「角色设定」里他的人设写的 · 可以直接改</div>
+        <div class="ai-card-paper">
+            <textarea v-model="aiCardDraft" class="ai-card-ta" maxlength="200" rows="3"></textarea>
+        </div>
+        <div class="ai-card-tail"></div>
+        <div v-if="aiCardSaved" class="ai-card-done"><em>✦</em> 已收进字卡库 ·「AI 帮写的」 <em>✦</em></div>
+        <div v-else class="ai-card-acts">
+            <button class="ai-card-del" @click="aiCardDiscard">不要这张</button>
+            <button class="ai-card-ok" @click="aiCardSave">保存</button>
+        </div>
+    </div>
+</div>
+</transition>
+
 <!-- ===== 站内弹窗：所有原生 alert / confirm / prompt / 单选都换成这一套圆角白卡 ===== -->
 <transition name="fade">
 <div v-if="lbModal.open" class="lb-mask" @click.self="lbMaskTap">
@@ -12045,10 +12159,9 @@ createApp({
             blockedThem: false, blockedSince: 0, blockedMoodRate: 75,
             callRate: 8, floatStyle: 'bar', callVoiceSense: true,
             useAI: false, apiUrl: '', apiKey: '', apiModel: 'deepseek-chat', lastfmKey: '',
-            // AI 全局感知：默认开，但主动动作有间隔/每日上限；来电默认关（全屏弹窗较打扰）
-            aiGlobal: true, aiVision: false,
-            aiActSong: true, aiActSticker: true, aiActGift: true, aiActCall: false,
-            aiGlobalGap: 12, aiGlobalDaily: 8,
+            // 只用这两处：打开后别处一概不走 AI，只有「AI 解塔罗牌」「AI 帮写字卡」按各自开关生效
+            aiLimited: false, aiTarotRead: true, aiCardWrite: true,
+            // 全局 AI 的四项能力全部写死在代码里（见 AI_GLOBAL_* 常量），偏好页不再展示、不给调
             characterDesc: '',
             relationship: 'lover', chatMode: 'online',
             myDesc: '',
@@ -12058,6 +12171,16 @@ createApp({
             habitMode: true, habitDays: 7, habitReady: false, habitLog: []
         });
         
+        // AI 口径：全局全开 / 只用两处 / 单项开关。
+        // aiLimited 一开，聊天、写信、观影、全局感知、语音感应等全部按「非 AI」走；
+        // 只有塔罗解牌与帮写字卡按自己的开关决定，且两个开关都不依赖 useAI。
+        const aiReady = () => !!(settings.apiKey && settings.apiUrl);
+        const aiFullOn = () => aiReady() && !!settings.useAI && !settings.aiLimited;
+        const aiTarotOn = () => aiReady() && (settings.aiLimited ? !!settings.aiTarotRead : !!settings.useAI);
+        const aiCardOn = () => aiReady() && !!settings.aiCardWrite && (!!settings.aiLimited || !!settings.useAI);
+        const toggleAiFull = () => { settings.useAI = !settings.useAI; if (settings.useAI) settings.aiLimited = false; saveAll(); };
+        const toggleAiLimited = () => { settings.aiLimited = !settings.aiLimited; if (settings.aiLimited) settings.useAI = false; saveAll(); };
+
         const settingsTab = ref('normal');
         const modelsList = ref([]);
         const apiStatusMsg = ref('');
@@ -19056,7 +19179,7 @@ createApp({
             }
         };
         const replyLetter = async () => {
-            if (settings.useAI && settings.apiKey && settings.apiUrl) {
+            if (aiFullOn()) {
                 try {
                     const base = settings.apiUrl.replace(/\/+$/, '');
                     const systemPrompt = generateSystemPrompt() + `\n【当前场景】：你正在写信回复用户。请写一封完整的信，要有称呼、正文、落款；称呼用【我的设定】里用户的名字/称呼，内容里可以自然提到记得的事，但绝不 OOC，一切以【角色设定】为准；动作/神态描写严格按当前模式来，只允许「现实共处」带，其余两种只写纯文字。`;
@@ -21851,10 +21974,19 @@ createApp({
                 const systemPrompt = generateWatchSystemPrompt();
                 const watchMode = settings.chatMode === 'parallel' ? '平行世界' : (settings.chatMode === 'online' ? '线上聊天' : '现实共处');
                 const watchPersona = String(settings.characterDesc || '').trim().slice(0, 300) || '（未填写）';
-                const finalMessages = [{ role: 'system', content: systemPrompt }, ...contextMsgs, { role: 'system', content: '再次提醒：你们正在一起观影，以【角色设定】＝' + watchPersona + ' 为最高优先级，绝不 OOC；记住【我的设定】里的用户档案；【对话模式】=「' + watchMode + '」，三种模式不许混用，动作/神态描写严格按当前模式来。' }];
-                const res = await fetch(`${base}/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${settings.apiKey}` }, body: JSON.stringify({ model: settings.apiModel, messages: finalMessages, temperature: 0.8, max_tokens: 500 }) });
-                if (!res.ok) { const err = await res.json().catch(()=>({})); throw new Error(err.error?.message || `HTTP ${res.status}`); }
-                const data = await res.json(); const replyContent = data.choices?.[0]?.message?.content || '……';
+                let watchImg = '';
+                const wscan = watchMessages.value.slice(-12);
+                for (let i = wscan.length - 1; i >= 0; i--) {
+                    const m = wscan[i];
+                    if (m && m.type === 'image' && typeof m.url === 'string' && /^data:image\//.test(m.url)) {
+                        if (wscan.length - 1 - i <= 6) watchImg = m.url;
+                        break;
+                    }
+                }
+                const imgNote = watchImg ? '\n【这一轮有图】：用户刚发过一张图片，请真的看着图片里的内容回，别装作没看见、别泛泛而谈。' : '';
+                const finalMessages = [{ role: 'system', content: systemPrompt + imgNote }, ...contextMsgs, { role: 'system', content: '再次提醒：你们正在一起观影，以【角色设定】＝' + watchPersona + ' 为最高优先级，绝不 OOC；记住【我的设定】里的用户档案；【对话模式】=「' + watchMode + '」，三种模式不许混用，动作/神态描写严格按当前模式来。' }];
+                // 走统一请求：识图写死常开，模型不支持视觉时自动降级成纯文字重试，不崩
+                const replyContent = (await aiRequest(finalMessages, { temp: 0.8, maxTokens: 500, image: watchImg })) || '……';
                 watchMessages.value.push({ id: genId(), sender: 'them', type: 'text', content: replyContent, timestamp: Date.now() });
                 playTone('recv'); scrollWatchBottom(); saveAll();
             } catch (e) {
@@ -21866,7 +21998,7 @@ createApp({
         };
         const triggerWatchAutoReplies = () => {
             if (watchTyping) return;
-            if (settings.useAI && settings.apiKey && settings.apiUrl) { requestWatchAIReply(); return; }
+            if (aiFullOn()) { requestWatchAIReply(); return; }
             const total = Math.floor(Math.random() * (replyMaxCount.value - replyMinCount.value + 1)) + replyMinCount.value;
             watchTyping = true; let elapsed = 0; const scheduled = [];
             for (let i = 0; i < total; i++) { const randomDelay = Math.floor(Math.random() * (replyMaxDelay.value - replyMinDelay.value + 1)) + replyMinDelay.value; if (i === 0) elapsed = randomDelay * 1000; else elapsed += randomDelay * 1000; scheduled.push(elapsed); }
@@ -22292,7 +22424,7 @@ createApp({
                     letterFont: mailFontMe.value,
                 letterFontMe: mailFontMe.value, letterFontThem: mailFontThem.value,
                     callHistory: await localforage.getItem(CALL_HIS_KEY),
-                    moments: (await localforage.getItem(MOMENTS_KEY)) || JSON.parse(JSON.stringify(moments.value)),
+                    moments: JSON.parse(JSON.stringify(moments.value)),   // 用内存里最新的一份，避免异步存档还没落盘就导出
                     imgBank: (await localforage.getItem(IMG_BANK_KEY)) || JSON.parse(JSON.stringify(imgBank.value)),
                     mmProfiles: (await localforage.getItem(MM_PROF_KEY)) || JSON.parse(JSON.stringify(mmProfiles))
                 };
@@ -22461,6 +22593,7 @@ createApp({
                                 comments: Array.isArray(o.comments) ? o.comments.filter(c => c && typeof c === 'object').slice(0, 30).map(c => ({ by: String(c.by || '我').slice(0, 12), text: String(c.text || '').slice(0, 80), img: String(c.img || '').slice(0, 200000) })) : []
                             }));
                             await localforage.setItem(MOMENTS_KEY, clean);
+                            try { localStorage.setItem('liubai_moments_mirror_v1', JSON.stringify({ v: Date.now(), list: clean })); } catch (e) {}
                         }
                         if (Array.isArray(data.imgBank)) {
                             const clean = data.imgBank.filter(o => o && typeof o.src === 'string' && o.src.startsWith('data:image/')).slice(0, 24);
@@ -22570,7 +22703,7 @@ createApp({
         };
         // 每轮非 AI 回复后按概率来一次电；AI 模式交给全局感知，拉黑期间不打
         const maybeCallFromReply = () => {
-            if (settings.useAI && settings.apiKey && settings.apiUrl) return;
+            if (aiFullOn()) return;
             if (callBusy()) return;                       // 通话中连排都不排
             if (settings.blockedThem || !videoAutoCall.value) return;
             const rate = Math.max(0, Math.min(100, Number(settings.callRate == null ? 8 : settings.callRate)));
@@ -23165,10 +23298,19 @@ createApp({
 
         // ================= AI 全局感知：看得见卡片、能主动做动作 =================
         // 人设铁律 / 三种对话模式完全不碰：只在上下文里补「发生了什么」，在末尾追加一条动作协议。
+        // ===== 全局 AI：四项能力写死在代码里，偏好页不展示、不给调 =====
+        // ① 感知：他能在合适的时候自己发句话 / 做件小事   ② 识图：我发的图片他一定看得到
+        // ③ 主动动作：推歌 / 表情包 / 点外卖买东西 / 主动来电，四项全开
+        // ④ 节流：每天最多主动 20 次，两次至少隔 30 分钟，不刷屏
+        const AI_GLOBAL_ON = true;
+        const AI_VISION_ON = true;
+        const AI_ACT_ON = { song: true, sticker: true, gift: true, call: true };
+        const AI_GLOBAL_GAP_MIN = 30;
+        const AI_GLOBAL_DAILY = 20;
         const AI_GLOBAL_KEY = 'liubai_ai_global_db';
         const aiGlobalState = reactive({ lastAt: 0, date: '', count: 0, log: [] });
         const aiGlobalToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-        const aiGlobalOn = () => !!(settings.useAI && settings.apiKey && settings.apiUrl && settings.aiGlobal);
+        const aiGlobalOn = () => !!(aiFullOn() && AI_GLOBAL_ON);
         const aiGlobalSave = async () => { try { await localforage.setItem(AI_GLOBAL_KEY, JSON.parse(JSON.stringify(aiGlobalState))); } catch (e) {} };
         const aiGlobalLoad = async () => {
             try {
@@ -23185,14 +23327,11 @@ createApp({
             const d = aiGlobalToday();
             if (aiGlobalState.date !== d) { aiGlobalState.date = d; aiGlobalState.count = 0; }
         };
-        const aiGlobalAllowed = (type) => ({
-            song: settings.aiActSong !== false, sticker: settings.aiActSticker !== false,
-            gift: settings.aiActGift !== false, call: settings.aiActCall === true
-        })[type] === true;
+        const aiGlobalAllowed = (type) => AI_ACT_ON[type] === true;
         const aiGlobalPass = () => {
             aiGlobalResetDay();
-            const gap = Math.max(1, Number(settings.aiGlobalGap) || 12) * 60 * 1000;
-            const daily = Math.max(1, Number(settings.aiGlobalDaily) || 8);
+            const gap = AI_GLOBAL_GAP_MIN * 60 * 1000;
+            const daily = AI_GLOBAL_DAILY;
             if (aiGlobalState.count >= daily) return false;
             if (Date.now() - aiGlobalState.lastAt < gap) return false;
             return true;
@@ -23233,10 +23372,16 @@ createApp({
             const lim = Math.max(2, Number(n) || 8);
             const tail = messages.value.slice(-lim);
             const msgs = tail.map(m => ({ role: m.sender === 'me' ? 'user' : 'assistant', content: aiDescribe(m) })).filter(x => x.content);
+            // 识图写死常开：不只在最近 N 条里找，放宽到最近 24 条；
+            // 只要这张图之后没聊过 10 句以上，就一直带着给模型看（发图后顺聊几句也不会丢）。
             let lastImage = '';
-            for (let i = tail.length - 1; i >= 0; i--) {
-                const m = tail[i];
-                if (m && m.type === 'image' && typeof m.url === 'string' && /^data:image\//.test(m.url)) { lastImage = m.url; break; }
+            const scan = messages.value.slice(-24);
+            for (let i = scan.length - 1; i >= 0; i--) {
+                const m = scan[i];
+                if (m && m.type === 'image' && typeof m.url === 'string' && /^data:image\//.test(m.url)) {
+                    if (scan.length - 1 - i <= 10) lastImage = m.url;
+                    break;
+                }
             }
             return { msgs, lastImage };
         };
@@ -23261,14 +23406,83 @@ createApp({
                 const mm = finalMessages.map(m => Object.assign({}, m));
                 let lastUser = -1;
                 mm.forEach((m, i) => { if (m.role === 'user') lastUser = i; });
-                if (lastUser >= 0) mm[lastUser] = { role: 'user', content: [
-                    { type: 'text', text: String(mm[lastUser].content || '') },
-                    { type: 'image_url', image_url: { url: img } }
-                ] };
+                if (lastUser >= 0) {
+                    mm[lastUser] = { role: 'user', content: [
+                        { type: 'text', text: String(mm[lastUser].content || '') },
+                        { type: 'image_url', image_url: { url: img } }
+                    ] };
+                } else {
+                    // 只发了图、一句文字都没有时（观影页常见），补一条承载图片的 user 消息，
+                    // 否则图片会被整个丢掉 —— 识图写死常开，这种情况也必须让他真的看见。
+                    const holder = { role: 'user', content: [
+                        { type: 'text', text: '（这一轮用户只发了一张图片，请看着图片里的内容回应，别装作没看见）' },
+                        { type: 'image_url', image_url: { url: img } }
+                    ] };
+                    const firstSys = mm.findIndex(x => x.role === 'system');
+                    if (firstSys >= 0) mm.splice(firstSys + 1, 0, holder); else mm.unshift(holder);
+                }
                 try { return await aiFetch(mm, temp, maxTokens); }
                 catch (e) { /* 模型/网关不支持视觉：去掉图片重试一次 */ }
             }
             return await aiFetch(finalMessages, temp, maxTokens);
+        };
+
+        // ===== AI 帮写字卡：按出现率，照【对方的人设】写一张，弹小窗给我改 / 删 / 存 =====
+        // 只用 settings.characterDesc（对方的人设），绝不带 settings.myDesc（我的设定）。
+        const aiCardOpen = ref(false), aiCardDraft = ref(''), aiCardBusy = ref(false), aiCardSaved = ref(false);
+        // 出现率由系统定死 25%，界面只展示、不给调；老存档里带过 aiCardRate 也一律按 25 走
+        const aiCardRateNow = () => 25;
+        const aiCardMaybe = () => {
+            if (!aiCardOn() || aiCardBusy.value || aiCardOpen.value) return;
+            if (Math.random() * 100 >= aiCardRateNow()) return;
+            aiCardMake();
+        };
+        const aiCardMake = async () => {
+            if (!aiCardOn() || aiCardBusy.value) return;
+            aiCardBusy.value = true;
+            const persona = String(settings.characterDesc || '').trim().slice(0, 2000) || '（还没写人设，就用话不多、不刻意温柔的普通口吻）';
+            // 只用「对方的人设」；我的设定绝不进提示词。带最近几句聊天，是为了写得像在接话、不像凭空造句。
+            const recent = (Array.isArray(messages.value) ? messages.value : [])
+                .filter(m => m && m.type === 'text' && typeof m.content === 'string' && m.content.trim())
+                .slice(-4)
+                .map(m => (m.sender === 'them' ? '你' : '我') + '：' + String(m.content).trim().slice(0, 60))
+                .join('\n');
+            const sys = '你正在扮演「' + String((profiles.them && profiles.them.name) || 'TA') + '」。\n'
+                + '【角色设定（这是「你」＝对方的人设 · 最高优先级 · 绝不可 OOC）】：' + persona + '\n\n'
+                + '现在请替「你」写一条能直接发到聊天框里的字卡，是对「我」说的话，像手指顺手打出来的一句。\n'
+                + '【像真人在说话，不是写文案】：\n'
+                + '· 性格、语气分寸、说话长短、口头禅、会不会用语气词和表情，全部照【角色设定】来；没写爱发表情就别硬塞，没写温柔就别刻意软，写得带刺的人也不许写成温吞。\n'
+                + '· 要像在接话：可以半句、可以带点没说完的感觉、可以有「嗯」「啊」「诶」「对了」「刚」这类自然的起头；允许一小句停顿，别写成一个完整、工整、漂亮的句子。\n'
+                + '· 写你此刻真会对我说的小事、一个小念头、一句随口的惦记或回应就行；具体、轻、不端着。别写格言、别写总结、别写感悟、别写鸡汤。\n'
+                + '【严禁】：客服腔、AI 腔、书面语、排比、堆形容词、「作为…」「愿你」「希望你」「今天」「此刻」「在这」「无论」这类模板开头；不解释、不说明、不总结、不写括号里的动作神态；不出现「设定」「人设」「字卡」「AI」这些词。\n'
+                + '【格式】：只输出这句话本身，第一人称，不加引号、不加前缀、不编号、不署名；最多两行，宁短勿长（一般十来字到三十字），绝不要多写。';
+            try {
+                const txt = String(await aiFetch([
+                    { role: 'system', content: sys },
+                    { role: 'user', content: '最近这几句（可接可不接，别复述，也别编没发生过的事）：\n'
+                        + (recent || '（还没聊几句）') + '\n\n写一句现在能顺手发给我的话。' }
+                ], 0.95, 120) || '').trim();
+                const clean = txt.replace(/^["'「」『』\s]+|["'「」『』\s]+$/g, '')
+                                 .split(/\r?\n/).map(x => x.trim()).filter(Boolean).slice(0, 2).join('\n')
+                                 .replace(/^(字卡|回复|TA|他|对方)[：:]\s*/, '').slice(0, 200);
+                if (!clean) return;
+                aiCardDraft.value = clean; aiCardSaved.value = false; aiCardOpen.value = true;
+            } catch (e) { /* 写不出来就静静跳过，不打扰 */ }
+            finally { aiCardBusy.value = false; }
+        };
+        const aiCardDiscard = () => { aiCardOpen.value = false; aiCardDraft.value = ''; aiCardSaved.value = false; };
+        const aiCardSave = () => {
+            const t = String(aiCardDraft.value || '').trim().slice(0, 200);
+            if (!t) { aiCardDiscard(); return; }
+            let g = replyGroups.value.find(x => x && x.name === 'AI 帮写的');
+            if (!g) { g = { id: genId(), name: 'AI 帮写的', color: '#A855F7', replies: [] }; replyGroups.value.push(g); }
+            if (!Array.isArray(g.replies)) g.replies = [];
+            g.replies.unshift({ id: genId(), text: t, enabled: true });
+            // 立即落盘一份，避免刚存完就刷新把这张字卡丢了
+            try { localforage.setItem('liubai_replyGroups_db', JSON.parse(JSON.stringify(replyGroups.value))).catch(() => {}); } catch (e) {}
+            saveAll();
+            aiCardSaved.value = true;
+            setTimeout(() => { aiCardOpen.value = false; aiCardDraft.value = ''; aiCardSaved.value = false; }, 900);
         };
 
         // 隐藏动作块：AI 只在真应景时才附，解析不了就当普通文字，标记绝不显示给用户
@@ -23341,8 +23555,9 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         const aiRunAction = async (act, scene) => {
             if (settings.blockedThem) return;   // 拉黑期间推歌/表情包/礼物/视频都不做
             if (!act || !act.type) return false;
-            // 总开关关掉时，主聊天回到「只回文字」，不再附带任何主动动作
-            if (scene === 'chat' && !settings.aiGlobal) return false;
+            if (!AI_GLOBAL_ON) return false;
+            // 聊天里附带的主动动作也按同一套节流：每天最多 20 次、两次至少隔 30 分钟
+            if (scene === 'chat' && !aiGlobalPass()) { aiGlobalNote('想' + act.type + '，但刚做过一件，先缓缓'); return false; }
             const type = act.type, mood = String(act.mood || '');
             if (!aiGlobalAllowed(type)) { aiGlobalNote('想' + type + '，但这项在设置里关着'); return false; }
             let ok = false;
@@ -23358,7 +23573,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                     if (ok) aiGlobalNote('他买给你《' + ((msg.item && msg.item.name) || '一件东西') + '》');
                 } else if (type === 'call') ok = aiIncomingCall();
             } catch (e) {}
-            if (ok && scene === 'global') {
+            if (ok) {   // 主动轮次与聊天附带都计入同一天上限，避免从聊天缝隙里刷屏
                 aiGlobalState.lastAt = Date.now(); aiGlobalState.count += 1; aiGlobalSave();
             }
             return ok;
@@ -23404,13 +23619,21 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                     { role: 'user', content: brief },
                     { role: 'system', content: '最后核对：性格、语气一律以【角色设定】为准，绝不 OOC；动作描写严格按【对话模式】来；这一轮不要长篇大论。' }
                 ];
-                const raw = await aiRequest(msgs, { temp: 0.85, maxTokens: 180, image: '' });
+                const raw = await aiRequest(msgs, { temp: 0.85, maxTokens: 180, image: AI_VISION_ON ? built.lastImage : '' });
                 const { text, act } = aiParseAction(raw);
-                if (text && text.length <= 80) aiPushText(text);
+                const said = !!(text && text.length <= 80);
+                if (said) aiPushText(text);
                 if (act && act.type !== 'none') {
-                    const ok = await aiRunAction(act, 'global');
+                    const ok = await aiRunAction(act, 'global');   // 动作成功时里面已计数
+                    if (!ok) {   // 没做成也记一笔时间，免得半小时内反复空转
+                        aiGlobalState.lastAt = Date.now(); aiGlobalSave();
+                    }
                     if (force) aiSay(ok ? '他做了一件事 ♡' : '这一刻他没做什么');
-                } else if (force) aiSay('他这会儿想安静陪着');
+                } else {
+                    // 只主动说了句话、没做动作，也算一次主动，同样计入 20 次/天与 30 分钟间隔
+                    if (said) { aiGlobalState.lastAt = Date.now(); aiGlobalState.count += 1; aiGlobalSave(); }
+                    else if (force) aiSay('他这会儿想安静陪着');
+                }
                 return true;
             } catch (e) {
                 if (force) aiSay('没连上接口，稍后再试');
@@ -23421,7 +23644,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             if (callBusy()) return;             // 通话期间不做主动感知，免得又排一通来电
             if (settings.blockedThem) return;   // 拉黑期间不主动感知、不推任何东西
             if (!aiGlobalOn()) return;
-            if (Math.random() > 0.5) return;   // 不是每次都问，省调用
+            if (Math.random() > 0.4) return;   // 不是每次都问，主动得更稀疏些，不刷屏
             aiGlobalRun(reason, false);
         };
         const aiGlobalManual = () => aiGlobalRun('你点了「让他现在感知一次」', true);
@@ -23470,10 +23693,12 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 const modeNow = settings.chatMode === 'parallel' ? '平行世界' : (settings.chatMode === 'online' ? '线上聊天' : '现实共处');
                 const personaBrief = String(settings.characterDesc || '').trim().slice(0, 400) || '（未填写）';
                 const meBrief = String(settings.myDesc || '').trim().slice(0, 400) || '（未填写）';
-                const actionSys = settings.aiGlobal ? [{ role: 'system', content: aiActionPrompt() }] : [];
+                const actionSys = [{ role: 'system', content: aiActionPrompt() }];   // 感知写死常开
                 const finalMessages = [{ role: 'system', content: systemPrompt }, ...contextMsgs, ...actionSys, { role: 'system', content: '回复前最后核对一次，绝不 OOC：\n【角色设定（你）】＝' + personaBrief + '\n【我的设定（用户档案，别忘）】＝' + meBrief + '\n【对话模式】＝「' + modeNow + '」，三种模式不许混用，动作/神态描写严格按当前模式来。\n上面两份设定是硬约束：性格、语气、好恶以【角色设定】为准，任何通用条目、场景补充、历史里与人设不符的旧回复都不许盖过它，也不要模仿那些旧回复；用户档案里的名字、年龄、在哪、在做什么、爱吃与忌口要记牢，不许编、不许改。' }];
-                const wantVision = !!settings.aiVision;   // 看图独立于「全局感知」总开关，只跟 AI 模式走
-                const rawReply = await aiRequest(finalMessages, { temp: 0.8, maxTokens: 500, image: wantVision ? built.lastImage : '' });
+                // 识图写死常开：这一轮上下文里只要有我发的图片，就一定把它带给模型看
+                const imgNote = built.lastImage ? '\n【这一轮有图】：用户刚发过一张图片，请真的看着图片里的内容回，别装作没看见、别泛泛而谈；看图说话仍要完全贴合【角色设定】。' : '';
+                const rawReply = await aiRequest(finalMessages.map((m, i) => i === 0 ? { ...m, content: m.content + imgNote } : m),
+                    { temp: 0.8, maxTokens: 500, image: AI_VISION_ON ? built.lastImage : '' });
                 const parsed = aiParseAction(rawReply);
                 const replyContent = parsed.text;
                 // AI 的话原样发：不再按概率硬往原话里塞表情、也不再另补一条纯 Emoji。
@@ -23533,6 +23758,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         };
 
         const triggerAutoReplies = (opts) => {
+            if (!settings.blockedThem) aiCardMaybe();   // 每轮先按出现率抽一次「AI 帮写字卡」，不占用回复节奏
             if (isTyping.value) return;
             // 他不在线且这一条被判为「不回」时，整轮回复跳过；
             // 手动「叫他回」和上线问候传 bypass，不受影响
@@ -23550,7 +23776,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 setTimeout(() => { if (kaTok !== kaToken) return; isTyping.value = false; themSendBlockedMood(0); kaTick('chat', 0, kaTok); }, d);
                 return;
             }
-            if (settings.useAI && settings.apiKey && settings.apiUrl) {
+            if (aiFullOn()) {
                 requestAIReply();
                 // AI 模式下也按概率附一张（延后一点，等 AI 那条落地）
                 themMaybeSendCard(3500, 4300);
@@ -23583,7 +23809,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         const emojiPoolNow = () => emojiList.value
             .filter(e => e && typeof e.text === 'string' && e.text.trim())
             .map(e => e.text.trim());
-        const emojiRateNow = () => 15;   // 写死 15%：偶尔带一个，不频繁也不至于没有；旧存档里调过的值不再生效
+        const emojiRateNow = () => Math.max(0, Math.min(100, Number(settings.emojiRate == null ? 15 : settings.emojiRate)));
         const emojiCompose = (baseText) => {
             const pool = emojiPoolNow();
             if (!pool.length || Math.random() * 100 >= emojiRateNow()) return null;
@@ -23593,8 +23819,9 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             if (pool.length > 1 && Math.random() < 0.22) {
                 const e2 = pick(); if (e2 !== e) e = e + e2;
             }
-            // 约三成：不混文字，单独发一条纯 Emoji 小字卡
-            if (Math.random() < 0.3 || !baseText) return { text: e, emojiOnly: true, mixed: false };
+            // 对方回复的主体一定来自字卡库：表情只作点缀混在字句里，
+            // 不再单独发一条纯 Emoji 把字卡内容顶掉（除非本来就没有文字）
+            if (!baseText) return { text: e, emojiOnly: true, mixed: false };
             const r = Math.random();
             const text = r < 0.2 ? e + ' ' + baseText : (r < 0.6 ? baseText + ' ' + e : baseText + e);
             return { text, emojiOnly: false, mixed: true };
@@ -23613,6 +23840,27 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             if (c >= 1 && c <= 3) return c;
             return 1 + Math.floor(Math.random() * 3);   // 随机 1~3
         };
+        // 对方回复「老固定那一句」的根因：以前每轮都从全库纯随机抽，库里条目少时
+        // 连续几轮撞同一条。这里记下最近发过的，抽的时候先避开，让字卡库里所有
+        // 启用的字卡（单句 / 拼字卡 / 词典）轮着来，不再死固定一句。
+        const REPLY_RECENT_KEY = 'liubai_reply_recent';
+        const replyRecent = ref([]);
+        try { const raw = localStorage.getItem(REPLY_RECENT_KEY); if (raw) replyRecent.value = JSON.parse(raw) || []; } catch (e) {}
+        const rememberReply = (t) => {
+            if (!t) return;
+            const a = replyRecent.value.filter(x => x !== t);
+            a.unshift(String(t)); replyRecent.value = a.slice(0, 12);
+            try { localStorage.setItem(REPLY_RECENT_KEY, JSON.stringify(replyRecent.value)); } catch (e) {}
+        };
+        const pickReplyText = (pool) => {
+            const p = (pool || []).filter(x => x && String(x).trim()).map(x => String(x).trim());
+            if (!p.length) return '';
+            const fresh = p.filter(t => replyRecent.value.indexOf(t) === -1);
+            const use = fresh.length ? fresh : p;
+            const t = use[Math.floor(Math.random() * use.length)];
+            rememberReply(t);
+            return t;
+        };
         const myCardPool = () => {
             const p = [];
             (replyGroups.value || []).forEach(g => (g.replies || []).forEach(r => {
@@ -23626,9 +23874,12 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             const want = (size == null) ? myCardSize() : Number(size);
             const randN = (want >= 1 && want <= 3) ? want : (1 + Math.floor(Math.random() * 3));
             const n = Math.max(1, Math.min(3, randN, pool.length));  // 封顶 3 句
-            const a = pool.slice();
+            const fresh = pool.filter(t => replyRecent.value.indexOf(t) === -1);
+            const a = (fresh.length >= n ? fresh : pool).slice();
             for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
-            return a.slice(0, n);
+            const out = a.slice(0, n);
+            out.forEach(rememberReply);
+            return out;
         };
         // showMyCardTag：只有「2~3 句连着发」才挂「拼字卡」小字；单句当一张普通字卡，不带标签
         const myCardPushOne = (line, kind, showMyCardTag) => {
@@ -23691,17 +23942,33 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         };
 
         const sendAutoReply = () => {
-            let pool = []; replyGroups.value.forEach(g => g.replies.forEach(r => { if (r.enabled && r.text.trim()) pool.push(r.text.trim()); }));
-            const useDict = !!settings.dictMode && Math.random() * 100 < dictRateNow();
-            const base = useDict ? dictMakeLine() : (pool.length ? pool[Math.floor(Math.random() * pool.length)] : '……');
+            // 这一条回什么：字卡库里所有内容都能来 —— 单句字卡 / 拼字卡 / 词典拼句。
+            // 整轮「拼字卡多句分条发」若已命中会直接 return，不会走到这里，二者互斥不双抽。
+            const pool = myCardPool();
+            const r = Math.random() * 100;
+            const dictP = settings.dictMode ? dictRateNow() : 0;
+            const cardP = settings.myCardMode ? myCardRateNow() : 0;
+            let base = '', dictLine = false, myCardLine = false;
+            if (settings.dictMode && r < dictP) {                       // ① 词典拼句
+                base = dictMakeLine(); dictLine = true;
+            } else if (settings.myCardMode && r < dictP + cardP) {      // ② 拼字卡：2~3 句连成一条
+                const lines = myCardPickLines(0);
+                base = lines.length ? lines.join('\n') : pickReplyText(pool);
+                myCardLine = lines.length >= 2;
+            } else {                                                     // ③ 单句字卡：全库轮着抽
+                base = pickReplyText(pool);
+            }
+            if (!base) base = '……';
+            rememberReply(base);
             const deco = emojiCompose(base);
             let newMsg;
             if (deco) {
-                newMsg = { id: genId(), sender: 'them', type: 'text', content: deco.text, timestamp: Date.now(), emojiOnly: deco.emojiOnly, emojiMix: deco.mixed, dictLine: useDict };
-            } else if (stickers.value.length > 0 && Math.random() < 0.35) {
+                newMsg = { id: genId(), sender: 'them', type: 'text', content: deco.text, timestamp: Date.now(), emojiOnly: deco.emojiOnly, emojiMix: deco.mixed, dictLine, myCardLine };
+            } else if (base === '……' && stickers.value.length > 0 && Math.random() < 0.35) {
+                // 字卡库空了才用表情包兜底，别把用户设的字卡顶掉
                 newMsg = { id: genId(), sender: 'them', type: 'sticker', sticker: stickers.value[Math.floor(Math.random() * stickers.value.length)], content: '', timestamp: Date.now() };
             } else {
-                newMsg = { id: genId(), sender: 'them', type: 'text', content: base, timestamp: Date.now(), dictLine: useDict };
+                newMsg = { id: genId(), sender: 'them', type: 'text', content: base, timestamp: Date.now(), dictLine, myCardLine };
             }
             themPush(newMsg); playTone('recv'); scrollToBottom(); saveAll();
         };
@@ -23736,7 +24003,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         // 语音转文字只在 AI 模式开：不可用 / 国内连不上服务时静默降级，绝不阻塞主线
         const vcStartRecog = () => {
             const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SR || !(settings.useAI && settings.apiKey && settings.apiUrl)) return;
+            if (!SR || !(aiFullOn())) return;
             try {
                 const r = new SR();
                 r.lang = 'zh-CN'; r.continuous = true; r.interimResults = false; r.maxAlternatives = 1;
@@ -23764,12 +24031,12 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             return pool;
         };
         const vcPlainLine = () => {
-            // 跟聊天 sendAutoReply 一致：普通字卡，词典开着时按概率换成词典拼句
+            // 跟聊天 sendAutoReply 一致：词典按概率，单句字卡全库轮着抽
             if (settings.dictMode && Math.random() * 100 < dictRateNow())
                 return { text: vcDeco(dictMakeLine()), tag: '词典' };
             const p = vcCardPool();
             const usable = p.length ? p : VC_FALLBACK;
-            return { text: vcDeco(usable[Math.floor(Math.random() * usable.length)]), tag: '字卡' };
+            return { text: vcDeco(pickReplyText(usable) || usable[0]), tag: '字卡' };
         };
         // 跟主聊天同一套出现率：命中才拼，没命中就发单句字卡（词典按「他拼句的概率」）
         const vcMakeLines = () => {
@@ -23798,7 +24065,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             if (now - vcLastReplyAt < VC_COOLDOWN) return;
             vcLastReplyAt = now;
             const heard = vcHeard; vcHeard = '';
-            const aiOn = !!(settings.useAI && settings.apiKey && settings.apiUrl);
+            const aiOn = !!(aiFullOn());
             let lines = null;
             if (aiOn) {
                 try {
@@ -23889,7 +24156,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             return '正在听';
         });
 
-        watch(() => [videoCall.active, videoCall.status, videoCall.minimized, videoCall.muted, settings.callVoiceSense, settings.blockedThem, settings.useAI], () => {
+        watch(() => [videoCall.active, videoCall.status, videoCall.minimized, videoCall.muted, settings.callVoiceSense, settings.blockedThem, settings.useAI, settings.aiLimited], () => {
             if (vcCanSense()) {
                 if (!vcTickTimer && vcSense.state !== 'denied' && vcSense.state !== 'unsupported') vcStartSense();
             } else {
@@ -24424,7 +24691,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         // auto = 他自己来写（不弹提示、不打断你）；targetDate = 补写哪一天（后台到期时用）。
         const jbThemWrite = async (auto, targetDate) => {
             if (jbThemBusy.value) return false;
-            const useAI = !!(settings.useAI && settings.apiKey && settings.apiUrl);
+            const useAI = !!(aiFullOn());
             const d = targetDate || jbDate.value;
             const isOnThisPage = (d === jbDate.value);
             jbThemBusy.value = true;
@@ -25443,8 +25710,8 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         // ---------- TA 来解 ----------
         const trAskAI = async () => {
             if (trAiBusy.value) return;
-            if (!(settings.useAI && settings.apiKey && settings.apiUrl)) {
-                alert('想让 TA 来解，先去「偏好」里打开 AI，把接口地址和 Key 填好。');
+            if (!aiTarotOn()) {
+                alert('想让 TA 来解，先去「偏好」里打开 AI（全局 AI，或「只用在这两处」里的「AI 解塔罗牌」），把接口地址和 Key 填好。');
                 return;
             }
             trAiBusy.value = true;
@@ -26800,40 +27067,71 @@ const MM_SEED_IDS = ['m1', 'm2', 'm3', 'm4', 'm5'];
 const MM_SEED = [];
 const _mmFresh = () => MM_SEED.map(m => ({ ...m, likeNames:m.likeNames.slice(), comments:m.comments.map(c => ({ ...c })), imgs:[] }));
 const moments = ref(_mmFresh());
-const MM_CLEAN_KEY = 'liubai_moments_clean_v2';
+// 朋友圈「刷新就没了」的根因：以前只有异步的 IndexedDB 一份，发完立刻刷新
+// 写入还没落盘；而「新版第一次打开清一次示例」那段一旦标记没写成功，
+// 就会每次刷新都把动态清空。现在改成：同步 localStorage 镜像保底 +
+// IndexedDB 存大图，读档时两份合并，且绝不再因为标记丢失去清用户数据。
+const MM_MIRROR_KEY = 'liubai_moments_mirror_v1';
+let mmDirty = false;   // 本次会话已经写过 → 读档不许整体覆盖
 const mmLoad = async () => {
     try {
-        // 新版第一次打开：把旧版示例 / 测试动态一次性清掉，朋友圈从空白开始
-        const cleaned = await localforage.getItem(MM_CLEAN_KEY);
-        if (!cleaned) {
-            moments.value = [];
-            await localforage.setItem(MM_CLEAN_KEY, true);
-            await localforage.setItem(MOMENTS_KEY, []);
+        let raw = null, idb = null;
+        try {
+            const m = JSON.parse(localStorage.getItem(MM_MIRROR_KEY));
+            if (m && Array.isArray(m.list)) raw = m.list;      // 同步镜像，一定是最新
+        } catch (e) {}
+        try { const d = await localforage.getItem(MOMENTS_KEY); if (Array.isArray(d)) idb = d; } catch (e) {}
+        if (raw === null) raw = idb || [];                     // 老存档没镜像 → 读 IndexedDB
+        // 镜像若因配额降级过（imgs 为空），从 IndexedDB 把图补回来
+        const idbMap = {};
+        (idb || []).forEach(x => { if (x && typeof x.id === 'string') idbMap[x.id] = x; });
+        const kept = raw.filter(x => x && typeof x.id === 'string' &&
+            x.id.slice(0, 2) === 'mm' && !MM_SEED_IDS.includes(x.id) &&
+            (x.by === 'me' || x.by === 'them')).slice(0, 60).map(x => {
+            const old = idbMap[x.id] || {};
+            let imgs = Array.isArray(x.imgs) ? x.imgs.filter(y => typeof y === 'string').slice(0, 3) : [];
+            if (!imgs.length && Array.isArray(old.imgs)) imgs = old.imgs.filter(y => typeof y === 'string').slice(0, 3);
+            return {
+                id:x.id, by:x.by, text:String(x.text || '').slice(0, 300), time:String(x.time || '刚刚'),
+                place:String(x.place || ''), src:String(x.src || '').slice(0, 8),
+                art: x.art === undefined ? undefined : Number(x.art) || 0,
+                imgs, liked:!!x.liked, likeNames:Array.isArray(x.likeNames)?x.likeNames.slice(0,8):[],
+                faved:!!x.faved, pinned:!!x.pinned,
+                comments:Array.isArray(x.comments) ? x.comments.filter(c => c && typeof c === 'object').slice(0, 40).map(c => ({
+                    by:String(c.by || '我'), text:String(c.text || ''), img:String(c.img || ''),
+                    to:c.to ? String(c.to).slice(0, 20) : '',
+                    quote:c.quote && typeof c.quote === 'object' ? { by:String(c.quote.by || ''), text:String(c.quote.text || '').slice(0, 60) } : null
+                })) : []
+            };
+        });
+        if (mmDirty) {
+            // 读档期间用户已经发过 / 点过赞顶：把历史补在后面，新的仍排在最前
+            const have = {}; moments.value.forEach(m => { if (m && m.id) have[m.id] = 1; });
+            kept.forEach(m => { if (!have[m.id]) moments.value.push(m); });
+            mmPersist();
             return;
         }
-        const d = await localforage.getItem(MOMENTS_KEY);
-        if (!Array.isArray(d)) return;
-        // 只留真正发出来的动态（id 以 mm 开头），旧版内置的示例一律不认
-        const kept = d.filter(x => x && typeof x.id === 'string' &&
-            x.id.slice(0, 2) === 'mm' && !MM_SEED_IDS.includes(x.id) &&
-            (x.by === 'me' || x.by === 'them')).slice(0, 60).map(x => ({
-            id:x.id, by:x.by, text:String(x.text || '').slice(0, 300), time:String(x.time || '刚刚'),
-            place:String(x.place || ''), src:String(x.src || '').slice(0, 8),
-            art: x.art === undefined ? undefined : Number(x.art) || 0,
-            imgs: Array.isArray(x.imgs) ? x.imgs.filter(y => typeof y === 'string').slice(0, 3) : [],
-            liked:!!x.liked, likeNames:Array.isArray(x.likeNames)?x.likeNames.slice(0,8):[], faved:!!x.faved, pinned:!!x.pinned,
-            comments:Array.isArray(x.comments) ? x.comments.filter(c => c && typeof c === 'object').slice(0, 40).map(c => ({
-                by:String(c.by || '我'), text:String(c.text || ''), img:String(c.img || ''),
-                to:c.to ? String(c.to).slice(0, 20) : '',
-                quote:c.quote && typeof c.quote === 'object' ? { by:String(c.quote.by || ''), text:String(c.quote.text || '').slice(0, 60) } : null
-            })) : []
-        }));
         moments.value = kept;
+        try { localforage.setItem(MOMENTS_KEY, kept).catch(() => {}); } catch (e) {}
     } catch (e) {}
 };
 // 存档读完再排今天的自动发，避免刚发的一条被读档覆盖
 const mmLoadDone = mmLoad();
-const mmPersist = () => { try { localforage.setItem(MOMENTS_KEY, JSON.parse(JSON.stringify(moments.value))); } catch (e) {} };
+const mmPersist = () => {
+    mmDirty = true;
+    let list;
+    try { list = JSON.parse(JSON.stringify(moments.value)); } catch (e) { return; }
+    // ① 同步写一份：刷新、被系统杀页面、立刻切走都不会丢
+    try { localStorage.setItem(MM_MIRROR_KEY, JSON.stringify({ v: Date.now(), list })); }
+    catch (e) {
+        try {
+            const slim = list.map(x => ({ ...x, imgs: [] }));
+            localStorage.setItem(MM_MIRROR_KEY, JSON.stringify({ v: Date.now(), list: slim }));
+        } catch (e2) {}
+    }
+    // ② 容量大的主存（带图），异步写不阻塞
+    try { localforage.setItem(MOMENTS_KEY, list).catch(() => {}); } catch (e) {}
+};
 
 const mmFilters = [{ k:'all', n:'全部' }, { k:'mine', n:'我发的' }, { k:'thems', n:'他发的' }, { k:'fav', n:'收藏' }, { k:'pin', n:'置顶' }];
 const mmFilter = ref('all');
@@ -26843,6 +27141,7 @@ const mmShown = computed(() => {
     else if (mmFilter.value === 'thems') a = a.filter(m => m.by === 'them');
     else if (mmFilter.value === 'fav') a = a.filter(m => m.faved);
     else if (mmFilter.value === 'pin') a = a.filter(m => m.pinned);
+    // 点「全部」时置顶的那条稳稳排在最顶上；不加任何额外标记，稳定排序保留新发的在前
     return a.sort((x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0));
 });
 
@@ -26945,7 +27244,7 @@ const mmClearAll = async () => {
 
 // 发一条：我发 / 替他发，可带图
 const mmComposeOpen = ref(false), mmComposeBy = ref('me'), mmComposeText = ref(''), mmComposeImgs = ref([]);
-const mmOpenCompose = () => { mmComposeText.value = ''; mmComposeImgs.value = []; mmComposeOpen.value = true; };
+const mmOpenCompose = () => { mmComposeText.value = ''; mmComposeImgs.value = []; mmEmojiFor.value = 'compose'; mmComposeOpen.value = true; };
 const mmOnPostImg = async (e) => {
     const f = (e.target.files || [])[0]; if (!f) return;
     const src = await _shrink(f, 1000, .8);
@@ -27014,8 +27313,8 @@ const mmHePost = () => {
         } else if (r < 0.75 && pool.length >= 2) {            // 拼字卡：2~3 句连在一起
             const lines = myCardPickLines(2 + Math.floor(Math.random() * 2)) || [];
             text = lines.join('\n').trim(); src = lines.length >= 2 ? '拼字卡' : '字卡';
-        } else {                                               // 普通字卡：单句
-            text = String(pool[Math.floor(Math.random() * pool.length)] || '').trim(); src = '字卡';
+        } else {                                               // 普通字卡：单句，也全库轮着抽
+            text = String((typeof pickReplyText === 'function' ? pickReplyText(pool) : pool[Math.floor(Math.random() * pool.length)]) || '').trim(); src = '字卡';
         }
     } catch (e) { text = ''; }
     if (!text) { text = MM_HE_LINES[Math.floor(Math.random() * MM_HE_LINES.length)]; src = '内置'; }
@@ -27038,8 +27337,13 @@ const mmEmojiPicker = ref(false);
 const mmEmojiItems = computed(() => emojiList.value
     .filter(e => e && typeof e.text === 'string' && e.text.trim())
     .map(e => e.text.trim()).slice(0, 60));
-const mmPickEmoji = () => { mmEmojiPicker.value = true; };
-const mmChooseEmoji = (t) => { mmDraft.value = String(mmDraft.value + t).slice(0, 80); mmEmojiPicker.value = false; };
+const mmEmojiFor = ref('comment');   // 'comment' 评论区 / 'compose' 发一条
+const mmPickEmoji = (forWho) => { mmEmojiFor.value = forWho || 'comment'; mmEmojiPicker.value = true; };
+const mmChooseEmoji = (t) => {
+    if (mmEmojiFor.value === 'compose') mmComposeText.value = String(mmComposeText.value + t).slice(0, 200);
+    else mmDraft.value = String(mmDraft.value + t).slice(0, 80);
+    mmEmojiPicker.value = false;
+};
 const mmPickComposeImg = () => { mmImgPicker.value = 'compose'; };
 const mmChooseImg = (src) => {
     if (mmImgPicker.value === 'comment') mmDraftImg.value = src;
@@ -27740,6 +28044,11 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
 
         return {
             aiGlobalState, aiGlobalToday, aiGlobalOn, aiGlobalManual, aiGlobalTick, aiGlobalRun, aiGlobalLoad, aiGlobalSave, aiGlobalPass, aiGlobalAllowed, aiGlobalNote, aiGlobalResetDay, aiToast, aiSay, aiActionPrompt, aiParseAction, aiBuildContext, aiRequest, aiRunAction, aiStateBrief,
+            // 全局 AI 的四项能力写死在这里，偏好页不再展示、不给调
+            AI_GLOBAL_ON, AI_VISION_ON, AI_ACT_ON, AI_GLOBAL_GAP_MIN, AI_GLOBAL_DAILY,
+            aiFullOn, aiTarotOn, aiCardOn, toggleAiFull, toggleAiLimited,
+            aiCardOpen, aiCardDraft, aiCardBusy, aiCardSaved, aiCardRateNow,
+            aiCardMake, aiCardMaybe, aiCardDiscard, aiCardSave,
             showIntro, introDur, currentView, unreadCount, messages, inputText, isTyping, profiles, settings, replyGroups, emojiList, libraryTab, searchQuery, activeGroupFilter, showGroupManager, showCardEditor, editingCard, filteredCards,
             patActions, patAll, patEditorOpen, patEditingId, patDraftMe, patDraftThem, patPickerOpen, patFormat, patTail,
             patOpenEditor, patSaveCard, patDelete, patPickFromLibrary, patViewCard, patOpenPicker, patPickFromChat, patGoManage, patSend,
@@ -27915,7 +28224,7 @@ mensFmtDate, mensHasRecord, mensToggleSymptom,
             moments, mmFilters, mmFilter, mmShown, mmOpen, mmToggle, mmLike, mmFav, mmPin,
             mmInputOpen, mmDraft, mmDraftImg, mmOpenInput, mmSubmit, mmPickEmoji,
             mmComposeOpen, mmComposeBy, mmComposeText, mmComposeImgs, mmAutoImg, mmPostImgs, mmOpenCompose, mmOnPostImg, mmPublish, mmHePost,
-            mmEmojiPicker, mmEmojiItems, mmPickEmoji, mmChooseEmoji, mmReply, mmReplyComment,
+            mmEmojiPicker, mmEmojiItems, mmEmojiFor, mmPickEmoji, mmChooseEmoji, mmReply, mmReplyComment,
             mmLongStart, mmLongEnd, mmCmtClick, mmMaskTryClose, mmClearAll,
             mmAutoState, mmDayKey, mmAutoTick, mmPlanToday,
             mmImgPicker, mmPickComposeImg, mmChooseImg, mmGoImgBank, mmBackMoments, mmFromMoments, mmBigImg, mmViewImg,
@@ -27928,6 +28237,7 @@ mensFmtDate, mensHasRecord, mensToggleSymptom,
             hpFile1, hpFile2, hpFile3, hpFileAnniv, hpUpload, hpFlip, hpSetDays, hpGo, hpTs, hpTe,
             themeList, applyColorTheme,
             MYCARD_CHOICES, myCardNow, myCardTurn, myCardRandomTurn, myCardRateNow, myCardRateHit, myCardPickLines, myCardPool,
+            replyRecent, pickReplyText, rememberReply,
             dictCats, dictAll, dictShown, dictFilteredCount, dictLimit, dictCustom, dictQuery, dictCat, dictAddOpen, dictAddText, dictAddCat, dictToast,
             dictDel, dictOpenAdd, dictSaveAdd, dictHeSend, dictHeSendWord, dictMakeLine, dictCountNow, dictLoad,
             dictEdits, dictHidden, dictEditOpen, dictEditId, dictEditMine, dictEditText, dictEditCat,
