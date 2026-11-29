@@ -1518,6 +1518,9 @@ window.lucide = {
 html, body { margin:0; padding:0; overflow:hidden; overscroll-behavior:none; -webkit-font-smoothing:antialiased; width:100%; height:100%; height:100dvh; position:fixed; top:0; left:0; right:0; bottom:0; }
 /* 【优化】首屏渲染加速：内容先隐藏、再整体淡入，避免加载期露出未渲染完的半成品界面。
    用 CSS animation 兜底（不依赖 JS），即使脚本执行失败也一定会淡入，不会永久白屏。 */
+/* 网差 / 大文件还没解析完时，Vue 尚未挂载：整块先藏起来，绝不露出 {{ }} 模板源码。
+   Vue 挂载时会自动移除 v-cloak，届时正常淡入。 */
+[v-cloak] { display:none !important; }
 #app { opacity:0; animation:appFadeIn .34s ease .05s forwards; }
 @keyframes appFadeIn { to { opacity:1; } }
 /* 【优化】低端设备 / 用户开启省电模式时，关闭昂贵的毛玻璃与阴影，滚动更跟手 */
@@ -2832,6 +2835,191 @@ html.dark.theme-xinghua .music-page {
   font-size:inherit; line-height:inherit; letter-spacing:inherit; color:inherit; opacity:1; }
 .msg-bubble .msg-tags > span + span { margin-left:7px; }
 .msg-bubble .msg-tags > span + span::before { content:'·'; margin-right:7px; opacity:.55; }
+/* ===== 传讯排版开关：沿用站内 chat-hd-btn 圆钮，只在开启时给图标一点淡紫 ===== */
+.sp-top-btn { transition:color .2s; }
+.sp-top-btn svg, .sp-top-btn i[data-lucide] { display:block; }
+.sp-top-btn.on { color:#8b7cf6 !important; }
+.dark .sp-top-btn.on { color:#b9a7ff !important; }
+
+.sp-sky { flex:none; display:flex; align-items:center; gap:9px; padding:6px 14px 7px;
+  border-bottom:1px solid var(--color-border);
+  background:linear-gradient(180deg, rgba(139,124,246,.075), transparent); }
+.dark .sp-sky { background:linear-gradient(180deg, rgba(167,139,250,.12), transparent); }
+.sp-astro { flex:none; width:22px; height:22px; color:var(--color-accent); opacity:.62; }
+.sp-astro svg { width:100%; height:100%; display:block; }
+.sp-sky-t { font-family:'Noto Serif SC','Noto Serif SC Offline','Songti SC',serif;
+  font-size:11px; letter-spacing:.2em; color:var(--color-text); white-space:nowrap; }
+.sp-sky-rule { flex:1; height:1px; background:linear-gradient(90deg,var(--color-border),transparent); }
+.sp-sky-mail { flex:none; width:14px; height:14px; color:var(--color-muted); opacity:.72; }
+.sp-sky-mail svg { width:100%; height:100%; display:block; }
+.sp-sky-sym { font-size:10px; letter-spacing:.2em; color:var(--color-muted); opacity:.8; white-space:nowrap; }
+.sp-sky-sub { font-size:9px; letter-spacing:.14em; color:var(--color-muted); opacity:.7; white-space:nowrap; }
+
+/* ===== 传讯排版：上下两张卡铺满整个聊天界面，卡外什么都不放 ===== */
+#chat-container.spark-on { overflow:hidden !important; padding:0 !important; }
+.tx-pair-wrap { height:100%; box-sizing:border-box; display:flex; flex-direction:column;
+  align-items:stretch; justify-content:stretch; gap:0; padding:6px 6px 8px; }
+.tx-link { flex:none; height:14px; display:flex; align-items:center; justify-content:center; gap:7px; }
+.tx-link > i { width:38px; height:1px; background:linear-gradient(90deg,transparent,var(--color-border)); }
+.tx-link > i:last-child { background:linear-gradient(90deg,var(--color-border),transparent); }
+.tx-link > span { font-size:8px; line-height:1; color:var(--color-accent); opacity:.6; }
+
+.tx-card { position:relative; width:100%; max-width:none; box-sizing:border-box;
+  border:1px solid var(--color-border); border-radius:16px; background:var(--color-surface);
+  box-shadow:0 16px 34px -24px rgba(90,76,160,.5), inset 0 1px 0 rgba(255,255,255,.85);
+  overflow:hidden; }
+.dark .tx-card { box-shadow:0 16px 34px -24px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.06); }
+.tx-card::before { content:''; position:absolute; inset:5px; border-radius:11px;
+  border:1px solid var(--color-border); opacity:.5; pointer-events:none; z-index:2; }
+.tx-card::after { content:''; position:absolute; left:0; right:0; top:0; height:62px;
+  background:linear-gradient(180deg, rgba(139,124,246,.09), transparent);
+  pointer-events:none; z-index:0; }
+.dark .tx-card::after { background:linear-gradient(180deg, rgba(167,139,250,.14), transparent); }
+
+.tx-card-hd { flex:none; display:flex; align-items:center; gap:9px; padding:12px 18px 12px;
+  border-bottom:0; position:relative; z-index:3; }
+.tx-card-hd::after { content:''; position:absolute; left:18px; right:18px; bottom:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--color-border) 16%,var(--color-border) 84%,transparent); }
+.tx-card-hd::before { content:'✦'; position:absolute; left:50%; bottom:-5px; transform:translateX(-50%);
+  font-size:8px; color:var(--color-accent); opacity:.62; background:var(--color-surface);
+  padding:0 6px; z-index:4; line-height:1; }
+.tx-astro { width:21px; height:21px; flex:none; color:var(--color-accent); opacity:.68; }
+.tx-astro svg { width:100%; height:100%; display:block; }
+.tx-card-t { font-size:11px; letter-spacing:.2em; color:var(--color-muted); white-space:nowrap; }
+.tx-hd-rule { flex:1; height:1px; min-width:6px;
+  background:linear-gradient(90deg,var(--color-border),transparent); }
+.tx-hd-sym { font-size:9px; color:var(--color-accent); opacity:.5; }
+
+/* 上卡：他翻字卡 → 选一张 → 删删减减、一点一点打出来 */
+.tx-card.them { flex:1; min-height:0; display:flex; flex-direction:column; }
+.tx-them-body { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  padding:18px 22px 14px; position:relative; z-index:3;
+  display:flex; flex-direction:column; justify-content:center;
+  background:radial-gradient(circle at 50% 47%, rgba(139,124,246,.045), transparent 64%); }
+.dark .tx-them-body { background:radial-gradient(circle at 50% 47%, rgba(167,139,250,.075), transparent 64%); }
+/* 星盘透过纸背：两圈细圆 + 十字细线，全部极淡 */
+.tx-them-body::before, .tx-them-body::after { content:''; position:absolute; left:50%; top:50%;
+  border:1px solid var(--color-border); border-radius:50%; pointer-events:none; }
+.tx-them-body::before { width:286px; height:286px; transform:translate(-50%,-50%); opacity:.15; }
+.tx-them-body::after  { width:132px; height:132px; transform:translate(-50%,-50%); opacity:.28; }
+.tx-wm { position:absolute; left:50%; top:50%; width:286px; height:286px;
+  transform:translate(-50%,-50%); pointer-events:none; opacity:.14; }
+.tx-wm::before, .tx-wm::after { content:''; position:absolute; left:50%; top:50%; background:var(--color-border); }
+.tx-wm::before { width:1px; height:286px; transform:translate(-50%,-50%); }
+.tx-wm::after  { width:286px; height:1px; transform:translate(-50%,-50%); }
+.tx-sigil { flex:none; display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:14px; }
+.tx-sigil i { width:46px; height:1px; background:linear-gradient(90deg,transparent,var(--color-border)); }
+.tx-sigil i:last-child { background:linear-gradient(90deg,var(--color-border),transparent); }
+.tx-sigil span { font-size:9px; color:var(--color-accent); opacity:.7; }
+.tx-them-wrap { width:100%; text-align:center; }
+.tx-them-line { font-size:21px; line-height:1.95; letter-spacing:.045em; color:var(--color-text);
+  text-align:center; white-space:pre-wrap; word-break:break-word; }
+.tx-past { width:100%; margin-bottom:16px; display:flex; flex-direction:column; align-items:center; gap:7px; }
+.tx-past-line { font-size:11px; line-height:1.6; letter-spacing:.08em; color:var(--color-muted);
+  opacity:.5; text-align:center; max-width:88%; }
+.tx-them-empty { display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:11px; text-align:center; font-size:12px; letter-spacing:.2em;
+  color:var(--color-muted); opacity:.7; line-height:2; }
+.tx-them-empty .tx-empty-astro { width:30px; height:30px; color:var(--color-accent); opacity:.5; }
+.tx-them-empty .tx-empty-astro svg { width:100%; height:100%; display:block; }
+.tx-them-empty span { display:inline-block; margin:0 6px; color:var(--color-accent); }
+.tx-them-empty .tx-empty-tail { width:34%; height:1px;
+  background:linear-gradient(90deg,transparent,var(--color-border),transparent); }
+.tx-them-empty.tx-folded { opacity:.52; gap:9px; }
+.tx-them-empty.tx-folded .tx-empty-astro { width:26px; height:26px; }
+.tx-caret { display:inline-block; width:1px; height:.95em; margin-left:2px; vertical-align:-2px;
+  background:currentColor; opacity:.75; animation:spBlink .8s steps(1) infinite; }
+@keyframes spBlink { 50% { opacity:0; } }
+.tx-them-tag { display:flex; gap:11px; margin-top:12px; font-size:9px; letter-spacing:.14em;
+  color:var(--color-muted); opacity:.62; }
+.tx-them-tag .tx-dismiss { margin-left:auto; cursor:pointer; }
+
+.tx-cand-hd { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:12px; }
+.tx-cand-hd i { width:32px; height:1px; background:linear-gradient(90deg,transparent,var(--color-border)); }
+.tx-cand-hd i:last-child { background:linear-gradient(90deg,var(--color-border),transparent); }
+.tx-cand-hd span { font-size:9px; letter-spacing:.13em; color:var(--color-muted); opacity:.72; white-space:nowrap; }
+.tx-cand-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px;
+  max-height:100%; overflow-y:auto; overscroll-behavior:contain; align-content:center; }
+.tx-cand { display:flex; align-items:center; gap:7px; min-width:0; height:52px; box-sizing:border-box;
+  padding:8px 11px; border:1px solid var(--color-border); border-radius:11px;
+  background:var(--color-bg); font-size:11px; line-height:1.45; overflow:hidden; }
+.tx-cand > i { flex:none; font-size:10px; color:var(--color-accent); opacity:.6; }
+.tx-cand > span { flex:1; min-width:0; word-break:break-word;
+  display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+.tx-cand > em { flex:none; font-style:normal; font-size:9px; color:var(--color-accent); }
+.tx-cand.waiting { animation:spPulse 1.9s ease-in-out infinite; animation-delay:var(--tx-d,0s); }
+@keyframes spPulse { 50% { opacity:.55; } }
+.tx-cand.chosen { border-color:rgba(139,124,246,.55); background:rgba(139,124,246,.09); color:var(--color-text); }
+.dark .tx-cand.chosen { border-color:rgba(167,139,250,.6); background:rgba(167,139,250,.13); }
+.tx-cand.rejected { opacity:.38; border-style:dashed; }
+.tx-cand.rejected > span { text-decoration:line-through; text-decoration-color:var(--color-border); }
+
+/* 他正在选：上面一句话，旁边飘几句没选的小思绪 */
+.tx-think { position:relative; width:100%; flex:1; min-height:210px;
+  display:flex; flex-direction:column; align-items:center; padding-top:4px; }
+.tx-think-hd { display:flex; align-items:center; justify-content:center; gap:9px;
+  font-size:11px; letter-spacing:.2em; color:var(--color-muted); opacity:.85; white-space:nowrap; }
+.tx-think-hd i { width:30px; height:1px; background:linear-gradient(90deg,transparent,var(--color-border)); }
+.tx-think-hd i:last-child { background:linear-gradient(90deg,var(--color-border),transparent); }
+.tx-thoughts { position:absolute; inset:38px 0 0; pointer-events:none; }
+.tx-thought { position:absolute; display:flex; align-items:center; gap:6px; max-width:62%;
+  padding:6px 10px; border:1px dashed var(--color-border); border-radius:13px;
+  background:var(--color-surface); font-size:9.5px; line-height:1.5; color:var(--color-muted);
+  box-shadow:0 6px 18px rgba(139,124,246,.06);
+  animation:txAppear .6s cubic-bezier(.2,.8,.3,1) both, txFloat 3.8s ease-in-out infinite;
+  animation-delay:var(--tx-d,0s), calc(var(--tx-d,0s) + .6s); }
+.tx-thought > i { flex:none; font-style:normal; font-size:9px; color:var(--color-accent); }
+.tx-thought > span { flex:1; min-width:0; display:-webkit-box; -webkit-line-clamp:2;
+  -webkit-box-orient:vertical; overflow:hidden; word-break:break-word; }
+.tx-thought:nth-child(1) { left:6%;  top:30%; }
+.tx-thought:nth-child(2) { left:36%; top:53%; }
+@keyframes txAppear { from { opacity:0; transform:translateY(9px) scale(.94); }
+                      to   { opacity:.66; transform:none; } }
+@keyframes txFloat { 0%,100% { transform:translateY(0) rotate(-.4deg); opacity:.66; }
+                     50%     { transform:translateY(-7px) rotate(.4deg); opacity:.96; } }
+/* 后面再选：思绪收拢，最终那张浮到中间 */
+.tx-pick { width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+.tx-pick-card { width:84%; min-height:62px; box-sizing:border-box; display:flex; align-items:center; gap:10px;
+  padding:12px 14px; border:1px solid rgba(139,124,246,.55); border-radius:14px;
+  background:rgba(139,124,246,.09); font-size:13px; line-height:1.6; color:var(--color-text);
+  animation:txPickIn .55s cubic-bezier(.2,.8,.3,1) both; }
+.dark .tx-pick-card { border-color:rgba(167,139,250,.6); background:rgba(167,139,250,.13); }
+.tx-pick-card > i { flex:none; font-style:normal; color:var(--color-accent); }
+.tx-pick-card > span { flex:1; min-width:0; word-break:break-word; }
+.tx-pick-card > em { flex:none; font-style:normal; font-size:9px; letter-spacing:.12em; color:var(--color-accent); }
+@keyframes txPickIn { from { opacity:0; transform:translateY(10px) scale(.97); } to { opacity:1; transform:none; } }
+.tx-pick-tail { display:flex; align-items:center; gap:8px; }
+.tx-pick-tail i { width:40px; height:1px; background:linear-gradient(90deg,transparent,var(--color-border)); }
+.tx-pick-tail i:last-child { background:linear-gradient(90deg,var(--color-border),transparent); }
+.tx-pick-tail span { font-size:9px; color:var(--color-accent); opacity:.7; }
+
+/* 下卡：我准备发过去的字卡，写字就在这张卡里，不再有单独的键盘输入条 */
+.tx-card.me { flex:none; height:176px; display:flex; flex-direction:column; }
+.tx-me-body { flex:1; min-height:0; display:flex; align-items:stretch; padding:12px 20px 4px; position:relative; z-index:3; }
+.tx-me-input { flex:1; width:100%; height:auto; min-height:0; border:0; outline:0; resize:none; background:transparent;
+  font-size:16px; line-height:1.8; letter-spacing:.04em; color:var(--color-text); padding:2px 0; }
+.tx-me-input::placeholder { color:var(--color-muted); opacity:.5; }
+.tx-tools { flex:none; display:flex; align-items:center; gap:9px; padding:11px 18px 15px; position:relative; z-index:3; }
+.tx-tools::before { content:''; position:absolute; left:50%; top:2px; transform:translateX(-50%);
+  width:38%; height:1px; background:linear-gradient(90deg,transparent,var(--color-border),transparent); }
+.tx-btn { flex:none; width:34px; height:34px; padding:0; border-radius:50%; border:1px solid var(--color-border);
+  background:transparent; color:var(--color-muted); display:flex; align-items:center; justify-content:center; }
+.tx-btn svg { width:16px; height:16px; flex:none; display:block; }
+.tx-btn:active { transform:scale(.94); }
+.tx-gap { flex:1; }
+.tx-send { flex:none; width:38px; height:38px; padding:0; border-radius:50%; border:1px solid var(--color-border);
+  background:var(--color-bg); color:var(--color-text); display:flex; align-items:center; justify-content:center; }
+.tx-send svg { width:18px; height:18px; flex:none; display:block; }
+.tx-send { box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 3px rgba(139,124,246,.06); }
+.dark .tx-send { box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 3px rgba(167,139,250,.10); }
+.tx-send:active { transform:scale(.94); }
+
+html.kb-on body.fs-active #chat-container.spark-on { padding-bottom:0 !important; }
+html.kb-on body.fs-active .tx-card.me { height:116px; }
+html.kb-on body.fs-active .tx-pair-wrap { gap:6px; }
+html.kb-on body.fs-active .tx-me-body { padding:6px 18px 2px; }
+html.kb-on body.fs-active .tx-tools { padding:8px 16px 9px; }
+
 .chat-state { display:inline-flex; align-items:center; gap:4px; flex:none; white-space:nowrap;
   font-size:9px; letter-spacing:.08em; line-height:1.4; color:var(--color-muted);
   padding:2px 7px; border:1px solid var(--color-border); border-radius:999px;
@@ -6713,11 +6901,15 @@ html, body { overscroll-behavior-y: none; }
     setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 420);
   }
   window.__bootHide = hide;
-  // 【修正】原写法 DOMContentLoaded/load 后 200ms 就撤骨架，但那时 Vue 往往还没挂载完，
-  // 会露出半渲染的界面。现在骨架一直挡到 Vue 挂载（onMounted 调 __bootHide），
-  // 再由「见字如面」无缝接管继续遮挡，中间不留空隙。
-  // 兜底：CDN 全挂、Vue 始终没挂载时，最多 8 秒后一定移除，不会永久挡住
-  setTimeout(hide, 8000);
+  // 骨架一直挡到 Vue 挂载（onMounted 调 __bootHide），再由「见字如面」无缝接管，中间不留空隙。
+  // 网差时也不提前撤：只要还没渲染好，就一直转这个加载图标，不露出模板源码。
+  // 极端情况下 60 秒仍未挂载，只换一句提示，图标继续转，绝不撤掉遮挡。
+  setTimeout(function () {
+    if (!done && el) {
+      var w = el.querySelector('.boot-word');
+      if (w) w.textContent = '还在醒过来…';
+    }
+  }, 60000);
 })();
 (function () {
   /* 六款手写体约 9MB，放在 <script type="text/plain"> 里不参与 HTML 解析期的 CSSOM 构建。
@@ -8458,6 +8650,9 @@ html, body { overscroll-behavior-y: none; }
                 <button @click="openChatSettings" class="chat-hd-btn p-2 text-muted hover:text-text" title="聊天设置">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="width:18px;height:18px;display:block;"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
                 </button>
+                <button @click="sparkToggle" class="chat-hd-btn p-2 sp-top-btn" :class="{ on: sparkMode }" title="传讯排版">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;display:block;"><circle cx="12" cy="12" r="8.4"/><ellipse cx="12" cy="12" rx="8.4" ry="3.1" transform="rotate(-38 12 12)"/><path d="M12 9.7l.52 1.78 1.78.52-1.78.52L12 14.3l-.52-1.78-1.78-.52 1.78-.52z"/></svg>
+                </button>
             </div>
         </template>
         <template v-else>
@@ -8480,8 +8675,8 @@ html, body { overscroll-behavior-y: none; }
         <button @click="jumpSearch(1)" class="p-1 text-text"><i data-lucide="chevron-down" class="w-3 h-3"></i></button>
         <button @click="toggleSearch" class="p-1 text-red-400"><i data-lucide="x" class="w-3 h-3"></i></button>
     </div>
-    <main id="chat-container" class="flex-1 min-h-0 overflow-y-auto px-4 py-6" :style="chatWallpaper ? { backgroundImage: 'url(' + chatWallpaper + ')', backgroundSize: 'cover', backgroundPosition: 'center' } : {}">
-        <div class="pb-10">
+    <main id="chat-container" class="flex-1 min-h-0 overflow-y-auto px-4 py-6" :class="{ 'spark-on': sparkMode }" :style="chatWallpaper ? { backgroundImage: 'url(' + chatWallpaper + ')', backgroundSize: 'cover', backgroundPosition: 'center' } : {}">
+        <div v-if="!sparkMode" class="pb-10">
             <div v-for="(msg, index) in messages" :key="msg.id" :id="'msg-'+msg.id" class="mb-5 relative group flex msg-row" :class="[msg.sender === 'me' ? 'justify-end' : 'justify-start', msg.type === 'pat' ? 'pat-row' : '']">
                 <div v-if="msg.type === 'pat'" class="pat-tip">{{ msg.content }}</div>
                 <div v-else class="flex max-w-[89%] gap-2" :class="msg.sender === 'me' ? 'flex-row-reverse' : 'flex-row'">
@@ -8721,6 +8916,7 @@ html, body { overscroll-behavior-y: none; }
                             <div v-else class="msg-bubble" :class="settings.fontFamily === 'serif' ? 'serif-text' : 'sans-text'" :style="chatFontStyle()">
                                 <span v-if="msg.emojiOnly" class="emoji-safe">{{ msg.content }}</span>
                                 <template v-else>{{ msg.content }}</template>
+                                <span v-if="msg.sparkTyping" class="sp-caret"></span>
                                 <div v-if="msg.dictLine || msg.myCardLine || msg.hxTag" class="msg-tags">
                                     <span v-if="msg.dictLine" class="dict-line-tag">词典</span>
                                     <span v-else-if="msg.myCardLine" class="dict-line-tag">拼字卡</span>
@@ -8738,6 +8934,105 @@ html, body { overscroll-behavior-y: none; }
                 </div>
             </div>
             <div v-if="messages.length === 0" class="mt-32 flex flex-col items-center justify-center opacity-30 text-muted"><span class="text-xs font-light tracking-widest serif-text">此处尚无回音</span></div>
+        </div>
+        <!-- 传讯排版：正中间一张很大的星盘卡，对话整段发生在卡里 -->
+        <div v-else class="tx-pair-wrap">
+            <!-- 上卡：他翻字卡、选一张，删删减减地一点一点打给我 -->
+            <div class="tx-card them">
+                <div class="tx-card-hd">
+                    <span class="tx-astro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><ellipse cx="12" cy="12" rx="8.4" ry="3.1" transform="rotate(-38 12 12)"/><path d="M12 9.7l.52 1.78 1.78.52-1.78.52L12 14.3l-.52-1.78-1.78-.52 1.78-.52z"/></svg></span>
+                    <span class="tx-card-t">✦ {{ profiles.them.name }} · 传讯 ✦</span>
+                    <i class="tx-hd-rule"></i>
+                    <span class="tx-astro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3.4 2.9 10.3l6.6 2.5 2.5 6.6z"/><path d="M21 3.4 9.5 12.8"/><path d="M9.5 12.8 21 3.4v10.2a2 2 0 0 1-2 2H9.5"/></svg></span>
+                    <span class="tx-hd-sym">✧</span>
+                </div>
+                <div class="tx-them-body" id="tx-them-body">
+                    <div class="tx-wm"></div>
+                    <template v-if="sparkCollapsed">
+                        <div class="tx-them-empty tx-folded">
+                            <span class="tx-empty-astro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><ellipse cx="12" cy="12" rx="8.4" ry="3.1" transform="rotate(-38 12 12)"/><path d="M12 9.7l.52 1.78 1.78.52-1.78.52L12 14.3l-.52-1.78-1.78-.52 1.78-.52z"/></svg></span>
+                            <div><span>✦</span>这一轮先收起来了<span>✦</span></div>
+                            <i class="tx-empty-tail"></i>
+                        </div>
+                    </template>
+                    <!-- 他在选：上面只有一句话，旁边飘几句没选的小思绪 -->
+                    <template v-else-if="sparkPhase === 'choosing' && sparkCand.length">
+                        <div class="tx-think">
+                            <div class="tx-think-hd"><i></i><span>他正在选择字卡</span><i></i></div>
+                            <div class="tx-thoughts">
+                                <div v-for="(c, i) in sparkThoughts()" :key="c.id" class="tx-thought"
+                                     :style="{ '--tx-d': (i * 0.7) + 's' }">
+                                    <i>✧</i><span>{{ sparkLineText(c.text) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                    <!-- 后面再选择：小思绪收拢，最终他要选的那张浮到中间 -->
+                    <template v-else-if="sparkPhase === 'picking' && sparkCand.length">
+                        <div class="tx-pick">
+                            <div class="tx-sigil"><i></i><span>✦</span><i></i></div>
+                            <div class="tx-pick-card">
+                                <i>✧</i><span>{{ sparkLineText((sparkCand.find(c => c.chosen) || {}).text) }}</span><em>选了</em>
+                            </div>
+                            <div class="tx-pick-tail"><i></i><span>✦</span><i></i></div>
+                        </div>
+                    </template>
+                    <!-- 打完回看：四张横卡，选中的高亮、没选的划掉 -->
+                    <template v-else-if="sparkCand.length && sparkPeek && sparkPhase !== 'typing'">
+                        <div class="tx-cand-hd"><i></i><span>✧ 这一轮他翻过的</span><i></i></div>
+                        <div class="tx-cand-grid">
+                            <div v-for="(c, i) in sparkCand" :key="c.id" class="tx-cand" :title="c.text"
+                                 :style="{ '--tx-d': (i * 0.28) + 's' }"
+                                 :class="{ chosen: c.chosen, rejected: !c.chosen }">
+                                <i>✧</i><span>{{ sparkLineText(c.text) }}</span><em v-if="c.chosen">选了</em>
+                            </div>
+                        </div>
+                    </template>
+                    <template v-else-if="sparkThem()">
+                        <div class="tx-them-wrap">
+                            <div v-if="sparkPast.length" class="tx-past">
+                                <div v-for="(t, i) in sparkPast" :key="i" class="tx-past-line">{{ sparkLineText(t) }}</div>
+                            </div>
+                            <div class="tx-sigil"><i></i><span>✦</span><i></i></div>
+                            <div class="tx-them-line" :class="settings.fontFamily === 'serif' ? 'serif-text' : 'sans-text'">{{ sparkThem().content }}<i v-if="sparkThem().sparkTyping" class="tx-caret"></i></div>
+                        </div>
+                    </template>
+                    <div v-else class="tx-them-empty">
+                        <span class="tx-empty-astro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><ellipse cx="12" cy="12" rx="8.4" ry="3.1" transform="rotate(-38 12 12)"/><path d="M12 9.7l.52 1.78 1.78.52-1.78.52L12 14.3l-.52-1.78-1.78-.52 1.78-.52z"/></svg></span>
+                        <div><span>✦</span>等他翻一张字卡<span>✦</span></div>
+                        <i class="tx-empty-tail"></i>
+                    </div>
+                    <!-- 这一条按钮行常驻：整句 / 看没选的 / 收起 / 放出来 都能来回切 -->
+                    <div v-if="sparkThem() && (sparkCollapsed || (sparkCand.length && !sparkQueueMore && (sparkPhase === 'done' || sparkPhase === 'idle')))" class="tx-them-tag">
+                        <span v-if="sparkThem().dictLine">词典</span>
+                        <span v-else-if="sparkThem().myCardLine">拼字卡</span>
+                        <span v-if="sparkThem().hxTag">化形</span>
+                        <span class="tx-dismiss" @click="sparkTogglePeek">{{ sparkCollapsed ? '✧ 放出来' : (sparkPeek ? '✧ 回到这句' : '✧ 看没选的') }}</span>
+                        <span class="tx-dismiss" @click="sparkToggleFold">{{ sparkCollapsed ? '✧ 看没选的' : '✧ 收起' }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tx-link"><i></i><span>✦</span><i></i></div>
+            <!-- 下卡：我准备发过去的字卡，写字与三个功能都在这张卡里 -->
+            <div class="tx-card me">
+                <div class="tx-card-hd">
+                    <span class="tx-astro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3.4 2.9 10.3l6.6 2.5 2.5 6.6z"/><path d="M21 3.4 9.5 12.8"/><path d="M9.5 12.8 21 3.4v10.2a2 2 0 0 1-2 2H9.5"/></svg></span>
+                    <span class="tx-card-t">✦ 我 · 待传讯 ✦</span>
+                    <i class="tx-hd-rule"></i>
+                    <span class="tx-hd-sym">✧</span>
+                </div>
+                <div class="tx-me-body">
+                    <textarea v-model="inputText" @keydown.enter.prevent="handleSend" class="tx-me-input" placeholder="写一句，传过去..."></textarea>
+                </div>
+                <div class="tx-tools">
+                    <button class="tx-btn" @click="startVideoCall" title="打电话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.4h3l1.3 4-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4 1.3v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.6a2 2 0 0 1 2-2.2z"/></svg></button>
+                    <button class="tx-btn" @click="openStickerPanel" title="表情包"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2a4.4 4.4 0 0 0 7 0"/><circle cx="9" cy="9.6" r=".8" fill="currentColor" stroke="none"/><circle cx="15" cy="9.6" r=".8" fill="currentColor" stroke="none"/></svg></button>
+                    <button class="tx-btn" @click="selectImage" title="发图片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.8" width="17.2" height="14.4" rx="3"/><path d="M3.8 16.4c3-3.1 5.3-3.2 8.1-.3 2.7-2.7 5.2-2.4 8.9 1.1"/><circle cx="16.4" cy="9" r="1.8"/></svg></button>
+                    <i class="tx-gap"></i>
+                    <button class="tx-send" @click="handleSend" title="发送"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+                </div>
+            </div>
         </div>
     </main>
     <div v-if="chatSettingsOpen" class="chat-set-overlay" @click.self="chatSettingsOpen = false">
@@ -8926,8 +9221,8 @@ html, body { overscroll-behavior-y: none; }
             </div>
         </div>
     </div>
-    <footer class="chat-composer-wrap p-3 pb-6 bg-surface/70 backdrop-blur-xl border-t border-border/30 shrink-0 relative">
-        <div v-if="chatState.quoteMsg" class="chat-quote mb-2 p-2 bg-bg border border-border rounded-lg flex items-center justify-between text-xs">
+    <footer class="chat-composer-wrap p-3 pb-6 bg-surface/70 backdrop-blur-xl border-t border-border/30 shrink-0 relative" :style="sparkMode ? { display:'none' } : {}">
+        <div v-if="chatState.quoteMsg && !sparkMode" class="chat-quote mb-2 p-2 bg-bg border border-border rounded-lg flex items-center justify-between text-xs">
             <div class="truncate">
                 <span class="text-muted font-bold mr-1">引用 {{ chatState.quoteMsg.sender === 'me' ? '我' : profiles.them.name }}：</span>
                 <span class="text-text">{{ chatState.quoteMsg.content }}</span>
@@ -8936,7 +9231,7 @@ html, body { overscroll-behavior-y: none; }
                 <i data-lucide="x" class="w-3 h-3"></i>
             </button>
         </div>
-        <div class="chat-composer flex items-end gap-2 bg-surface/80 border border-border/60 rounded-2xl px-3 py-1.5 shadow-sm">
+        <div v-if="!sparkMode" class="chat-composer flex items-end gap-2 bg-surface/80 border border-border/60 rounded-2xl px-3 py-1.5 shadow-sm">
             <div class="more-panel-wrap">
                 <button @click="showMorePanel = !showMorePanel" class="chat-ico-btn p-2 -ml-1 text-muted hover:text-text"><i data-lucide="more-horizontal" class="w-5 h-5 stroke-[1.5]"></i></button>
             </div>
@@ -8944,8 +9239,8 @@ html, body { overscroll-behavior-y: none; }
             <textarea v-model="inputText" @keydown.enter.prevent="handleSend" rows="1" class="chat-input flex-1 py-2 text-[14px] resize-none max-h-28 font-light bg-transparent" placeholder="书写..."></textarea>
             <button @click="handleSend" class="chat-send-btn p-2 -mr-1 text-text shrink-0"><i data-lucide="arrow-up" class="w-5 h-5 stroke-[2]"></i></button>
         </div>
-        <div v-if="showMorePanel" class="more-panel-mask" @click="showMorePanel = false"></div>
-        <div v-if="showMorePanel" class="more-panel gm-two" style="bottom: calc(100% - 10px); left: 12px; width: calc(100% - 24px);">
+                <div v-if="showMorePanel && !sparkMode" class="more-panel-mask" @click="showMorePanel = false"></div>
+        <div v-if="showMorePanel && !sparkMode" class="more-panel gm-two" style="bottom: calc(100% - 10px); left: 12px; width: calc(100% - 24px);">
             <button class="more-panel-close" @click.stop="showMorePanel = false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
             <button class="more-panel-btn" @click="openStickerPanel"><i data-lucide="smile"></i><span>表情包</span></button>
             <button class="more-panel-btn" @click="selectImage"><i data-lucide="image"></i><span>图片</span></button>
@@ -12578,6 +12873,29 @@ createApp({
         const messages = ref([]);
         const inputText = ref('');
         const isTyping = ref(false);
+        // ===== 传讯排版（星火模式）：他翻字卡 / 逐字落笔 =====
+        const sparkMode = ref((() => { try { return localStorage.getItem('liubai_spark_mode') === '1'; } catch (e) { return false; } })());
+        const sparkPhase = ref('idle');   // idle / choosing / picking / typing / done
+        const sparkCand = ref([]);        // 这一轮他翻过的字卡（含选中的、没选的）
+        const sparkPeek = ref(false);       // 打完后再回头看「他没选的那几张」
+        const sparkCollapsed = ref(false);  // 收起：只折叠，不销毁这一轮，随时能放出来
+        const sparkQueueMore = ref(false);  // 后面还有几句没写完（按回复条数）
+        const sparkPast = ref([]);          // 这一轮已经传过来的前几句，淡淡排在卡上方
+        let sparkToken = 0, sparkWaitResolve = null, sparkTypeResolve = null;
+        const SP_VIEW_KEY = 'liubai_spark_view';
+        const sparkSaveView = () => {
+            try { localStorage.setItem(SP_VIEW_KEY, JSON.stringify({
+                cand: sparkCand.value, peek: sparkPeek.value, collapsed: sparkCollapsed.value
+            })); } catch (e) {}
+        };
+        // 刷新后把「这一轮翻过的字卡 / 看没选的 / 收起态」一起接回来
+        try {
+            const v = JSON.parse(localStorage.getItem(SP_VIEW_KEY) || 'null');
+            if (v && Array.isArray(v.cand) && v.cand.length) {
+                sparkCand.value = v.cand; sparkPeek.value = !!v.peek; sparkCollapsed.value = !!v.collapsed;
+            }
+        } catch (e) {}
+        let sparkTimer = null, sparkTypeTimer = null;
         const profiles = reactive({ me: { name: '我', avatar: '' }, them: { name: '客', avatar: '' } });
         
         const settings = reactive({ 
@@ -21789,6 +22107,7 @@ createApp({
             localforage.setItem('liubai_videoAutoCall_db', videoAutoCall.value).catch(() => {});
 
             localforage.setItem('liubai_stickers_db', JSON.parse(JSON.stringify(stickers.value))).catch(() => {});
+            if (window.__lbImg) window.__lbImg.set('liubai_stickers_mirror', JSON.parse(JSON.stringify(stickers.value)));
             // Emoji 库：独立 key 直接存，避免与 replyGroups 的深观察序列化互相覆盖
             localforage.setItem('liubai_emojiList_db', JSON.parse(JSON.stringify(emojiList.value))).catch(e => console.warn('emoji 写入失败', e));
             localforage.setItem('liubai_replyGroups_db', JSON.parse(JSON.stringify(replyGroups.value))).catch(() => {});
@@ -21872,7 +22191,11 @@ createApp({
 
             try {
                 const msgDb = await localforage.getItem('liubai_messages_db');
-                if (Array.isArray(msgDb)) messages.value = msgDb;
+                if (Array.isArray(msgDb)) {
+                    messages.value = msgDb;
+                    // 传讯排版里没打完的半句，刷新后直接补成整句，不留空泡
+                    msgDb.forEach(m => { if (m && m.sparkTyping) { m.content = m.sparkFull || m.content; m.sparkTyping = false; delete m.sparkFull; } });
+                }
                 // 红包常用封面：刷新后照样在
                 try { const rpC = await localforage.getItem(RP_COVER_KEY); if (typeof rpC === 'string' && /^data:image\//.test(rpC)) newRP.cover = rpC; } catch (e) {}
 
@@ -21904,7 +22227,15 @@ createApp({
 
                 const avThem = await localforage.getItem('liubai_avatar_them'); if (avThem) profiles.them.avatar = avThem;
                 const avMe = await localforage.getItem('liubai_avatar_me'); if (avMe) profiles.me.avatar = avMe;
-                const sData = await localforage.getItem('liubai_stickers_db'); if (Array.isArray(sData)) stickers.value = sData;
+                let sDb = [], sMir = [];
+                try { const v = await localforage.getItem('liubai_stickers_db'); if (Array.isArray(v)) sDb = v; } catch (_) {}
+                if (window.__lbImg) { const m = window.__lbImg.get('liubai_stickers_mirror'); if (Array.isArray(m)) sMir = m; }
+                if (sDb.length || sMir.length) {
+                    const seen = new Set(), merged = [];
+                    [...sMir, ...sDb].forEach(x => { if (typeof x === 'string' && x.indexOf('data:image/') === 0 && !seen.has(x)) { seen.add(x); merged.push(x); } });
+                    stickers.value = merged;
+                    if (sDb.length !== merged.length) { try { await localforage.setItem('liubai_stickers_db', JSON.parse(JSON.stringify(merged))); } catch (_) {} }
+                }
                 const emDb = await localforage.getItem('liubai_emojiList_db');
                 if (Array.isArray(emDb)) {
                     // 容错：只保留 text 字段有效且为字符串的项，自动剔除损坏数据
@@ -22601,7 +22932,7 @@ createApp({
                 'liubai_sleep_mix', 'liubai_sleep_recipes', 'liubai_sleep_chat', 'liubai_sleep_history', 'liubai_sleep_vols',
                 'liubai_sleep_session', 'liubai_sleep_summary', 'liubai_sleep_sound_mode',
                 'liubai_shop_wallet', 'liubai_shop_cart', 'liubai_shop_orders', 'liubai_shop_custom_db', 'liubai_shop_coupons', 'liubai_shop_fav_me', 'liubai_shop_fav_them',
-                'liubai_qa_bank_db', 'liubai_pat_actions_db', 'liubai_spark_db', 'liubai_weather_care_db', 'liubai_ai_global_db',
+                'liubai_qa_bank_db', 'liubai_pat_actions_db', 'liubai_spark_db', 'liubai_spark_view', 'liubai_weather_care_db', 'liubai_ai_global_db',
                 'liubai_reading_books_db', 'liubai_reading_state_db', 'liubai_dict_custom_db', 'liubai_dict_edits_db',
                 'liubai_reading_stats_db', 'liubai_menstrual_care_shift',
                 'liubai_moments_db', 'liubai_img_bank_db', 'liubai_mm_profiles_db', 'liubai_moments_auto_v1',
@@ -22619,7 +22950,9 @@ createApp({
                     }
                 }
                 const lsKeep = new Set(['liubai_theme_dark','liubai_sync_profiles','liubai_sync_settings','liubai_sync_replyGroups','liubai_sync_emojiList','liubai_sync_letters','liubai_playlist_string','liubai_watch_string','liubai_waiting_letter','liubai_letter_font','liubai_letter_font_me','liubai_letter_font_them','liubai_weather_data_v2','liubai_weather_side','liubai_weather_fx','liubai_weather_recent_my','liubai_weather_snapshot_v1','liubai_place_cache_v1','liubai_card_cd','liubai_transfer_cd','liubai_takeout_cd','liubai_shop_fav_cd','liubai_shop_me_bio','liubai_shop_addr','liubai_shop_paypwd','liubai_site_icon','liubai_site_title','liubai_moments_mirror_v1','liubai_mm_profiles_mirror_v1','liubai_font16_v1',
-                                  'liubai_calendar_mirror','liubai_calendar_notice_shown']);
+                                  'liubai_calendar_mirror','liubai_calendar_notice_shown',
+                                  'liubai_spark_mode','liubai_spark_view',
+                                  'liubai_img_bank_mirror','liubai_stickers_mirror','liubai_hp_anniv_img_mirror']);
                 for (let i = localStorage.length - 1; i >= 0; i--) {
                     const k = localStorage.key(i);
                     if (k && k.startsWith('liubai_') && !lsKeep.has(k)) {
@@ -22817,7 +23150,7 @@ createApp({
                     'liubai_custom_bubble', 'liubai_custom_font', 'liubai_home_icons', 'liubai_videoAutoCall_db', 'liubai_redpacket_cover',
                     'liubai_sleep_mix', 'liubai_sleep_recipes', 'liubai_sleep_chat', 'liubai_sleep_history', 'liubai_sleep_vols',
                     'liubai_sleep_session', 'liubai_sleep_summary', 'liubai_sleep_sound_mode',
-                    'liubai_shop_wallet', 'liubai_shop_cart', 'liubai_shop_orders', 'liubai_shop_custom_db', 'liubai_shop_coupons', 'liubai_shop_fav_me', 'liubai_shop_fav_them', 'liubai_qa_bank_db', 'liubai_horary_db', 'liubai_pat_actions_db', 'liubai_spark_db', 'liubai_weather_care_db', 'liubai_ai_global_db',
+                    'liubai_shop_wallet', 'liubai_shop_cart', 'liubai_shop_orders', 'liubai_shop_custom_db', 'liubai_shop_coupons', 'liubai_shop_fav_me', 'liubai_shop_fav_them', 'liubai_qa_bank_db', 'liubai_horary_db', 'liubai_pat_actions_db', 'liubai_spark_db', 'liubai_spark_view', 'liubai_weather_care_db', 'liubai_ai_global_db',
                     'liubai_reading_books_db', 'liubai_reading_state_db', 'liubai_dict_custom_db', 'liubai_dict_edits_db', 'liubai_reading_stats_db',
                     'liubai_companion_custom_name', 'liubai_companion_msgs', 'liubai_companion_recent',
                     'liubai_menstrual_records', 'liubai_menstrual_cycle_avg', 'liubai_menstrual_duration_avg', 'liubai_menstrual_care_shift',
@@ -22911,7 +23244,7 @@ createApp({
                 letterFontMe: mailFontMe.value, letterFontThem: mailFontThem.value,
                     callHistory: await localforage.getItem(CALL_HIS_KEY),
                     moments: JSON.parse(JSON.stringify(moments.value)),   // 用内存里最新的一份，避免异步存档还没落盘就导出
-                    imgBank: (await localforage.getItem(IMG_BANK_KEY)) || JSON.parse(JSON.stringify(imgBank.value)),
+                    imgBank: (imgBank.value && imgBank.value.length) ? JSON.parse(JSON.stringify(imgBank.value)) : ((await localforage.getItem(IMG_BANK_KEY)) || []),
                     mmProfiles: (() => { try { return JSON.parse(JSON.stringify(mmProfiles)); } catch (e) { return null; } })(),
                     calendar: JSON.parse(JSON.stringify(calEvents.value))
                 };
@@ -22939,7 +23272,10 @@ createApp({
                             try { localStorage.setItem('liubai_theme_dark', data.settings.darkMode ? '1' : '0'); } catch (e) {}
                         }
                         if (data.letters) await localforage.setItem('liubai_letters_db', data.letters);
-                        if (data.stickers) await localforage.setItem('liubai_stickers_db', data.stickers);
+                        if (data.stickers) {
+                            await localforage.setItem('liubai_stickers_db', data.stickers);
+                            if (Array.isArray(data.stickers)) { stickers.value = data.stickers.slice(); if (window.__lbImg) window.__lbImg.set('liubai_stickers_mirror', stickers.value.slice()); }
+                        }
                         if (Array.isArray(data.emojiList)) await localforage.setItem('liubai_emojiList_db', data.emojiList.filter(it => it && typeof it.text === 'string' && it.text.length > 0));
                         if (data.replyGroups) await localforage.setItem('liubai_replyGroups_db', data.replyGroups);
                         if (data.replySettings) await localforage.setItem('liubai_replySettings_db', data.replySettings);
@@ -23086,6 +23422,7 @@ createApp({
                         if (Array.isArray(data.imgBank)) {
                             const clean = data.imgBank.filter(o => o && typeof o.src === 'string' && o.src.startsWith('data:image/')).slice(0, 24);
                             await localforage.setItem(IMG_BANK_KEY, clean);
+                            imgBank.value = clean; await ibSave();
                         }
                         if (data.mmProfiles && typeof data.mmProfiles === 'object') {
                             const out = {};
@@ -24312,6 +24649,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
 
         const triggerAutoReplies = (opts) => {
             if (!settings.blockedThem) aiCardMaybe();   // 每轮先按出现率抽一次「AI 帮写字卡」，不占用回复节奏
+            if (sparkMode.value && !settings.blockedThem && !(opts && opts.bypass) && !isTyping.value && sparkRound()) return;
             if (isTyping.value) return;
             // 他不在线且这一条被判为「不回」时，整轮回复跳过；
             // 手动「叫他回」和上线问候传 bypass，不受影响
@@ -24524,6 +24862,233 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 newMsg = { id: genId(), sender: 'them', type: 'text', content: base, timestamp: Date.now(), dictLine, myCardLine };
             }
             themPush(newMsg); playTone('recv'); scrollToBottom(); saveAll();
+        };
+
+        // ================= 传讯排版：他先翻字卡，再一个字一个字写给你 =================
+        // 候选和真发的那句走同一套来源：单句字卡 / 拼字卡 / 词典拼句，概率全按「回复设置」。
+        // 不另建字卡库、不改人设，只是把「他挑了哪些、没挑哪些」和落笔过程摊开给你看。
+        const sparkCompose = () => {
+            const pool = myCardPool();
+            const r = Math.random() * 100;
+            const dictP = settings.dictMode ? dictRateNow() : 0;
+            const cardP = settings.myCardMode ? myCardRateNow() : 0;
+            let text = '', dictLine = false, myCardLine = false;
+            if (settings.dictMode && r < dictP) { text = dictMakeLine(); dictLine = true; }
+            else if (settings.myCardMode && r < dictP + cardP) {
+                const lines = myCardPickLines(0);
+                text = lines.length ? lines.join('\n') : pickReplyText(pool);
+                myCardLine = lines.length >= 2;
+            } else text = pickReplyText(pool);
+            if (!text) text = '……';
+            let emojiOnly = false, emojiMix = false;
+            try {
+                const deco = emojiCompose(text);
+                if (deco) { if (!deco.emojiOnly) text = deco.text; emojiMix = !!deco.mixed; emojiOnly = !!deco.emojiOnly; }
+            } catch (e) {}
+            return { text, dictLine, myCardLine, emojiOnly, emojiMix };
+        };
+        const sparkLineText = (t) => String(t == null ? '' : t).replace(/\s*\n\s*/g, ' · ').trim();
+        // 上卡只放「对方那一张字卡」：最近一条他发来的文字（含正在打的那条）
+        const sparkThem = () => messages.value
+            .filter(m => m && !m.recalled && m.sender === 'them' && (!m.type || m.type === 'text'))
+            .slice(-1)[0] || null;
+        const sparkTalk = () => messages.value
+            .filter(m => m && !m.recalled && (!m.type || m.type === 'text' || m.type === 'image' || m.type === 'sticker'))
+            .slice(-3);
+        const sparkScroll = () => nextTick(() => { const el = document.getElementById('tx-them-body');
+            if (el) { const prev = el.style.scrollBehavior; el.style.scrollBehavior = 'auto';
+                el.scrollTop = el.scrollHeight; el.style.scrollBehavior = prev; } });
+        const sparkClearTimers = () => {
+            if (sparkTimer) { clearTimeout(sparkTimer); sparkTimer = null; }
+            if (sparkTypeTimer) { clearInterval(sparkTypeTimer); sparkTypeTimer = null; }
+            // 把挂着的等待 / 逐字 Promise 放掉，队列能干净退出，不卡住 isTyping
+            if (sparkWaitResolve) { const r = sparkWaitResolve; sparkWaitResolve = null; r(false); }
+            if (sparkTypeResolve) { const r = sparkTypeResolve; sparkTypeResolve = null; r(false); }
+        };
+        const sparkFinishTyping = () => {
+            // 刷新 / 切回普通排版时，把还停在半句的消息补成整句，不留空泡
+            messages.value.forEach(m => {
+                if (m && m.sparkTyping) { m.content = m.sparkFull || m.content; m.sparkTyping = false; delete m.sparkFull; }
+            });
+        };
+        const sparkCancelQueue = () => { sparkToken++; sparkClearTimers(); sparkQueueMore.value = false; };
+        const sparkResetView = () => {
+            sparkCollapsed.value = false; sparkPeek.value = false; sparkCand.value = [];
+            sparkPast.value = []; sparkQueueMore.value = false;
+            try { localStorage.removeItem(SP_VIEW_KEY); } catch (e) {}
+        };
+        const sparkAbort = () => {
+            sparkCancelQueue(); sparkFinishTyping();
+            isTyping.value = false; sparkPhase.value = 'idle';
+            sparkCollapsed.value = false;      // 只收起态复位，这一轮字卡保留，切回来还能看
+            sparkSaveView();
+            try { saveAll(); } catch (e) {}
+        };
+        const sparkToggle = () => {
+            if (sparkMode.value) sparkAbort();
+            sparkMode.value = !sparkMode.value;
+            showMorePanel.value = false;
+            try { localStorage.setItem('liubai_spark_mode', sparkMode.value ? '1' : '0'); } catch (e) {}
+        };
+        // 主按钮：展开时「看没选的 / 回到这句」，收起时「放出来」
+        const sparkTogglePeek = () => {
+            if (sparkCollapsed.value) { sparkCollapsed.value = false; sparkPeek.value = false; }
+            else sparkPeek.value = !sparkPeek.value;
+            sparkSaveView();
+        };
+        // 副按钮：展开时「收起」，收起时「看没选的」（直接放出来并翻到候选）
+        const sparkToggleFold = () => {
+            sparkCancelQueue(); sparkFinishTyping();   // 收起前把还在逐字的半句补成整句
+            isTyping.value = false;
+            if (sparkPhase.value === 'typing' || sparkPhase.value === 'choosing' || sparkPhase.value === 'picking') {
+                sparkPhase.value = 'done';
+            }
+            if (sparkCollapsed.value) { sparkCollapsed.value = false; sparkPeek.value = true; }
+            else sparkCollapsed.value = true;
+            try { saveAll(); } catch (e) {}
+            sparkSaveView();
+        };
+        const sparkDismiss = sparkToggleFold;
+
+        // ===== 严格按「回复设置」：等待秒数、逐字节奏、回复条数都从这里来 =====
+        const sparkReplyBounds = () => {
+            const lo = Math.max(1, Number(replyMinDelay.value) || 1);
+            const hi = Math.max(lo, Number(replyMaxDelay.value) || lo);
+            return [lo, hi];
+        };
+        const sparkReplyDelay = () => {                 // 不夹上限：设 10~20 秒就等 10~20 秒
+            const [lo, hi] = sparkReplyBounds();
+            return (lo + Math.floor(Math.random() * (hi - lo + 1))) * 1000;
+        };
+        const sparkStepMs = () => {                     // 逐字节奏跟着回复速度走，且整体放慢
+            const [lo, hi] = sparkReplyBounds();
+            const avg = (lo + hi) / 2;
+            return Math.max(150, Math.min(300, Math.round(120 + avg * 9)));
+        };
+        const sparkPickPause = () => 720;               // 思绪收拢、选中那张浮起来的短暂停顿
+        const sparkGapMs = () => Math.min(1600, Math.max(500, Math.round(sparkReplyDelay() * 0.25)));
+
+        const sparkWait = (ms) => new Promise(res => {
+            const tok = sparkToken;
+            sparkWaitResolve = res;
+            sparkTimer = setTimeout(() => { sparkWaitResolve = null; res(tok === sparkToken); }, ms);
+        });
+
+        const sparkTypeOut = (pick) => {
+            const msg = {
+                id: genId(), sender: 'them', type: 'text', content: '', timestamp: Date.now(),
+                sparkFull: pick.text, sparkTyping: true,
+                dictLine: !!pick.dictLine, myCardLine: !!pick.myCardLine,
+                emojiOnly: !!pick.emojiOnly, emojiMix: !!pick.emojiMix
+            };
+            themPush(msg); sparkScroll();
+            const live = messages.value[messages.value.length - 1] || msg;
+            try { saveAll(); } catch (e) {}
+            const chars = Array.from(pick.text);
+            // 只留「一点点」删改：最多退一次、每次只退一个字，不退两三下、也不停拍干等
+            const seq = [];
+            let k = 0, guard = 0, sinceBack = 99, backCount = 0;
+            while (k < chars.length && guard++ < 500) {
+                k = Math.min(chars.length, k + (Math.random() < 0.18 ? 2 : 1));
+                seq.push(k); sinceBack++;
+                if (backCount < 1 && k >= 6 && k < chars.length - 2 && sinceBack >= 9 && Math.random() < 0.24) {
+                    k = Math.max(1, k - 1);          // 只删掉一个字
+                    seq.push(k);                     // 接着就补回来
+                    sinceBack = 0; backCount++;
+                }
+            }
+            // 长句若一次都没退，补一次极轻的回退，别变成完全平推
+            if (!backCount && chars.length >= 6) {
+                const at = Math.max(3, Math.floor(seq.length * 0.6));
+                const base = Math.max(2, Math.min(chars.length - 2, seq[at - 1] || Math.floor(chars.length / 2)));
+                seq.splice(at, 0, Math.max(1, base - 1), base);
+            }
+            if (!seq.length) seq.push(0);
+            while (seq[seq.length - 1] < chars.length) seq.push(Math.min(chars.length, seq[seq.length - 1] + 1));
+            let si = 0;
+            return new Promise(resolve => {
+                sparkTypeResolve = resolve;
+                const step = () => {
+                    const n = seq[si++];
+                    live.content = chars.slice(0, n).join('');
+                    scrollToBottom(); sparkScroll();
+                    if (si >= seq.length) {
+                        live.content = pick.text;
+                        clearInterval(sparkTypeTimer); sparkTypeTimer = null;
+                        live.sparkTyping = false; delete live.sparkFull;
+                        sparkTypeResolve = null; resolve(true);
+                        try { playTone('recv'); } catch (e) {}
+                        try { rememberReply(pick.text); } catch (e) {}
+                        try { saveAll(); } catch (e) {}
+                    }
+                };
+                sparkTypeTimer = setInterval(step, sparkStepMs());   // 慢，且跟着回复速度
+                step();
+            });
+        };
+
+        // 这一轮翻过的四张：标记哪张是最终要发的，思绪只飘「没选的」那几张
+        const sparkBuildCand = (pick) => {
+            // 这一轮只轻轻浮过三张：从字卡库 / 拼字卡 / 词典里取互不重复的真字卡，
+            // 最终要发的只有 pick 那一张，另外两张就是飘在旁边的小思绪。
+            const pool = myCardPool();
+            const seen = new Set([pick.text]);
+            const list = [{ text: pick.text, final: true }];
+            const add = (t) => { if (t && !seen.has(t)) { seen.add(t); list.push({ text: t }); } };
+            for (let i = 0; i < 20 && list.length < 3; i++) add(pickReplyText(pool));
+            if (settings.myCardMode) {
+                const lines = myCardPickLines(0);
+                if (lines.length) add(lines.join('\n'));
+            }
+            if (settings.dictMode) add(dictMakeLine());
+            for (let i = 0; i < 20 && list.length < 3; i++) add(sparkCompose().text);
+            const shuffled = list.slice(0, 3).sort(() => Math.random() - 0.5);
+            const stamp = Date.now();
+            return shuffled.map((c, i) => ({ id: 'sp' + stamp + '_' + i, text: c.text,
+                                            chosen: false, final: !!c.final }));
+        };
+        // 思绪 = 这一轮浮过、但没被选中的那一两张
+        const sparkThoughts = () => sparkCand.value.filter(c => !c.final).slice(0, 2);
+
+        // 按「回复条数」连着写几句：每句都 飘思绪 → 选中 → 删删改改地打出来
+        const sparkRunQueue = async (total) => {
+            const tok = ++sparkToken;
+            sparkPast.value = [];
+            for (let i = 0; i < total; i++) {
+                if (tok !== sparkToken) return;
+                sparkQueueMore.value = i < total - 1;
+                const pick = sparkCompose();
+                sparkCand.value = sparkBuildCand(pick);
+                sparkSaveView(); sparkPhase.value = 'choosing'; sparkScroll();
+                if (!await sparkWait(sparkReplyDelay())) return;      // 严格按回复速度
+                if (tok !== sparkToken) return;
+                sparkCand.value = sparkCand.value.map(c => ({ ...c, chosen: !!c.final }));
+                sparkSaveView(); sparkPhase.value = 'picking'; sparkScroll();
+                if (!await sparkWait(sparkPickPause())) return;
+                if (tok !== sparkToken) return;
+                sparkPhase.value = 'typing';
+                const ok = await sparkTypeOut(pick);
+                if (!ok || tok !== sparkToken) return;
+                if (sparkQueueMore.value) {
+                    sparkPast.value.push(pick.text);
+                    if (!await sparkWait(sparkGapMs())) return;
+                }
+            }
+            sparkQueueMore.value = false;
+            isTyping.value = false; sparkPhase.value = 'done'; sparkSaveView();
+            try { saveAll(); } catch (e) {}
+        };
+
+        const sparkRound = () => {
+            if (!sparkMode.value || settings.blockedThem || isTyping.value) return false;
+            sparkCancelQueue(); sparkClearTimers();
+            sparkPeek.value = false; sparkCollapsed.value = false; sparkPast.value = [];
+            const lo = Math.max(1, Number(replyMinCount.value) || 1);
+            const hi = Math.max(lo, Number(replyMaxCount.value) || lo);
+            const total = lo + Math.floor(Math.random() * (hi - lo + 1));
+            isTyping.value = true; sparkScroll();
+            sparkRunQueue(total);
+            return true;
         };
 
         // ================= [MOD-11C] 通话语音感应 =================
@@ -27326,7 +27891,9 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 const a = await localforage.getItem('liubai_hp_img1'); if (a) hpImg1.value = a;
                 const b = await localforage.getItem('liubai_hp_img2'); if (b) hpImg2.value = b;
                 const c = await localforage.getItem('liubai_hp_img3'); if (c) hpImg3.value = c;
-                const d = await localforage.getItem('liubai_hp_anniv_img'); if (d) hpAnnivImg.value = d;
+                let d = ''; try { d = await localforage.getItem('liubai_hp_anniv_img') || ''; } catch (_) {}
+                if (!d && window.__lbImg) d = window.__lbImg.getStr('liubai_hp_anniv_img_mirror');
+                if (d) hpAnnivImg.value = d;
                 const e1 = await localforage.getItem('liubai_hp_av1'); if (e1) hpAv1.value = e1;
                 const e2 = await localforage.getItem('liubai_hp_av2'); if (e2) hpAv2.value = e2;
                 // 换成「默认留白」这一版时，只清一次旧图；之后自己传的图不会被清掉
@@ -27354,7 +27921,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 if (n === 1) { hpImg1.value = b64; await localforage.setItem('liubai_hp_img1', b64); }
                 else if (n === 2) { hpImg2.value = b64; await localforage.setItem('liubai_hp_img2', b64); }
                 else if (n === 3) { hpImg3.value = b64; await localforage.setItem('liubai_hp_img3', b64); }
-                else if (n === 'anniv') { hpAnnivImg.value = b64; await localforage.setItem('liubai_hp_anniv_img', b64); }
+                else if (n === 'anniv') { hpAnnivImg.value = b64; try { await localforage.setItem('liubai_hp_anniv_img', b64); } catch (_) {} if (window.__lbImg) window.__lbImg.setStr('liubai_hp_anniv_img_mirror', await window.__lbImg.shrink(b64, 520, .55)); }
                 else if (n === 'av1') { hpAv1.value = b64; await localforage.setItem('liubai_hp_av1', b64); }
                 else if (n === 'av2') { hpAv2.value = b64; await localforage.setItem('liubai_hp_av2', b64); }
                 else if (n === 'banner') { hpBannerImg.value = b64; await localforage.setItem('liubai_hp_banner_img', b64); }
@@ -27476,7 +28043,11 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 hpAnnivKind.value = calKindLabel(e);
                 const d = new Date(e.date + 'T00:00:00');
                 hpAnnivDays.value = isNaN(d.getTime()) ? 0 : Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
-                if (e.img) hpAnnivImg.value = e.img;
+                if (e.img) {
+                    hpAnnivImg.value = e.img;
+                    try { await localforage.setItem('liubai_hp_anniv_img', e.img); } catch (_) {}
+                    if (window.__lbImg) window.__lbImg.setStr('liubai_hp_anniv_img_mirror', await window.__lbImg.shrink(e.img, 520, .55));
+                }
             } else {
                 hpAnnivName.value = (profiles.them && profiles.them.name) ? profiles.them.name : 'TA';
                 hpAnnivTitle.value = '和 ' + hpAnnivName.value + ' 在一起';
@@ -27490,14 +28061,21 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         // 双份存档：同步镜像保文字（不带大图），IndexedDB 放完整；任一份空了都不许盖掉另一份
         const calPersist = async () => {
             const list = JSON.parse(JSON.stringify(calEvents.value));
-            try { await localforage.setItem(CAL_KEY, list); } catch (_) {}
-            try { localStorage.setItem(CAL_MIRROR, JSON.stringify(list.map(x => Object.assign({}, x, { img:'' })))); } catch (_) {}
+            try { await localforage.setItem(CAL_KEY, list); }
+            catch (_) { try { await localforage.setItem(CAL_KEY, list.map(x => Object.assign({}, x, { img:'' }))); } catch (_) {} }
+            if (window.__lbImg) {
+                const mir = await Promise.all(list.map(async e => {
+                    const img = e.img ? await window.__lbImg.shrink(e.img, 520, .55) : '';
+                    return Object.assign({}, e, { img });
+                }));
+                window.__lbImg.setRaw(CAL_MIRROR, mir);
+            }
             await calSyncHome();
         };
         const calLoad = async () => {
             let db = [], mir = [];
             try { const v = await localforage.getItem(CAL_KEY); if (Array.isArray(v)) db = v; } catch (_) {}
-            try { const v = JSON.parse(localStorage.getItem(CAL_MIRROR) || '[]'); if (Array.isArray(v)) mir = v; } catch (_) {}
+            try { mir = (window.__lbImg && window.__lbImg.get(CAL_MIRROR)) || []; if (!Array.isArray(mir)) mir = []; } catch (_) { mir = []; }
             const map = new Map();
             [...mir, ...db].forEach(e => {
                 if (!e || !e.id) return;
@@ -27547,6 +28125,60 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         };
 
         // ================= [MOD-26] 第三面：两岸时间 / 链接程度 / 朋友圈 / 图片库 =================
+// ===== 图片镜像：IndexedDB 不稳 / 被清时，用 localStorage 把图兜住 =====
+// 大图先压成小图；配额不够就从尾部逐张减；全失败时保留旧镜像，绝不写空值盖掉已有数据
+window.__lbImg = {
+    shrink(src, max, q) {
+        return new Promise(resolve => {
+            if (!src || String(src).indexOf('data:image/') !== 0) return resolve('');
+            const im = new Image();
+            im.onerror = () => resolve('');
+            im.onload = () => {
+                try {
+                    const c = document.createElement('canvas'), cx = c.getContext('2d');
+                    const sc = Math.min(1, max / Math.max(im.width, im.height));
+                    c.width = Math.max(1, Math.round(im.width * sc));
+                    c.height = Math.max(1, Math.round(im.height * sc));
+                    cx.drawImage(im, 0, 0, c.width, c.height);
+                    let out = '';
+                    try { const w = c.toDataURL('image/webp', q); if (w.indexOf('data:image/webp') === 0) out = w; } catch (e) {}
+                    if (!out) out = c.toDataURL('image/jpeg', q);
+                    resolve(out && out.length < src.length ? out : src);
+                } catch (e) { resolve(src || ''); }
+            };
+            im.src = src;
+        });
+    },
+    set(key, arr) {
+        for (let n = arr.length; n >= 1; n--) {
+            try { localStorage.setItem(key, JSON.stringify({ v: Date.now(), list: arr.slice(0, n) })); return n; }
+            catch (e) {}
+        }
+        if (arr.length === 0) {
+            try { localStorage.setItem(key, JSON.stringify({ v: Date.now(), list: [] })); return 0; } catch (e) {}
+        }
+        return -1;
+    },
+    setRaw(key, arr) {          // 纯数组版：给日历镜像用，保持老格式兼容
+        for (let n = arr.length; n >= 1; n--) {
+            try { localStorage.setItem(key, JSON.stringify(arr.slice(0, n))); return n; } catch (e) {}
+        }
+        if (arr.length === 0) { try { localStorage.setItem(key, JSON.stringify([])); return 0; } catch (e) {} }
+        return -1;
+    },
+    get(key) {
+        try {
+            const r = JSON.parse(localStorage.getItem(key) || 'null');
+            if (Array.isArray(r)) return r;
+            if (r && Array.isArray(r.list)) return r.list;
+        } catch (e) {}
+        return null;
+    },
+    setStr(key, str) {
+        try { const v = String(str || ''); if (v) localStorage.setItem(key, v); else localStorage.removeItem(key); } catch (e) {}
+    },
+    getStr(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+};
 const MOMENTS_KEY = 'liubai_moments_db';
 const IMG_BANK_KEY = 'liubai_img_bank_db';
 const MM_PROF_KEY = 'liubai_mm_profiles_db';
@@ -27633,8 +28265,29 @@ const _shrink = (file, max = 1280, q = .82) => new Promise(resolve => {
     };
     fr.readAsDataURL(file);
 });
-const ibSave = () => { try { localforage.setItem(IMG_BANK_KEY, JSON.parse(JSON.stringify(imgBank.value))); } catch (e) {} };
-const ibLoad = async () => { try { const d = await localforage.getItem(IMG_BANK_KEY); if (Array.isArray(d)) imgBank.value = d.filter(x => x && typeof x.src === 'string').slice(0, 24); } catch (e) {} };
+const IMG_BANK_MIRROR = 'liubai_img_bank_mirror';
+const ibMirrorSave = async () => {
+    if (!window.__lbImg) return;
+    const small = await Promise.all(imgBank.value.slice(0, 24).map(async it => {
+        const src = await window.__lbImg.shrink(it.src, 520, .55);
+        return src ? { id: it.id, src, kb: it.kb } : null;
+    }));
+    window.__lbImg.set(IMG_BANK_MIRROR, small.filter(Boolean));
+};
+const ibSave = async () => {
+    const list = JSON.parse(JSON.stringify(imgBank.value));
+    try { await localforage.setItem(IMG_BANK_KEY, list); } catch (e) {}
+    try { await ibMirrorSave(); } catch (e) {}
+};
+const ibLoad = async () => {
+    let db = [], mir = [];
+    try { const d = await localforage.getItem(IMG_BANK_KEY); if (Array.isArray(d)) db = d.filter(x => x && typeof x.src === 'string').slice(0, 24); } catch (e) {}
+    if (window.__lbImg) { const m = window.__lbImg.get(IMG_BANK_MIRROR); if (Array.isArray(m)) mir = m.filter(x => x && typeof x.src === 'string').slice(0, 24); }
+    const map = new Map();
+    [...mir, ...db].forEach(it => { if (it && it.id) map.set(it.id, it); });
+    imgBank.value = [...map.values()].slice(0, 24);
+    if (db.length !== imgBank.value.length || mir.length !== imgBank.value.length) await ibSave();
+};
 ibLoad();
 const ibOnFile = async (e) => {
     const fs = Array.from(e.target.files || []).slice(0, 24 - imgBank.value.length);
@@ -27643,9 +28296,9 @@ const ibOnFile = async (e) => {
         if (src) imgBank.value.push({ id: 'ib' + Date.now() + Math.random().toString(36).slice(2, 6),
             src, kb: Math.round(src.length * 0.75 / 1024) });
     }
-    ibSave(); e.target.value = '';
+    ibSave().catch(() => {}); e.target.value = '';
 };
-const ibDelete = (i) => { imgBank.value.splice(i, 1); ibSave(); };
+const ibDelete = (i) => { imgBank.value.splice(i, 1); ibSave().catch(() => {}); };
 const ibPreview = (src) => { mmBigImg.value = src; };
 
 // ---------- 两个人的主页资料 ----------
@@ -28301,6 +28954,7 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
         
         const clearChat = async () => { 
             if (await lbConfirm('焚毁所有对话？')) { 
+                sparkAbort(); sparkResetView();
                 messages.value = []; 
                 saveAll();
                 switchView('home'); 
@@ -28814,6 +29468,7 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
             homeIcons, setHomeIcon, clearHomeIcon, hpIconErr, hpIconGuard,
             watchHistory, clearWatchHistory, playHistory,
             chatState, switchView, handleSend, forceReply, deleteMsg, editName, editAvatar, shouldShowAvatar, formatTime,
+            sparkMode, sparkPhase, sparkCand, sparkPeek, sparkCollapsed, sparkQueueMore, sparkPast, sparkToggle, sparkDismiss, sparkTogglePeek, sparkToggleFold, sparkResetView, sparkLineText, sparkTalk, sparkThem, sparkThoughts, sparkRound, sparkAbort, sparkReplyDelay, sparkStepMs,
             themStateNow, themStateLabel, stateOfflineRate, stateRefresh, stateScan, toggleStateMode,
             toggleSearch, executeSearch, jumpSearch, toggleDarkMode, toggleSound, clearChat, exportData, importData, diagnoseStorage, cleanOrphanKeys,
             storageInfo, boostStorage, requestPersist,
