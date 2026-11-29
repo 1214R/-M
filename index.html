@@ -3329,6 +3329,15 @@ html.dark .qa-tag.sys { color:#BEE7CD !important; background:rgba(159,211,180,.1
 .vf-hang { flex:none; width:28px; height:28px; border-radius:50%; border:0; background:#e2574c; color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; }
 .vf-hang:active { background:#c8443a; }
 .vf-hang svg { width:15px; height:15px; }
+/* 挂断防误触：第一次只亮一圈提示，再点一次才真挂 */
+.video-btn-hangup.vc-hang-arm { animation:vcArmPulse 1.1s ease-in-out infinite; }
+@keyframes vcArmPulse { 0%,100% { box-shadow:0 0 0 0 rgba(226,87,76,.42); }
+                        50%     { box-shadow:0 0 0 8px rgba(226,87,76,0); } }
+.vc-guard-tip { position:absolute; left:50%; bottom:162px; transform:translateX(-50%); z-index:96;
+  padding:9px 16px; border:1px solid var(--color-border); border-radius:999px;
+  background:var(--color-surface); color:var(--color-text); font-size:11px; letter-spacing:.08em;
+  box-shadow:0 8px 26px rgba(0,0,0,.14); white-space:nowrap; pointer-events:none; }
+.dark .vc-guard-tip { box-shadow:0 8px 26px rgba(0,0,0,.46); }
 .vf-style-chip { font-size:11px; padding:5px 12px; border-radius:999px; border:1px solid var(--color-border); background:transparent; color:var(--color-muted); cursor:pointer; }
 .vf-style-chip.on { background:var(--color-text); color:var(--color-surface); border-color:var(--color-text); }
 
@@ -8511,7 +8520,7 @@ html, body { overscroll-behavior-y: none; }
         </template>
     </main>
 
-    <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-bg via-bg to-transparent flex gap-3">
+    <div v-if="libraryTab === 'pat' || libraryTab === 'cards' || libraryTab === 'dict' || libraryTab === 'imgs'" class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-bg via-bg to-transparent flex gap-3">
         <button v-if="libraryTab === 'pat'" @click="patOpenEditor()" class="flex-1 py-3 bg-accent text-bg font-medium rounded-xl text-[14px] shadow-sm">
             + 新增拍一拍文案
         </button>
@@ -8524,7 +8533,6 @@ html, body { overscroll-behavior-y: none; }
         <button v-else-if="libraryTab === 'imgs'" @click="mmClickEl('ibFile')" class="flex-1 py-3 bg-accent text-bg font-medium rounded-xl text-[14px] shadow-sm">
         + 导入图片
         </button>
-        <button @click="switchView('home')" :class="(libraryTab === 'qabank' || libraryTab === 'pat' || libraryTab === 'dict' || libraryTab === 'imgs' || libraryTab === 'emoji') ? 'flex-1' : 'px-6'" class="py-3 bg-surface border border-border text-text rounded-xl text-[14px]">关闭</button>
     </div>
 
     <div v-if="showCardEditor" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
@@ -12733,13 +12741,15 @@ html, body { overscroll-behavior-y: none; }
                 <svg v-if="!videoCall.muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
                 <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
             </button>
-            <button @click="hangupVideoCall" data-label="挂断" class="video-btn video-btn-hangup">
+            <button @click="requestHangup" :data-label="hangupArm ? '再点一次挂断' : '挂断'" class="video-btn video-btn-hangup" :class="{ 'vc-hang-arm': hangupArm }">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
             </button>
         </template>
     </div>
 </div>
 </transition>
+
+<div v-if="hangupArm" class="vc-guard-tip">✧ 再点一次挂断 · 防误触</div>
 
 <transition name="fade">
 <div v-if="videoCall.active && videoCall.minimized" class="video-float" :class="{ 'is-bar': settings.floatStyle !== 'square' }"
@@ -12758,7 +12768,7 @@ html, body { overscroll-behavior-y: none; }
         <div class="vf-mid">
             <div class="vf-time">{{ videoCall.status === 'connected' ? fmtCallTime(videoCall.duration) : '00:00' }}</div>
         </div>
-        <button class="vf-hang" title="挂断" @pointerdown.stop @click.stop="hangupVideoCall">
+        <button class="vf-hang" title="挂断" @pointerdown.stop @click.stop="requestHangup">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
         </button>
     </template>
@@ -16872,6 +16882,92 @@ createApp({
 
         // ================= [MOD-11] 视频通话 =================
         const videoCall = reactive({ active: false, minimized: false, status: 'idle', duration: 0, muted: false, myImage: '', startAt: 0, beginAt: 0, caller: 'me', autoTimeout: null, timer: null, floatX: null, floatY: null, dragging: false, dragMoved: false, dragOffsetX: 0, dragOffsetY: 0, reply: null, log: [] });
+        // ===== 通话防误触：误刷新 / 退出再回来，这一通都接着打，不会被自动挂断 =====
+        // localStorage 主份同步写（beforeunload 也来得及），IndexedDB 镜像做兜底；
+        // 只有点「挂断」才真结束并清档。duration 不存绝对值，靠 startAt 重算，刷新期间照样计时。
+        const CALL_LIVE_KEY = 'liubai_call_live';
+        let callLiveDeadline = 0;                 // 呼叫 / 来电自动结算的绝对时刻
+        const hangupArm = ref(false);             // 挂断二次确认
+        let hangupArmTimer = null;
+        const callLiveSnap = () => {
+            if (!videoCall.active) return null;
+            return { v: 1, active: true, status: videoCall.status, caller: videoCall.caller,
+                minimized: !!videoCall.minimized, muted: !!videoCall.muted,
+                beginAt: Number(videoCall.beginAt) || 0, startAt: Number(videoCall.startAt) || 0,
+                deadline: callLiveDeadline || 0, duration: Number(videoCall.duration) || 0,
+                floatX: videoCall.floatX, floatY: videoCall.floatY,
+                log: JSON.parse(JSON.stringify((videoCall.log || []).slice(-40))),
+                reply: videoCall.reply ? JSON.parse(JSON.stringify(videoCall.reply)) : null,
+                savedAt: Date.now() };
+        };
+        const callLiveSave = () => {
+            try {
+                const snap = callLiveSnap();
+                if (!snap) { localStorage.removeItem(CALL_LIVE_KEY); localforage.removeItem(CALL_LIVE_KEY).catch(() => {}); return; }
+                localStorage.setItem(CALL_LIVE_KEY, JSON.stringify(snap));
+                localforage.setItem(CALL_LIVE_KEY, snap).catch(() => {});
+            } catch (e) {}
+        };
+        const callLiveClear = () => {
+            callLiveDeadline = 0;
+            try { localStorage.removeItem(CALL_LIVE_KEY); localforage.removeItem(CALL_LIVE_KEY).catch(() => {}); } catch (e) {}
+        };
+        const callLiveRestore = async () => {
+            let snap = null;
+            try { snap = JSON.parse(localStorage.getItem(CALL_LIVE_KEY) || 'null'); } catch (e) {}
+            if (!snap) { try { snap = await localforage.getItem(CALL_LIVE_KEY); } catch (e) {} }
+            if (!snap || typeof snap !== 'object' || !snap.active) return false;
+            if (['calling', 'ringing', 'connected', 'noanswer'].indexOf(snap.status) < 0) { callLiveClear(); return false; }
+            videoCall.active = true; videoCall.status = snap.status;
+            videoCall.caller = snap.caller === 'them' ? 'them' : 'me';
+            videoCall.minimized = !!snap.minimized; videoCall.muted = !!snap.muted;
+            videoCall.beginAt = Number(snap.beginAt) || Date.now();
+            videoCall.startAt = Number(snap.startAt) || 0;
+            videoCall.duration = Number(snap.duration) || 0;
+            videoCall.floatX = typeof snap.floatX === 'number' ? snap.floatX : null;
+            videoCall.floatY = typeof snap.floatY === 'number' ? snap.floatY : null;
+            videoCall.log = Array.isArray(snap.log) ? snap.log.slice(-40) : [];
+            videoCall.reply = snap.reply && typeof snap.reply === 'object' ? snap.reply : null;
+            callLiveDeadline = 0;
+            const armCall = (ms, cb) => {
+                if (videoCall.autoTimeout) { clearTimeout(videoCall.autoTimeout); videoCall.autoTimeout = null; }
+                callLiveDeadline = Date.now() + ms;
+                videoCall.autoTimeout = setTimeout(cb, ms);
+                callLiveSave();
+            };
+            if (snap.status === 'connected') {
+                if (!videoCall.startAt) videoCall.startAt = Date.now() - videoCall.duration * 1000;
+                videoCall.duration = Math.max(0, Math.floor((Date.now() - videoCall.startAt) / 1000));
+                startTimer(); callLiveSave();
+                setTimeout(() => { try { if (settings.callVoiceSense && !videoCall.muted && vcCanSense()) vcStartSense(); } catch (e) {} }, 900);
+            } else if (snap.status === 'calling') {
+                const left = Number(snap.deadline) - Date.now();
+                armCall(left > 0 ? left : 700, vcResolveCalling);
+            } else if (snap.status === 'ringing') {
+                const left = Number(snap.deadline) - Date.now();
+                // 刷新别把电话弄成「未接」：留足时间让你还能接
+                armCall(left > 0 ? left : 8000, () => { if (videoCall.status === 'ringing' && videoCall.caller === 'them') endCallMsg('missed'); });
+            } else {
+                armCall(1500, () => { if (videoCall.status === 'noanswer') endCallMsg('missed'); });
+            }
+            nextTick(() => { try { ensureFloatInBounds(); } catch (e) {} });
+            try { localforage.setItem(CALL_LIVE_KEY, callLiveSnap()).catch(() => {}); } catch (e) {}
+            return true;
+        };
+        // 通话中误触红色挂断：第一次只亮提示，3.2 秒内再点一次才真挂；呼叫/来电仍一次点击
+        const requestHangup = () => {
+            if (!videoCall.active) return;
+            if (videoCall.status !== 'connected') { hangupVideoCall(); return; }
+            if (!hangupArm.value) {
+                hangupArm.value = true;
+                if (hangupArmTimer) clearTimeout(hangupArmTimer);
+                hangupArmTimer = setTimeout(() => { hangupArm.value = false; hangupArmTimer = null; }, 3200);
+                return;
+            }
+            hangupArm.value = false;
+            if (hangupArmTimer) { clearTimeout(hangupArmTimer); hangupArmTimer = null; }
+            hangupVideoCall();
+        };
         // 通话记录：本轮留在 videoCall.log（只显示在通话页），挂断后归档进 callHistory（本机 + 备份）
         const CALL_HIS_KEY = 'liubai_call_history';
         const callHistory = ref([]);
@@ -22915,7 +23011,7 @@ createApp({
         };
 
         const cleanOrphanKeys = async () => {
-            if (!await lbConfirm('将清理旧版遗留的废料缓存。\n\n会保留：聊天记录、手账、塔罗日记、字卡、表情包、书架上的书、阅读记录、头像、壁纸、站点图标、火花契约、天气关心、AI 全局感知、播放列表、陪伴、生理期记录、问卷库、商场零钱与自制商品、天气城市。\n\n继续？')) return;
+            if (!await lbConfirm('将清理旧版遗留的废料缓存。\n\n会保留：聊天记录、手账、塔罗日记、字卡、表情包、书架上的书、阅读记录、头像、壁纸、站点图标、火花契约、天气关心、AI 全局感知、播放列表、陪伴、生理期记录、问卷库、商场零钱与自制商品、天气城市、进行中的通话。\n\n继续？')) return;
             const keep = new Set([
                 'liubai_messages_db', 'liubai_profiles_db', 'liubai_settings_db', 'liubai_letters_db', 'liubai_videoAutoCall_db', 'liubai_redpacket_cover',
                 'liubai_stickers_db', 'liubai_replyGroups_db', 'liubai_replySettings_db', 'liubai_playlist_db',
@@ -22936,7 +23032,7 @@ createApp({
                 'liubai_reading_books_db', 'liubai_reading_state_db', 'liubai_dict_custom_db', 'liubai_dict_edits_db',
                 'liubai_reading_stats_db', 'liubai_menstrual_care_shift',
                 'liubai_moments_db', 'liubai_img_bank_db', 'liubai_mm_profiles_db', 'liubai_moments_auto_v1',
-                'liubai_calendar_events'
+                'liubai_calendar_events', 'liubai_call_live'
             ]);
             let removed = 0, freed = 0;
             try {
@@ -22952,7 +23048,7 @@ createApp({
                 const lsKeep = new Set(['liubai_theme_dark','liubai_sync_profiles','liubai_sync_settings','liubai_sync_replyGroups','liubai_sync_emojiList','liubai_sync_letters','liubai_playlist_string','liubai_watch_string','liubai_waiting_letter','liubai_letter_font','liubai_letter_font_me','liubai_letter_font_them','liubai_weather_data_v2','liubai_weather_side','liubai_weather_fx','liubai_weather_recent_my','liubai_weather_snapshot_v1','liubai_place_cache_v1','liubai_card_cd','liubai_transfer_cd','liubai_takeout_cd','liubai_shop_fav_cd','liubai_shop_me_bio','liubai_shop_addr','liubai_shop_paypwd','liubai_site_icon','liubai_site_title','liubai_moments_mirror_v1','liubai_mm_profiles_mirror_v1','liubai_font16_v1',
                                   'liubai_calendar_mirror','liubai_calendar_notice_shown',
                                   'liubai_spark_mode','liubai_spark_view',
-                                  'liubai_img_bank_mirror','liubai_stickers_mirror','liubai_hp_anniv_img_mirror']);
+                                  'liubai_img_bank_mirror','liubai_stickers_mirror','liubai_hp_anniv_img_mirror','liubai_call_live']);
                 for (let i = localStorage.length - 1; i >= 0; i--) {
                     const k = localStorage.key(i);
                     if (k && k.startsWith('liubai_') && !lsKeep.has(k)) {
@@ -23147,7 +23243,7 @@ createApp({
                 const _keepNow = ['liubai_stickers_db', 'liubai_playlist_db', 'liubai_emojiList_db',
                     'liubai_avatar_them', 'liubai_avatar_me', 'liubai_wallpaper_global', 'liubai_wallpaper_chat',
                     'liubai_anniversary_img', 'liubai_video_image_string', 'liubai_watch_messages', 'liubai_watch_history',
-                    'liubai_custom_bubble', 'liubai_custom_font', 'liubai_home_icons', 'liubai_videoAutoCall_db', 'liubai_redpacket_cover',
+                    'liubai_custom_bubble', 'liubai_custom_font', 'liubai_home_icons', 'liubai_videoAutoCall_db', 'liubai_redpacket_cover', 'liubai_call_live',
                     'liubai_sleep_mix', 'liubai_sleep_recipes', 'liubai_sleep_chat', 'liubai_sleep_history', 'liubai_sleep_vols',
                     'liubai_sleep_session', 'liubai_sleep_summary', 'liubai_sleep_sound_mode',
                     'liubai_shop_wallet', 'liubai_shop_cart', 'liubai_shop_orders', 'liubai_shop_custom_db', 'liubai_shop_coupons', 'liubai_shop_fav_me', 'liubai_shop_fav_them', 'liubai_qa_bank_db', 'liubai_horary_db', 'liubai_pat_actions_db', 'liubai_spark_db', 'liubai_spark_view', 'liubai_weather_care_db', 'liubai_ai_global_db',
@@ -23246,7 +23342,8 @@ createApp({
                     moments: JSON.parse(JSON.stringify(moments.value)),   // 用内存里最新的一份，避免异步存档还没落盘就导出
                     imgBank: (imgBank.value && imgBank.value.length) ? JSON.parse(JSON.stringify(imgBank.value)) : ((await localforage.getItem(IMG_BANK_KEY)) || []),
                     mmProfiles: (() => { try { return JSON.parse(JSON.stringify(mmProfiles)); } catch (e) { return null; } })(),
-                    calendar: JSON.parse(JSON.stringify(calEvents.value))
+                    calendar: JSON.parse(JSON.stringify(calEvents.value)),
+                    callLive: (() => { try { return JSON.parse(localStorage.getItem(CALL_LIVE_KEY) || 'null'); } catch (e) { return null; } })()
                 };
                 const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
@@ -23315,6 +23412,7 @@ createApp({
                           if (typeof data.shopPayPwd === 'string') { localStorage.setItem(SHOP_PWD_KEY, data.shopPayPwd.slice(0, 12)); shopPayPwd.value = data.shopPayPwd.slice(0, 12); }
                           if (Array.isArray(data.shopCustom)) await localforage.setItem('liubai_shop_custom_db', data.shopCustom.filter(x => x && typeof x.id === 'string' && String(x.name || '').trim()).slice(0, CAP.shopCustom));
                           if (typeof data.videoAutoCall === 'boolean') { await localforage.setItem('liubai_videoAutoCall_db', data.videoAutoCall); videoAutoCall.value = data.videoAutoCall; }
+                          if (data.callLive && typeof data.callLive === 'object') { try { localStorage.setItem(CALL_LIVE_KEY, JSON.stringify(data.callLive)); await localforage.setItem(CALL_LIVE_KEY, data.callLive); } catch (e) {} }
                           if (typeof data.redpacketCover === 'string' && /^data:image\//.test(data.redpacketCover)) { newRP.cover = data.redpacketCover; await localforage.setItem(RP_COVER_KEY, data.redpacketCover); }
                           if (typeof data.weatherData === 'string') localStorage.setItem('liubai_weather_data_v2', data.weatherData);
                           if (typeof data.weatherSide === 'string') localStorage.setItem('liubai_weather_side', data.weatherSide);
@@ -23446,15 +23544,29 @@ createApp({
         };
 
         // ================= [MOD-11B] 视频通话：画面 / 悬浮窗拖拽 / 自动来电 =================
+        watch(() => [videoCall.active, videoCall.status, videoCall.minimized, videoCall.muted, videoCall.caller,
+                     videoCall.beginAt, videoCall.startAt, videoCall.floatX, videoCall.floatY,
+                     videoCall.log.length, videoCall.reply ? videoCall.reply.id : ''],
+              () => callLiveSave());
         const startTimer = () => { stopTimer(); videoCall.timer = setInterval(() => { if (videoCall.status === 'connected') videoCall.duration = Math.floor((Date.now() - videoCall.startAt) / 1000); }, 500); };
         const stopTimer = () => { if (videoCall.timer) { clearInterval(videoCall.timer); videoCall.timer = null; } };
         const vcBeginCall = () => { videoCall.beginAt = Date.now(); videoCall.log = []; videoCall.reply = null; };
+        const vcResolveCalling = () => {
+            if (videoCall.status !== 'calling') return;
+            callLiveDeadline = 0;
+            if (Math.random() < 0.7) { videoCall.status = 'connected'; videoCall.startAt = Date.now(); videoCall.duration = 0; startTimer(); }
+            else { videoCall.status = 'noanswer'; setTimeout(() => { if (videoCall.status === 'noanswer') endCallMsg('missed'); }, 1500); }
+            callLiveSave();
+        };
         const startVideoCall = () => {
             clearPendingIncoming();
             showMorePanel.value = false; videoCall.active = true; videoCall.minimized = false; videoCall.status = 'calling'; videoCall.duration = 0; videoCall.caller = 'me'; videoCall.muted = false; vcBeginCall();
-            videoCall.autoTimeout = setTimeout(() => { if (videoCall.status === 'calling') { if (Math.random() < 0.7) { videoCall.status = 'connected'; videoCall.startAt = Date.now(); videoCall.duration = 0; startTimer(); } else { videoCall.status = 'noanswer'; setTimeout(() => { if (videoCall.status === 'noanswer') endCallMsg('missed'); }, 1500); } } }, 3000 + Math.random() * 3000);
+            const wait = 3000 + Math.random() * 3000;
+            callLiveDeadline = Date.now() + wait;
+            videoCall.autoTimeout = setTimeout(vcResolveCalling, wait);
+            callLiveSave();
         };
-        const acceptVideoCall = () => { if (videoCall.status !== 'ringing') return; clearPendingIncoming(); if (!videoCall.beginAt) videoCall.beginAt = Date.now(); videoCall.log = []; videoCall.reply = null; if (videoCall.autoTimeout) { clearTimeout(videoCall.autoTimeout); videoCall.autoTimeout = null; } videoCall.status = 'connected'; videoCall.startAt = Date.now(); videoCall.duration = 0; startTimer(); };
+        const acceptVideoCall = () => { if (videoCall.status !== 'ringing') return; clearPendingIncoming(); if (!videoCall.beginAt) videoCall.beginAt = Date.now(); videoCall.log = []; videoCall.reply = null; if (videoCall.autoTimeout) { clearTimeout(videoCall.autoTimeout); videoCall.autoTimeout = null; } videoCall.status = 'connected'; videoCall.startAt = Date.now(); videoCall.duration = 0; startTimer(); callLiveDeadline = 0; callLiveSave(); };
         const hangupVideoCall = () => { if (videoCall.status === 'connected') endCallMsg('connected'); else if (videoCall.caller === 'them' && videoCall.status === 'ringing') endCallMsg('missed_them'); else if (videoCall.status === 'calling') endCallMsg('cancel'); else endCall(); };
         const endCallMsg = (mode) => {
             if (mode === 'connected') { const d = fmtCallTime(videoCall.duration); themPush({ id: genId(), sender: 'me', type: 'call', status: 'connected', duration: d, content: '', timestamp: Date.now() }); } 
@@ -23463,6 +23575,8 @@ createApp({
             scrollToBottom(); endCall(); saveAll();
         };
         const endCall = () => {
+            hangupArm.value = false; if (hangupArmTimer) { clearTimeout(hangupArmTimer); hangupArmTimer = null; }
+            callLiveClear();
             // 这一通归档：什么时候打的 / 谁打给谁 / 多久 / 说了什么
             try {
                 if (videoCall.active || videoCall.beginAt) {
@@ -23524,7 +23638,9 @@ createApp({
             clearPendingIncoming();
             showMorePanel.value = false; showStickerPanel.value = false; showSurveyPanel.value = false; showRedPacketModal.value = false;
             videoCall.active = true; videoCall.minimized = false; videoCall.status = 'ringing'; videoCall.caller = 'them'; videoCall.duration = 0; videoCall.muted = false; vcBeginCall();
+            callLiveDeadline = Date.now() + 8000;
             videoCall.autoTimeout = setTimeout(() => { if (videoCall.status === 'ringing' && videoCall.caller === 'them') endCallMsg('missed'); }, 8000);
+            callLiveSave();
             return true;
         };
         // 每轮非 AI 回复后按概率来一次电；AI 模式交给全局感知，拉黑期间不打
@@ -24929,6 +25045,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             sparkMode.value = !sparkMode.value;
             showMorePanel.value = false;
             try { localStorage.setItem('liubai_spark_mode', sparkMode.value ? '1' : '0'); } catch (e) {}
+            if (!sparkMode.value) scrollChatToLatest();   // 退出传讯 → 落到最底下那条新消息
         };
         // 主按钮：展开时「看没选的 / 回到这句」，收起时「放出来」
         const sparkTogglePeek = () => {
@@ -25285,6 +25402,32 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
 
         const forceReply = () => { if (!isTyping.value) triggerAutoReplies({ bypass: true }); };
         const scrollToBottom = () => { nextTick(() => { const el = document.getElementById('chat-container'); if (el) { const prev = el.style.scrollBehavior; el.style.scrollBehavior = 'auto'; el.scrollTop = el.scrollHeight; el.style.scrollBehavior = prev; } }); };
+        // 传讯排版把消息列表整个 v-if 卸载，容器又被 overflow:hidden 夹成 scrollTop=0；
+        // 切回来消息列表重建，浏览器就停在最顶上。这里多补几拍，等图片/字体把高度撑稳再落到底。
+        // 期间用户一旦自己滚了（滚轮/手指），就不再补滚，不把人硬拽回去。
+        const scrollChatToLatest = () => {
+            let touched = false;
+            const box = document.getElementById('chat-container');
+            const stop = () => { touched = true; };
+            if (box) {
+                box.addEventListener('wheel', stop, { passive: true, once: true });
+                box.addEventListener('touchstart', stop, { passive: true, once: true });
+            }
+            const go = () => {
+                if (touched || sparkMode.value || currentView.value !== 'chat') return;
+                const el = document.getElementById('chat-container'); if (!el) return;
+                const prev = el.style.scrollBehavior;
+                el.style.scrollBehavior = 'auto';
+                el.scrollTop = el.scrollHeight;
+                const last = messages.value[messages.value.length - 1];
+                const node = last && document.getElementById('msg-' + last.id);
+                if (node) el.scrollTop = Math.max(el.scrollTop, node.offsetTop + node.offsetHeight - el.clientHeight + 12);
+                el.style.scrollBehavior = prev;
+            };
+            nextTick(go);
+            [0, 60, 200, 450].forEach(ms => setTimeout(go, ms));
+            setTimeout(() => { if (box) { box.removeEventListener('wheel', stop); box.removeEventListener('touchstart', stop); } }, 600);
+        };
         const deleteMsg = (id) => { if (openedRP.value && openedRP.value.id === id) openedRP.value = null; messages.value = messages.value.filter(m => m.id !== id); saveAll(); };
         const formatTime = (ts) => { const d = new Date(ts); return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0'); };
         const shouldShowAvatar = (idx) => idx === 0 || messages.value[idx].sender !== messages.value[idx-1].sender || (messages.value[idx].timestamp - messages.value[idx-1].timestamp > 120000);
@@ -28935,7 +29078,7 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
             if (v === 'weather') { checkVirtualWeatherExpiry(); if (!myWeather.cityName && !myWeather.loading) locateAndFetchWeather(); }
             nextTick(() => {
                 if (window.lucide) lucide.createIcons();
-                if (v === 'chat') setTimeout(() => { const el = document.getElementById('chat-container'); if (el) { const prev = el.style.scrollBehavior; el.style.scrollBehavior = 'auto'; el.scrollTop = el.scrollHeight; el.style.scrollBehavior = prev; } }, 0);
+                if (v === 'chat') scrollChatToLatest();
                 if (v === 'watch' && watchState.started) setTimeout(scrollWatchBottom, 0);
             });
         };
@@ -29097,6 +29240,7 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
                 if (skipFlushOnLeave) return;              // 导入/清理后的 reload：内存是旧的，别覆盖刚写好的数据
                 cpNoiseStop();
                 try { saveAllNow(); } catch (e) {}          // 刷新/关页前把还没落盘的设置与消息一起写完
+                try { callLiveSave(); } catch (e) {}         // 进行中的通话单独同步落盘，刷新/退出都不自动挂断
                 try { localStorage.setItem('liubai_sync_settings', JSON.stringify(settings)); } catch (e) {}
                 try { localStorage.setItem('liubai_sync_profiles', JSON.stringify({ me: { name: profiles.me.name }, them: { name: profiles.them.name } })); } catch (e) {}
             };
@@ -29108,6 +29252,7 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
             });
 
             await loadAll();
+            await callLiveRestore();          // 上一通没挂断的电话，刷新后接着打
             await calLoad();
             calCheckNotice();
             fsBoot();
@@ -29497,7 +29642,7 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
             fontFamilyText, chatFontStyle, apiModelText, cardGroupText, dictAddCatText, dictEditCatText, spKindText, rdBookText,
             callHistory, vcLogOpen, callHisOpen, callHisDetail, openCallHis, callHisDel,
             callHisDate, callHisClock, callHisKindText,
-            startVideoCall, acceptVideoCall, hangupVideoCall, minimizeVideoCall, expandVideoCall,
+            startVideoCall, acceptVideoCall, hangupVideoCall, requestHangup, hangupArm, minimizeVideoCall, expandVideoCall,
             startFloatDrag, onFloatDrag, endFloatDrag, onFloatClick,
             syncPlaylist, syncState, currentSong, fmt,
             togglePlay, nextSong, prevSong, cycleMode, selectSong, removeSong, seekProgress,
