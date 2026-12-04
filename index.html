@@ -8020,7 +8020,7 @@ html, body { overscroll-behavior-y: none; }
                     </div>
                 </div>
                 <div class="p-3.5 border-b border-border">
-                    <span class="block mb-2">想看的标签 <em class="text-[10px] text-muted not-italic">· 可留空，留空不限</em></span>
+                    <span class="block mb-2">想看的标签 <em class="text-[10px] text-muted not-italic">· 直接拿去搜，留空则用内置词库</em></span>
                     <input v-model="settings.biliWantTags" class="watch-input" placeholder="例：治愈动画, 猫咪, 白噪音">
                     <div v-if="biliWantTagList.length" class="bili-chips">
                         <span v-for="(t,i) in biliWantTagList" :key="'bw'+i" class="bili-chip" @click="biliRemoveTag('want', t)">{{ t }}<i>×</i></span>
@@ -8041,7 +8041,20 @@ html, body { overscroll-behavior-y: none; }
                     <span class="block mb-2">原作 / 出处 <em class="text-[10px] text-muted not-italic">· 多个别名用 / 隔开</em></span>
                     <input v-model="profiles.them.sourceWork" class="watch-input" placeholder="例：原作名 / 别名一 / 别名二">
                 </div>
-                <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">默认 2%，设 0 永不推。每次产生一条回复（AI、单句字卡、拼字卡、传讯都算）掷一次；抽中才去搜，搜不到静静跳过，不重试不刷屏，绝不拖住这次回复。屏蔽标签大于一切：视频标题 / 标签 / 分区 / 简介 / UP主只要命中，哪怕同时符合想看的标签也直接 pass；付费、会员、26 分钟以上的长片也一律不推。</span></div>
+                <div class="p-3.5 border-b border-border">
+                    <span class="block mb-1.5 text-[11px] text-muted">会拿去搜的词 <em class="text-[10px] not-italic">· 按你填的标签自动挑，屏蔽词先剔除</em></span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span v-for="(k,i) in biliKwPreview" :key="'bk'+i" class="bili-chip">{{ k }}</span>
+                        <span v-if="!biliKwPreview.length" class="text-[11px] text-muted/80">留空时按内置词库挑</span>
+                    </div>
+                    <div class="mt-2 text-[10px] text-muted/80 leading-relaxed">上次搜索：
+                        <span v-if="biliDiag.last==='ok'" class="text-green-600">推了一条 · 「{{ biliDiag.kw }}」</span>
+                        <span v-else-if="biliDiag.last==='empty'">有响应，但候选全被过滤 / 无结果</span>
+                        <span v-else-if="biliDiag.last==='blocked'" class="text-red-500">请求被拦截或断网（浏览器跨域拦截最常见）</span>
+                        <span v-else>还没轮到</span>
+                    </div>
+                </div>
+                <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">默认 2%，设 0 永不推。每次产生一条回复（AI、单句字卡、拼字卡、传讯都算）掷一次；抽中才去搜，搜不到静静跳过，不重试不刷屏，绝不拖住这次回复。屏蔽标签大于一切：视频标题 / 标签 / 分区 / 简介 / UP主只要命中，哪怕同时符合想看的标签也直接 pass；付费、会员、26 分钟以上的长片也一律不推。100% 只保证每轮都去搜，搜不到仍会静默跳过。</span></div>
             </div>
         </section>
         <button @click="clearChat" class="w-full text-left p-4 bg-surface border border-border rounded-xl text-red-500 hover:bg-red-500/5 flex justify-between items-center">焚毁旧梦 <i data-lucide="flame" class="w-4 h-4"></i></button>
@@ -24947,6 +24960,9 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         const biliPlayer = reactive({ open: false, url: '', title: '' });
         const biliToast = ref('');
         let biliToastT = null;
+        // 可观测：只在偏好页显示，聊天里依旧静默、不刷屏
+        const biliDiag = reactive({ last: 'idle', at: 0, words: [], kw: '' });
+        let biliNetOk = false;
         // 会话摘要：每条消息落地都更新（等价 lastMessageTime / lastMessagePreview）
         const convMeta = reactive({ lastMessageTime: 0, lastMessagePreview: '' });
 
@@ -24963,8 +24979,18 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             .replace(/[\s·•\-_—、,，]/g, '');
         const biliHitTags = (text, tags) => {
             if (!tags || !tags.length) return false;
+            const raw = String(text || '').replace(/<[^>]+>/g, '').toLowerCase();
             const t = biliNorm(text);
-            return tags.some(x => { const k = biliNorm(x); return !!k && t.indexOf(k) >= 0; });
+            return tags.some(x => {
+                const k = biliNorm(x);
+                if (!k) return false;
+                // bg / mj / mjg 这类短缩写必须按词边界命中，不能把 bgm、big 误当成 bg
+                if (/^[a-z0-9]{1,3}$/.test(k)) {
+                    const esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    return new RegExp('(^|[^a-z0-9])' + esc + '($|[^a-z0-9])', 'i').test(raw);
+                }
+                return t.indexOf(k) >= 0;
+            });
         };
         const biliTagText = (c) => [c.title, c.tag, c.typename, c.description, c.author].join(' ');
 
@@ -25023,11 +25049,63 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             for (const f of BILI_FALLBACK) { if (out.length >= want) break; if (!out.includes(f)) out.push(f); }
             return biliShuffle(out).slice(0, 6);
         };
+        // 圈内向性 / 缩写后缀：标签里出现时，补出 B站 标题里更常见的写法
+        const BILI_TAG_HINT = ['乙女向','单人向','梦向','bg','梦占','梦角','传讯','二创','手书','剪辑','cut','solo'];
+        const biliWantKeywords = (want, role) => {
+            const name = String((role && role.truename) || '').trim();
+            const groups = [];
+            for (const tag of (want || [])) {
+                const t = String(tag || '').trim();
+                if (!t) continue;
+                const g = [];
+                const push = (x) => { const s = String(x || '').replace(/\s+/g, ' ').trim();
+                    if (s && s.length <= 24 && !g.includes(s)) g.push(s); };
+                const shortEn = /^[a-z0-9]{1,3}$/i.test(t);
+                // 短英文缩写（bg / mj / mjg）裸搜只会搜出一堆 BGM，必须跟真名绑一起
+                if (shortEn && name) { push(name + ' ' + t); push(t + ' ' + name); }
+                else push(t);                                   // 原样，最贴近你写的
+                const core = name && !shortEn && t.indexOf(name) === 0 ? t.slice(name.length).trim() : '';
+                if (core) {
+                    push(core);                                // 格瑞乙女向 → 乙女向
+                    push(name + ' ' + core);                   // 格瑞 乙女向（标题常见空格写法）
+                    push(core + ' ' + name);
+                }
+                // 「梦角传讯」这类连写：补空格版，站内常写成「梦角 传讯」
+                if (/传讯|梦占|梦角/.test(t) && !/\s/.test(t) && t.length > 3)
+                    push(t.replace(/(传讯|梦占|梦角)/, ' $1 ').replace(/\s+/g, ' ').trim());
+                // 标签里带了向性词 → 再补一条「真名 + 该向性」
+                if (name) for (const h of BILI_TAG_HINT) {
+                    if (t.toLowerCase().indexOf(h) >= 0 && t !== h) { push(name + ' ' + h); break; }
+                }
+                groups.push({ words: g, needMore: !!core });    // 含真名的连写标签最容易搜不到，优先补变体
+            }
+            // 先保证每个标签都有 1 个词，再把剩余名额留给「真名+向性」连写标签的变体
+            const out = groups.map(x => x.words[0]).filter(Boolean).slice(0, 6);
+            const more = groups.filter(x => x.needMore);
+            for (let r = 1; out.length < 6 && more.some(x => x.words.length > r); r++)
+                for (const x of more) { if (x.words[r] && !out.includes(x.words[r])) { out.push(x.words[r]); if (out.length >= 6) break; } }
+            return biliShuffle(out).slice(0, 6);
+        };
         const biliKeywords = (kind, role) => {
+            const want = biliWantTagList.value;
+            if (want.length) {
+                // 想看的标签直接当搜索词：以前只拿它做后置过滤，和搜的词对不上，几乎推不出来
+                const mine = biliWantKeywords(want, role);
+                let extra = kind === 'fandom' ? biliFandomKeywords(role).slice(0, 2)
+                          : kind === 'mass'   ? biliMassKeywords().slice(0, 2)
+                          : biliNormalKeywords().slice(0, 2);
+                const mix = mine.slice(0, 4).concat(extra.filter(x => x && !mine.includes(x))).slice(0, 6);
+                return mix.length ? mix : mine;
+            }
             if (kind === 'fandom') return biliFandomKeywords(role).slice(0, 6);
             if (kind === 'mass') return biliMassKeywords();
             return biliNormalKeywords();
         };
+        const biliKwPreview = computed(() => {
+            const want = biliWantTagList.value, block = biliBlockTagList.value;
+            const kws = want.length ? biliWantKeywords(want, biliRole()) : [];
+            return kws.filter(k => k && !biliHitTags(k, block)).slice(0, 6);
+        });
 
         // 搜索：接口按顺序 → 单个接口直连失败/解析不出 → 1~2 个公共 CORS 代理 → 换下一个接口
         const BILI_PROXIES = [
@@ -25091,6 +25169,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 'https://api.bilibili.com/x/web-interface/search/type?search_type=video&order=totalrank&keyword=' + kw2 + '&page=1',
                 'https://api.bilibili.com/x/web-interface/wbi/search/type?search_type=video&order=totalrank&keyword=' + kw2 + '&page=1'
             ];
+            let got = false;
             for (const u of urls) {
                 if (Date.now() >= deadline) break;
                 const tries = [u].concat(BILI_PROXIES.map(f => f(u)));
@@ -25098,20 +25177,22 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                     if (Date.now() >= deadline) break;
                     const data = await biliFetchOne(t, deadline);
                     if (!data) continue;
+                    got = true;                     // 拿到过一次有效响应 = 网络通
                     const cands = biliParseCandidates(data);
-                    if (cands.length) return cands;
+                    if (cands.length) { biliNetOk = true; return cands; }
                 }
             }
+            if (got) biliNetOk = true;
             return null;
         };
 
-        // 上层过滤：屏蔽标签大于一切 → 想看的标签 → 付费 → 26 分钟以上长片
+        // 上层过滤：屏蔽标签大于一切 → 付费 → 26 分钟以上长片
+        // 「想看的标签」已经拿去当搜索词，这里不再二次硬过滤（否则两边对不上会一条都推不出来）
         const biliSanitize = (cands) => {
-            const block = biliBlockTagList.value, want = biliWantTagList.value;
+            const block = biliBlockTagList.value;
             const out = [];
             for (const c of cands) {
                 if (biliHitTags(biliTagText(c), block)) continue;          // 命中屏蔽，直接 pass
-                if (want.length && !biliHitTags(biliTagText(c), want)) continue;
                 if (BILI_PAY_RE.test(c.title)) continue;
                 if (c.sec > 26 * 60) continue;
                 out.push(c);
@@ -25188,7 +25269,9 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         };
         const biliRun = async (kws, kind) => {
             const deadline = Date.now() + BILI_TIMEOUT_MS;
-            const block = biliBlockTagList.value;
+            const block = biliBlockTagList.value, want = biliWantTagList.value;
+            biliNetOk = false;
+            biliDiag.at = Date.now(); biliDiag.words = kws.slice(0, 6);
             for (const kw of kws) {
                 if (Date.now() >= deadline) break;
                 if (biliHitTags(kw, block)) continue;       // 关键词本身命中屏蔽，换下一个
@@ -25197,11 +25280,16 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 if (!cands || !cands.length) continue;      // 一个关键词一条都不剩 = 没搜到
                 const clean = biliSanitize(cands);
                 if (!clean.length) continue;
+                // 软相关：命中想看标签的排前面，但不再硬性丢弃一个都没命中的
+                if (want.length) clean.sort((a, b) =>
+                    (biliHitTags(biliTagText(b), want) ? 1 : 0) - (biliHitTags(biliTagText(a), want) ? 1 : 0));
                 const pick = biliPick(clean);
                 if (!pick) continue;
+                biliDiag.last = 'ok'; biliDiag.kw = kw;
                 biliDeliver(biliBuildMsg(pick, kw, kind));
                 return;
             }
+            biliDiag.last = biliNetOk ? 'empty' : 'blocked';
         };
         const biliMaybe = () => {
             try {
@@ -30095,7 +30183,7 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
             aiCardList, aiCardIdx, aiCardSwitch, aiCardRaw, aiCardSuggest,
             aiCardMake, aiCardMaybe, aiCardDiscard, aiCardSave, aiCardSaveAll,
             biliPlayer, biliToast, biliWantTagList, biliBlockTagList, biliRemoveTag,
-            biliOpen, biliCoverErr, convMeta, biliRateNow,
+            biliOpen, biliCoverErr, convMeta, biliRateNow, biliDiag, biliKwPreview,
             showIntro, introDur, currentView, unreadCount, messages, inputText, isTyping, profiles, settings, replyGroups, emojiList, libraryTab, searchQuery, activeGroupFilter, showGroupManager, showCardEditor, editingCard, filteredCards,
             patActions, patAll, patEditorOpen, patEditingId, patDraftMe, patDraftThem, patPickerOpen, patFormat, patTail,
             patOpenEditor, patSaveCard, patDelete, patPickFromLibrary, patViewCard, patOpenPicker, patPickFromChat, patGoManage, patSend,
