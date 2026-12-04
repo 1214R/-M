@@ -3464,10 +3464,21 @@ html.dark .ai-card-sheet::before { background:radial-gradient(120% 62% at 50% 0%
     background:var(--color-bg); padding:2px; }
 .ai-card-paper::after { content:''; position:absolute; inset:4px; border-radius:8px;
     border:1px solid var(--color-border); opacity:.42; pointer-events:none; }
-.ai-card-ta { position:relative; z-index:1; display:block; width:100%; min-height:78px;
+.ai-card-ta { position:relative; z-index:1; display:block; width:100%; min-height:150px;
     padding:10px 12px; border:none; border-radius:9px; background:transparent;
     color:var(--color-text); font-size:12.5px; line-height:1.75; outline:none; resize:none;
     box-sizing:border-box; font-family:inherit; }
+/* 三张候选：一行小翻页 + 一颗「三张都收下」 */
+.ai-card-pager { position:relative; z-index:1; display:flex; align-items:center; justify-content:center;
+    gap:14px; margin:-3px 0 11px; }
+.ai-card-pager button { width:26px; height:26px; border:1px solid var(--color-border); border-radius:8px;
+    background:var(--color-bg); color:var(--color-text); font-size:15px; line-height:1;
+    font-family:inherit; cursor:pointer; }
+.ai-card-pager span { font-size:10px; letter-spacing:.14em; color:var(--color-muted); }
+.ai-card-all { position:relative; z-index:1; display:block; width:100%; margin-top:9px; min-height:38px;
+    border-radius:11px; border:1px solid var(--color-accent); background:transparent;
+    color:var(--color-accent); font-size:11px; letter-spacing:.12em; font-family:inherit; cursor:pointer; }
+html.dark .ai-card-all { background:rgba(168,85,247,.08); }
 /* 卡底收一条渐短细线 */
 .ai-card-tail { position:relative; z-index:1; width:52%; height:1px; margin:12px auto 0;
     background:linear-gradient(90deg, transparent, var(--color-border), transparent); opacity:.8; }
@@ -3800,6 +3811,49 @@ html.dark textarea, html.dark input { color: #ffffff !important; caret-color: #f
 .watch-fullscreen video, .watch-fullscreen iframe { width: 100%; height: 100%; border: 0; background: #000; }
 .watch-fullscreen-close { position: absolute; top: 16px; left: 16px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 210; padding: 0; }
 .watch-fullscreen-close svg { width: 20px; height: 20px; }
+/* ===== [MOD-31] B站视频卡片：沿用站内细线白卡，全部走主题变量 ===== */
+.bili-msg-card { position:relative; z-index:20; width:262px; max-width:80vw; border-radius:14px;
+    overflow:hidden; background:var(--color-surface); border:1px solid var(--color-border);
+    box-shadow:0 6px 20px rgba(0,0,0,.05); cursor:pointer; }
+.bili-msg-head { display:flex; align-items:center; gap:6px; padding:9px 11px 8px;
+    font-size:10px; letter-spacing:.06em; color:var(--color-muted); }
+.bili-msg-head .bili-msg-dot { width:6px; height:6px; border-radius:50%; background:var(--cp-primary); flex:none; }
+.bili-msg-src { margin-left:auto; font-size:9px; opacity:.85; white-space:nowrap; }
+.bili-msg-cover { position:relative; width:100%; aspect-ratio:16/9; background:var(--color-bg); overflow:hidden; }
+.bili-msg-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+.bili-msg-cover-ph { width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+    color:var(--color-muted); font-size:22px; opacity:.55; }
+.bili-msg-dur { position:absolute; right:7px; bottom:7px; padding:2px 6px; border-radius:5px;
+    background:rgba(0,0,0,.62); color:#fff; font-size:9.5px; font-family:ui-monospace,monospace; letter-spacing:.03em; }
+.bili-msg-body { padding:10px 11px 11px; }
+.bili-msg-title { font-family:'Noto Serif SC','Songti SC',serif; font-size:13px; line-height:1.55;
+    color:var(--color-text); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+    overflow:hidden; word-break:break-word; }
+.bili-msg-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px;
+    padding-top:8px; border-top:1px solid var(--color-border); }
+.bili-msg-up { font-size:10px; color:var(--color-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bili-msg-go { font-size:10px; color:var(--cp-primary); white-space:nowrap; }
+.dark .bili-msg-card { box-shadow:0 6px 20px rgba(0,0,0,.38); }
+.bili-fullscreen { flex-direction:column; }
+.bili-fs-bar { position:absolute; top:0; left:0; right:0; height:64px; z-index:210;
+    display:flex; align-items:center; gap:14px; padding:0 16px 0 68px;
+    background:linear-gradient(180deg,rgba(0,0,0,.72),transparent); pointer-events:none; }
+.bili-fs-bar .watch-fullscreen-close { top:12px; left:16px; width:40px; height:40px; pointer-events:auto; }
+.bili-fs-title { color:#fff; font-size:12px; letter-spacing:.04em; opacity:.92;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bili-fullscreen iframe { flex:1; }
+.bili-toast { position:fixed; left:50%; bottom:34px; transform:translateX(-50%); z-index:230;
+    max-width:86vw; padding:9px 16px; border-radius:999px; font-size:11px; letter-spacing:.02em;
+    background:var(--color-text); color:var(--color-bg); box-shadow:0 8px 24px rgba(0,0,0,.18);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bili-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+.bili-chip { display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border-radius:999px;
+    font-size:10.5px; border:1px solid var(--color-border); background:var(--color-bg);
+    color:var(--color-text); cursor:pointer; }
+.bili-chip i { font-style:normal; color:var(--color-muted); font-size:12px; line-height:1; }
+.bili-chip.off { border-color:rgba(220,80,90,.4); color:#c05562; background:rgba(220,80,90,.06); }
+.dark .bili-chip.off { border-color:rgba(230,110,120,.5); color:#e08a94; background:rgba(220,80,90,.12); }
+
 .dark .diag-icon svg { stroke: #ffffff !important; color: #ffffff !important; }
 .msg-action-menu { bottom: 80px; left: 50%; transform: translateX(-50%); }
 .weather-page { background: var(--color-bg); }
@@ -7954,6 +8008,42 @@ html, body { overscroll-behavior-y: none; }
                 <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">默认 20%。他平时也会自己逛着收一件：聊天每轮、或打开商场时各抽一次，两分钟内不重复，不发消息打扰；拉黑期间不收藏。点「TA 收藏的」直接看他收了什么。</span></div>
             </div>
         </section>
+        <section>
+            <h3 class="text-[11px] font-semibold text-muted tracking-widest px-2 mb-2">B站视频 · 他偶尔推一条</h3>
+            <div class="bg-surface border border-border rounded-xl overflow-hidden text-[13px]">
+                <div class="flex items-center justify-between p-3.5 border-b border-border">
+                    <span>推送概率</span>
+                    <div class="flex items-center gap-3">
+                        <button @click="settings.biliRate = Math.max(0, (settings.biliRate == null ? 2 : settings.biliRate) - 5)" class="w-7 h-7 rounded-full bg-bg flex items-center justify-center text-muted active:bg-border">−</button>
+                        <span class="w-10 text-center font-mono font-medium">{{ settings.biliRate == null ? 2 : settings.biliRate }}%</span>
+                        <button @click="settings.biliRate = Math.min(100, (settings.biliRate == null ? 2 : settings.biliRate) + 5)" class="w-7 h-7 rounded-full bg-bg flex items-center justify-center text-muted active:bg-border">+</button>
+                    </div>
+                </div>
+                <div class="p-3.5 border-b border-border">
+                    <span class="block mb-2">想看的标签 <em class="text-[10px] text-muted not-italic">· 可留空，留空不限</em></span>
+                    <input v-model="settings.biliWantTags" class="watch-input" placeholder="例：治愈动画, 猫咪, 白噪音">
+                    <div v-if="biliWantTagList.length" class="bili-chips">
+                        <span v-for="(t,i) in biliWantTagList" :key="'bw'+i" class="bili-chip" @click="biliRemoveTag('want', t)">{{ t }}<i>×</i></span>
+                    </div>
+                </div>
+                <div class="p-3.5 border-b border-border">
+                    <span class="block mb-2">屏蔽标签 <em class="text-[10px] text-muted not-italic">· 优先级最高</em></span>
+                    <input v-model="settings.biliBlockTags" class="watch-input" placeholder="例：梦占, 剧透, 恐怖">
+                    <div v-if="biliBlockTagList.length" class="bili-chips">
+                        <span v-for="(t,i) in biliBlockTagList" :key="'bb'+i" class="bili-chip off" @click="biliRemoveTag('block', t)">{{ t }}<i>×</i></span>
+                    </div>
+                </div>
+                <div class="p-3.5 border-b border-border">
+                    <span class="block mb-2">角色真名 <em class="text-[10px] text-muted not-italic">· 只用于搜索，改昵称不影响</em></span>
+                    <input v-model="profiles.them.truename" class="watch-input" placeholder="填他的固定真名">
+                </div>
+                <div class="p-3.5 border-b border-border">
+                    <span class="block mb-2">原作 / 出处 <em class="text-[10px] text-muted not-italic">· 多个别名用 / 隔开</em></span>
+                    <input v-model="profiles.them.sourceWork" class="watch-input" placeholder="例：原作名 / 别名一 / 别名二">
+                </div>
+                <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">默认 2%，设 0 永不推。每次产生一条回复（AI、单句字卡、拼字卡、传讯都算）掷一次；抽中才去搜，搜不到静静跳过，不重试不刷屏，绝不拖住这次回复。屏蔽标签大于一切：视频标题 / 标签 / 分区 / 简介 / UP主只要命中，哪怕同时符合想看的标签也直接 pass；付费、会员、26 分钟以上的长片也一律不推。</span></div>
+            </div>
+        </section>
         <button @click="clearChat" class="w-full text-left p-4 bg-surface border border-border rounded-xl text-red-500 hover:bg-red-500/5 flex justify-between items-center">焚毁旧梦 <i data-lucide="flame" class="w-4 h-4"></i></button>
         <section>
             <h3 class="text-[11px] font-semibold text-muted tracking-widest px-2 mb-2">数据管理</h3>
@@ -8033,8 +8123,8 @@ html, body { overscroll-behavior-y: none; }
                     <div class="ai-fn">
                         <div class="ai-fn-h"><em>✦</em>功能说明</div>
                         <div class="ai-fn-li">聊天里按系统固定的 25% 出现率，每隔一轮抽一次要不要写。</div>
-                        <div class="ai-fn-li">只依据「角色设定」里他的人设，参考最近几句对话，写一句像顺手打出来的短句，是对你说的、能直接接上话。</div>
-                        <div class="ai-fn-li">写好先弹一张小窗给你看：框里能直接改字，点「不要这张」丢掉，点「保存」按内容归到最贴近的原分组，卡片下面挂「AI 帮写的」标签；都不贴合就另开一组。</div>
+                                                <div class="ai-fn-li">人设只作参考、不硬套；照着最近几句聊天，写此刻想对你说的话。可短可长：短的一句十来字也行，长的最多两三句、适中就收，别写成一整段，一次给三张。</div>
+                        <div class="ai-fn-li">写好先弹小窗给你看：三张能左右翻、框里能直接改字；点「不要」全丢掉，点「存这张」只收当前这张，点「三张都收下」一次都收进字卡库，卡片下面挂「AI 帮写的」标签；都不贴合就另开一组。</div>
                         <div class="ai-fn-li">存下之后，他回复时会和其它字卡一起轮着用，最近发过的会先避开。</div>
                     </div>
                 </div>
@@ -8913,6 +9003,19 @@ html, body { overscroll-behavior-y: none; }
                             <div class="sp-msg-title">🔥 连续 {{ msg.streak }} 天</div>
                             <div class="sp-msg-sub">每天续一次 · 三天没续就要认罚<br>{{ msg.sender === 'me' ? '你' : profiles.them.name }} 和你签下的约定</div>
                             <div class="sp-msg-go">去续火花 →</div>
+                        </div>
+
+                        <div v-else-if="msg.type === 'bilibili'" class="bili-msg-card" @click.stop="biliOpen(msg)">
+                            <div class="bili-msg-head"><span class="bili-msg-dot"></span>他刷到一条 B站视频<span class="bili-msg-src">{{ msg.fandomVideo ? '同人 / 二创' : (msg.biliKind === 'mass' ? '传讯' : '他自己搜的') }}</span></div>
+                            <div class="bili-msg-cover">
+                                <img v-if="msg.cover" :src="msg.cover" referrerpolicy="no-referrer" @error="biliCoverErr(msg)">
+                                <div v-else class="bili-msg-cover-ph">✦</div>
+                                <span v-if="msg.duration" class="bili-msg-dur">{{ msg.duration }}</span>
+                            </div>
+                            <div class="bili-msg-body">
+                                <div class="bili-msg-title">{{ msg.title }}</div>
+                                <div class="bili-msg-foot"><span class="bili-msg-up">UP · {{ msg.author }}</span><span class="bili-msg-go">点开看 →</span></div>
+                            </div>
                         </div>
 
                         <div v-else class="flex flex-col" :class="msg.sender === 'me' ? 'items-end' : 'items-start'">
@@ -12483,6 +12586,20 @@ html, body { overscroll-behavior-y: none; }
 </div>
 
 
+<!-- ===== [MOD-31] B站视频：应用内全屏播放 + 轻量弹窗 ===== -->
+<transition name="fade">
+<div v-if="biliPlayer.open" class="watch-fullscreen bili-fullscreen">
+    <div class="bili-fs-bar">
+        <button class="watch-fullscreen-close" @click="biliPlayer.open = false" aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <span class="bili-fs-title">{{ biliPlayer.title }}</span>
+    </div>
+    <iframe :src="biliPlayer.url" allowfullscreen scrolling="no" frameborder="0"></iframe>
+</div>
+</transition>
+<transition name="fade"><div v-if="biliToast" class="bili-toast">{{ biliToast }}</div></transition>
+
 <!-- ===== [MOD-06B] 全屏观影 ===== -->
 <transition name="fade">
 <div v-if="watchState.fullscreen" class="watch-fullscreen">
@@ -12493,23 +12610,29 @@ html, body { overscroll-behavior-y: none; }
 </div>
 </transition>
 
-<!-- ===== AI 帮写字卡：写好先弹给我看，能改 / 删 / 存 ===== -->
+<!-- ===== AI 帮写字卡：写好先弹给我看，一次三张，能翻 / 改 / 存 ===== -->
 <transition name="fade">
 <div v-if="aiCardOpen" class="ai-card-mask" @click.self="aiCardDiscard">
     <div class="ai-card-sheet">
         <i class="ai-card-corner tl"></i><i class="ai-card-corner tr"></i>
         <i class="ai-card-corner bl"></i><i class="ai-card-corner br"></i>
-        <div class="ai-card-hd"><i class="l"></i><em>✦</em><span>他写了一张字卡</span><em>✦</em><i class="r"></i></div>
-        <div class="ai-card-sub"><em>✦</em>照着「角色设定」里他的人设写的 · 可以直接改</div>
+        <div class="ai-card-hd"><i class="l"></i><em>✦</em><span>他写了 {{ aiCardList.length || 1 }} 张字卡</span><em>✦</em><i class="r"></i></div>
+        <div class="ai-card-sub"><em>✦</em>人设只作参考 · 关于这段聊天想说的都行 · 可短可长 · 可以直接改</div>
+        <div class="ai-card-pager" v-if="aiCardList.length > 1">
+            <button @click="aiCardSwitch(-1)" aria-label="上一张">‹</button>
+            <span>第 {{ aiCardIdx + 1 }} / {{ aiCardList.length }} 张</span>
+            <button @click="aiCardSwitch(1)" aria-label="下一张">›</button>
+        </div>
         <div class="ai-card-paper">
-            <textarea v-model="aiCardDraft" class="ai-card-ta" maxlength="200" rows="3"></textarea>
+            <textarea v-model="aiCardDraft" class="ai-card-ta" maxlength="600" rows="6"></textarea>
         </div>
         <div class="ai-card-tail"></div>
-        <div v-if="aiCardSaved" class="ai-card-done"><em>✦</em> 已收进「{{ aiCardSavedTo }}」· 挂了「AI 帮写的」标签 <em>✦</em></div>
+        <div v-if="aiCardSaved" class="ai-card-done"><em>✦</em> {{ aiCardSavedMsg }} <em>✦</em></div>
         <div v-else class="ai-card-acts">
-            <button class="ai-card-del" @click="aiCardDiscard">不要这张</button>
-            <button class="ai-card-ok" @click="aiCardSave">保存</button>
+            <button class="ai-card-del" @click="aiCardDiscard">不要</button>
+            <button class="ai-card-ok" @click="aiCardSave">存这张</button>
         </div>
+        <button v-if="aiCardList.length > 1 && !aiCardSaved" class="ai-card-all" @click="aiCardSaveAll">三张都收下</button>
     </div>
 </div>
 </transition>
@@ -12906,10 +13029,13 @@ createApp({
             }
         } catch (e) {}
         let sparkTimer = null, sparkTypeTimer = null;
-        const profiles = reactive({ me: { name: '我', avatar: '' }, them: { name: '客', avatar: '' } });
+        const profiles = reactive({ me: { name: '我', avatar: '' }, them: { name: '客', avatar: '', truename: '', sourceWork: '' } });
         
         const settings = reactive({ 
-            darkMode: false, showAvatar: true, avatarRadius: 50, autoReply: true, soundEnabled: true, tarotRate: 8, sleepRate: 12, songRate: 8, giftRate: 0, qaRate: 8, transferRate: 15, takeoutRate: 15, shopFavRate: 20, musicMode: 'tape',
+            darkMode: false,
+            // B站视频推送：挂在统一回复事件层，默认 2%，0 = 永不推
+            biliRate: 2, biliWantTags: '', biliBlockTags: '',
+            showAvatar: true, avatarRadius: 50, autoReply: true, soundEnabled: true, tarotRate: 8, sleepRate: 12, songRate: 8, giftRate: 0, qaRate: 8, transferRate: 15, takeoutRate: 15, shopFavRate: 20, musicMode: 'tape',
             keepAlive: true,
             // 【他的状态】两态：在线 / 不在线（＝忙碌）。全局状态每 N 分钟按概率重抽一次
             stateMode: false,
@@ -16677,6 +16803,7 @@ createApp({
                 msg.hxTag = true; hxPendingAt = 0;
             }
             Array.prototype.push.call(messages.value, msg);
+            try { biliUpdateConvMeta(msg); } catch (e) {}
             return true;
         }
         // 不高兴的那句也走「回复设置 → 回复速度最短/最长」的同一套随机延迟，不秒回、不固定秒数
@@ -21690,6 +21817,7 @@ createApp({
             if (m.type === 'wish') return '[想要] ' + ((m.item && m.item.name) || '') + (m.state === 'bought' ? ' · 他买给我了' : '');
             if (m.type === 'redpacket') return '[红包]';
             if (m.type === 'call') return '[视频通话]';
+            if (m.type === 'bilibili') return '[B站视频] ' + String(m.title || '').slice(0, 20);
             return m.content || '[消息]';
         };
         const slpScrollBottom = () => { nextTick(() => { const el = document.querySelector('.slp-live-msgs'); if (el) el.scrollTop = el.scrollHeight; else { const m = document.querySelector('.slp-main'); if (m) m.scrollTop = m.scrollHeight; } }); };
@@ -22227,7 +22355,7 @@ createApp({
             });
 
             const safeLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { console.warn('LS 写入失败', k, e); } };
-            safeLS('liubai_sync_profiles', JSON.stringify({ me: { name: profiles.me.name }, them: { name: profiles.them.name } }));
+            safeLS('liubai_sync_profiles', JSON.stringify({ me: { name: profiles.me.name }, them: { name: profiles.them.name, truename: profiles.them.truename || '', sourceWork: profiles.them.sourceWork || '' } }));
             safeLS('liubai_sync_settings', JSON.stringify(settings));
             // localStorage 仅 ~5MB，这里刻意不带封面（纯文本兜底用），避免塞入 base64 撑爆配额
             safeLS('liubai_playlist_string', JSON.stringify(syncPlaylist.value.map(t => ({ id: t.id, title: t.title, artist: t.artist, src: t.src || null, duration: t.duration }))));
@@ -22258,7 +22386,7 @@ createApp({
 
             try {
                 const syncProfiles = localStorage.getItem('liubai_sync_profiles');
-                if (syncProfiles) { const p = JSON.parse(syncProfiles); if (p.me) profiles.me.name = p.me.name || '我'; if (p.them) profiles.them.name = p.them.name || '客'; }
+                if (syncProfiles) { const p = JSON.parse(syncProfiles); if (p.me) profiles.me.name = p.me.name || '我'; if (p.them) { profiles.them.name = p.them.name || '客'; if (p.them.truename != null) profiles.them.truename = p.them.truename; if (p.them.sourceWork != null) profiles.them.sourceWork = p.them.sourceWork; } }
                 const syncSettings = localStorage.getItem('liubai_sync_settings');
                 if (syncSettings) Object.assign(settings, JSON.parse(syncSettings));
                 applyTheme();
@@ -23270,7 +23398,7 @@ createApp({
                         const time = new Date(m.timestamp).toLocaleString();
                         const name = m.sender === 'me' ? '我' : profiles.them.name;
                         let content = '';
-                        if (m.type === 'pat') content = m.content; else if (m.type === 'readinvite') content = '[一起读书] 《' + m.title + '》'; else if (m.type === 'spark') content = '[火花契约]'; else if (m.type === 'image') content = '[图片]'; else if (m.type === 'sticker') content = '[表情包]'; else if (m.type === 'voice') content = `[语音 ${m.duration}"]`; else if (m.type === 'song') content = `[歌曲] ${(m.song && m.song.title) || ''}${(m.song && m.song.artist) ? ' - ' + m.song.artist : ''}${(m.song && m.song.state === 'later') ? '（等会再听）' : ''}`; else if (m.type === 'gift') content = `[礼物] ${(m.item && m.item.name) || ''}${m.note ? ' · ' + m.note : ''}`; else if (m.type === 'wish') content = `[想要] ${(m.item && m.item.name) || ''}${m.state === 'bought' ? ' · 他买给我了' : ''}`; else if (m.type === 'redpacket') content = `[红包] ${m.blessing}`; else if (m.type === 'takeout') content = `[外卖] ${(m.dish && m.dish.name) || ''} · ${(m.dish && m.dish.shop) || ''}${m.to ? ' → ' + m.to : ''}${m.note ? ' · ' + m.note : ''}`; else if (m.type === 'survey') content = `[问卷] ${m.question}`; else if (m.type === 'qa') content = `[他问你] ${m.q}${(m.mine || m.picked) ? ' · 你回了：' + (m.mine || m.picked) : ''}${m.his ? ' · 他回了：' + m.his : ''}`; else if (m.type === 'dice') content = `[骰子 ${m.dice}]`; else if (m.type === 'call') content = `[视频通话]`; else if (m.type === 'sleep') content = `[助眠音] ${m.sleep ? m.sleep.title : ''}`; else content = m.content;
+                        if (m.type === 'pat') content = m.content; else if (m.type === 'readinvite') content = '[一起读书] 《' + m.title + '》'; else if (m.type === 'spark') content = '[火花契约]'; else if (m.type === 'image') content = '[图片]'; else if (m.type === 'sticker') content = '[表情包]'; else if (m.type === 'voice') content = `[语音 ${m.duration}"]`; else if (m.type === 'song') content = `[歌曲] ${(m.song && m.song.title) || ''}${(m.song && m.song.artist) ? ' - ' + m.song.artist : ''}${(m.song && m.song.state === 'later') ? '（等会再听）' : ''}`; else if (m.type === 'gift') content = `[礼物] ${(m.item && m.item.name) || ''}${m.note ? ' · ' + m.note : ''}`; else if (m.type === 'wish') content = `[想要] ${(m.item && m.item.name) || ''}${m.state === 'bought' ? ' · 他买给我了' : ''}`; else if (m.type === 'redpacket') content = `[红包] ${m.blessing}`; else if (m.type === 'takeout') content = `[外卖] ${(m.dish && m.dish.name) || ''} · ${(m.dish && m.dish.shop) || ''}${m.to ? ' → ' + m.to : ''}${m.note ? ' · ' + m.note : ''}`; else if (m.type === 'survey') content = `[问卷] ${m.question}`; else if (m.type === 'qa') content = `[他问你] ${m.q}${(m.mine || m.picked) ? ' · 你回了：' + (m.mine || m.picked) : ''}${m.his ? ' · 他回了：' + m.his : ''}`; else if (m.type === 'dice') content = `[骰子 ${m.dice}]`; else if (m.type === 'call') content = `[视频通话]`; else if (m.type === 'sleep') content = `[助眠音] ${m.sleep ? m.sleep.title : ''}`; else if (m.type === 'bilibili') content = `[B站视频] ${m.title || ''} · ${m.author || ''} ${m.link || ''}`; else content = m.content;
                         text += `[${time}] ${name}:\n${content}\n\n`;
                     });
                     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
@@ -23505,7 +23633,7 @@ createApp({
                               await localforage.setItem(CALL_HIS_KEY, clean); callHistory.value = clean;
                           }
                         if (Array.isArray(data.moments)) {
-                            const clean = data.moments.filter(o => o && typeof o.id === 'string' && (o.by === 'me' || o.by === 'them')).slice(0, 80).map(o => ({
+                            const clean = data.moments.filter(o => o && typeof o.id === 'string' && (o.by === 'me' || o.by === 'them') && o.kind !== 'bili').slice(0, 80).map(o => ({
                                 id: o.id, by: o.by, text: String(o.text || '').slice(0, 300),
                                 time: String(o.time || '刚刚').slice(0, 24), ts: Number(o.ts) || 0,
                                 place: String(o.place || '').slice(0, 20), src: String(o.src || '').slice(0, 8),
@@ -24370,10 +24498,11 @@ createApp({
             return await aiFetch(finalMessages, temp, maxTokens);
         };
 
-        // ===== AI 帮写字卡：按出现率，照【对方的人设】写一张，弹小窗给我改 / 删 / 存 =====
-        // 只用 settings.characterDesc（对方的人设），绝不带 settings.myDesc（我的设定）。
+                // ===== AI 帮写字卡：按 25% 出现率，照当前聊天写三张长句子字卡 =====
+        // 人设只作为参考，不再强制模仿 / 不再「绝不可 OOC」；写什么由「此刻聊天里想对我说的话」决定。
         const aiCardOpen = ref(false), aiCardDraft = ref(''), aiCardBusy = ref(false), aiCardSaved = ref(false);
-        const aiCardRaw = ref(''), aiCardSuggest = ref(''), aiCardSavedTo = ref('');
+        const aiCardRaw = ref(''), aiCardSuggest = ref(''), aiCardSavedTo = ref(''), aiCardSavedMsg = ref('');
+        const aiCardList = ref([]), aiCardIdx = ref(0);   // 一次给三张，能左右翻、能单存 / 全收
         // 出现率由系统定死 25%，界面只展示、不给调；老存档里带过 aiCardRate 也一律按 25 走
         const aiCardRateNow = () => 25;
         const aiCardMaybe = () => {
@@ -24384,55 +24513,86 @@ createApp({
         const aiCardMake = async () => {
             if (!aiCardOn() || aiCardBusy.value) return;
             aiCardBusy.value = true;
-            const persona = String(settings.characterDesc || '').trim().slice(0, 2000) || '（还没写人设，就用话不多、不刻意温柔的普通口吻）';
-            // 只用「对方的人设」；我的设定绝不进提示词。带最近几句聊天，是为了写得像在接话、不像凭空造句。
+            const persona = String(settings.characterDesc || '').trim().slice(0, 2000) || '（还没写人设，就随便用自然的口吻）';
+            // 只用「对方的人设」当参考；我的设定绝不进提示词。最近几句聊天带长一点，长句子才有依据。
             const recent = (Array.isArray(messages.value) ? messages.value : [])
                 .filter(m => m && m.type === 'text' && typeof m.content === 'string' && m.content.trim())
-                .slice(-4)
-                .map(m => (m.sender === 'them' ? '你' : '我') + '：' + String(m.content).trim().slice(0, 60))
+                .slice(-6)
+                .map(m => (m.sender === 'them' ? '你' : '我') + '：' + String(m.content).trim().slice(0, 120))
                 .join('\n');
-            // 已有分组清单：让 AI 写完那句话后顺手挑一个最贴近的组；这一行单独解析，不算进正文
+            // 已有分组清单：让 AI 写完三张后顺手挑一个最贴近的组；这一行单独解析，不算进正文
             const groupBrief = (replyGroups.value || [])
                 .filter(g => g && g.name && g.name !== 'AI 帮写的' && Array.isArray(g.replies))
                 .map(g => '· ' + String(g.name).trim() + '：' + g.replies
                     .filter(r => r && r.text).slice(0, 3)
-                    .map(r => String(r.text).replace(/\s+/g, ' ').slice(0, 24)).join(' / '))
+                    .map(r => String(r.text).replace(/\s+/g, ' ').slice(0, 30)).join(' / '))
                 .slice(0, 12).join('\n');
-            const groupRule = groupBrief ? ('\n【归组 · 只多写一行，不是那句话的一部分】：\n'
-                + '下面是我已有的分组。在那句话之后另起一行，只写 <<<grp 组名>>>，组名照抄下面某一个；'
-                + '哪一个都不贴近就写 <<<grp 无>>>。这一行不会发给「我」，绝不要混进那句话里；'
+            const groupRule = groupBrief ? ('\n【归组 · 只多写一行，不是任何一张字卡的一部分】：\n'
+                + '下面是我已有的分组。三张都写完后，在最后另起一行，只写 <<<grp 组名>>>，组名照抄下面某一个；'
+                + '哪一个都不贴近就写 <<<grp 无>>>。这一行不会发给「我」，绝不要混进字卡里；'
                 + '每组的例句只是让你认组，别照抄、别复述。\n'
                 + groupBrief + '\n') : '';
-            const sys = '你正在扮演「' + String((profiles.them && profiles.them.name) || 'TA') + '」。\n'
-                + '【角色设定（这是「你」＝对方的人设 · 最高优先级 · 绝不可 OOC）】：' + persona + '\n\n'
-                + '现在请替「你」写一条能直接发到聊天框里的字卡，是对「我」说的话，像手指顺手打出来的一句。\n'
-                + '【像真人在说话，不是写文案】：\n'
-                + '· 性格、语气分寸、说话长短、口头禅、会不会用语气词和表情，全部照【角色设定】来；没写爱发表情就别硬塞，没写温柔就别刻意软，写得带刺的人也不许写成温吞。\n'
-                + '· 要像在接话：可以半句、可以带点没说完的感觉、可以有「嗯」「啊」「诶」「对了」「刚」这类自然的起头；允许一小句停顿，别写成一个完整、工整、漂亮的句子。\n'
-                + '· 写你此刻真会对我说的小事、一个小念头、一句随口的惦记或回应就行；具体、轻、不端着。别写格言、别写总结、别写感悟、别写鸡汤。\n'
-                + '【严禁】：客服腔、AI 腔、书面语、排比、堆形容词、「作为…」「愿你」「希望你」「今天」「此刻」「在这」「无论」这类模板开头；不解释、不说明、不总结、不写括号里的动作神态；不出现「设定」「人设」「字卡」「AI」这些词。\n'
-                + '【格式】：只输出这句话本身，第一人称，不加引号、不加前缀、不编号、不署名；最多两行，宁短勿长（一般十来字到三十字），绝不要多写。'
+            const sys = '你正在替「' + String((profiles.them && profiles.them.name) || 'TA') + '」写几张能直接发到聊天框里的字卡，每一张都是对「我」说的话。\n'
+                + '【人设只是参考，不是枷锁】：下面这段是「你」＝对方的人设，可以参考语气和说话习惯，但完全不必硬套，不用刻意模仿，'
+                + '也别为了「像人设」把话写短、写端着、写成半句。\n'
+                + '【角色设定（仅作参考）】：' + persona + '\n\n'
+                                + '【写什么 · 放开写】：\n'
+                + '只要是此刻聊天里「你」想对「我」说的话，都可以写：可以接着刚才聊的事往下说、把一件小事讲完整、多问一句、'
+                + '絮叨一点感受、忽然想起什么，或者只是随便聊聊。跟这段聊天有关、是对我说的就行；'
+                + '不用非得是随口半句、不用非得是小念头，也不用非得模仿人设的口吻。\n'
+                + '【长短随意 · 可短可长】：\n'
+                + '三张不必统一长度，按每张自己想说多少来。短的可以就一句、十来字、甚至半句没说完；'
+                + '长的可以两三句、把一件小事交代清楚，写到适中就收，大约别超过 80 字。\n'
+                + '不要三张全挤成短句，也不要三张都拉成长篇；别成段、别一路絮叨、别为了凑字来回重复。\n'
+                + '【几张要不一样】：一共写 3 张，内容、角度、语气、长短都别重复，不要互相改写、不要排比。\n'
++ '【严禁】：客服腔、AI 腔、书面腔、格言、总结、感悟、鸡汤、堆形容词、模板开头；不解释、不说明、'
+                + '不写括号里的动作神态；不出现「设定」「人设」「字卡」「AI」这些词；别把聊天里没发生过的事当事实编出来；'
+                + '任何一张都别写成一整段长篇。\n'
+                + '【格式】：只输出 3 张正文本身，第一人称，不加引号、不编号、不署名、不加前缀；'
+                + '每张之间用单独一行 <<<card>>> 隔开。'
                 + groupRule;
             try {
                 const txt = String(await aiFetch([
                     { role: 'system', content: sys },
-                    { role: 'user', content: '最近这几句（可接可不接，别复述，也别编没发生过的事）：\n'
-                        + (recent || '（还没聊几句）') + '\n\n写一句现在能顺手发给我的话。'
-                        + (groupBrief ? '\n最后另起一行写那行分组标记，别写进话里。' : '') }
-                ], 0.95, 180) || '').trim();
+                    { role: 'user', content: '最近这几句聊天（可以接着往下说，别复述，也别把没发生过的事当事实）：\n'
+                        + (recent || '（还没聊几句）') + '\n\n'
+                        + '照着这段聊天，写 3 张此刻「你」想对「我」说的话；长短随意、可短可长，想多说两句就写到适中就收，别拉成长篇。'
+                        + (groupBrief ? '\n三张都写完后，在最后另起一行写那行分组标记，别写进字卡里。' : '') }
+                ], 0.95, 600) || '').trim();
                 const gm = txt.match(/<<<\s*grp\s*([^>]*?)>>>/i);
                 const suggest = gm ? String(gm[1] || '').trim() : '';
-                const body = txt.replace(/<<<[\s\S]*?>>>/g, '');
-                const clean = body.replace(/^["'「」『』\s]+|["'「」『』\s]+$/g, '')
-                                 .split(/\r?\n/).map(x => x.trim()).filter(Boolean).slice(0, 2).join('\n')
-                                 .replace(/^(字卡|回复|TA|他|对方)[：:]\s*/, '').slice(0, 200);
-                if (!clean) return;
-                aiCardRaw.value = clean; aiCardSuggest.value = suggest;
-                aiCardDraft.value = clean; aiCardSaved.value = false; aiCardOpen.value = true;
+                // 先按 <<<card>>> 分张；模型没给分隔符就退而按空行分；再不行就当一张收下。
+                const noGrp = txt.replace(/<<<\s*grp[\s\S]*?>>>/gi, '');
+                let parts = noGrp.split(/<<<\s*card\s*>>>/i);
+                if (parts.length < 2) parts = noGrp.split(/\n\s*\n/);
+                const cleanOne = (x) => String(x || '')
+                    .replace(/<<<[\s\S]*?>>>/g, '')
+                    .replace(/^["'「」『』\s]+|["'「」『』\s]+$/g, '')
+                    .split(/\r?\n/).map(y => y.trim()).filter(Boolean).join('\n')
+                    .replace(/^(字卡|回复|TA|他|对方)[：:]\s*/, '')
+                    .replace(/^\s*\d+\s*[.、)）]\s*/, '')
+                    .trim().slice(0, 600);
+                const list = parts.map(cleanOne).filter(Boolean).slice(0, 3);
+                if (!list.length) return;
+                aiCardList.value = list; aiCardIdx.value = 0;
+                aiCardRaw.value = list[0]; aiCardSuggest.value = suggest;
+                aiCardDraft.value = list[0]; aiCardSaved.value = false; aiCardOpen.value = true;
             } catch (e) { /* 写不出来就静静跳过，不打扰 */ }
             finally { aiCardBusy.value = false; }
         };
-        const aiCardDiscard = () => { aiCardOpen.value = false; aiCardDraft.value = ''; aiCardSaved.value = false; };
+        const aiCardDiscard = () => {
+            aiCardOpen.value = false; aiCardDraft.value = ''; aiCardSaved.value = false;
+            aiCardRaw.value = ''; aiCardSuggest.value = ''; aiCardSavedTo.value = '';
+            aiCardSavedMsg.value = ''; aiCardList.value = []; aiCardIdx.value = 0;
+        };
+        const aiCardSwitch = (d) => {
+            const n = aiCardList.value.length; if (n < 2) return;
+            aiCardList.value[aiCardIdx.value] = String(aiCardDraft.value || '');  // 记住当前这张的改动
+            aiCardIdx.value = (aiCardIdx.value + d + n) % n;
+            aiCardDraft.value = aiCardList.value[aiCardIdx.value];
+            aiCardRaw.value = aiCardList.value[aiCardIdx.value];
+            aiCardSaved.value = false;
+        };
         // 本地按内容找最贴近的原分组：组名 + 组内字卡的用字重合；够不上就返回 null
         const aiCardGroupPick = (text) => {
             const groups = (replyGroups.value || []).filter(g =>
@@ -24461,16 +24621,16 @@ createApp({
             });
             return bestScore >= 0.34 ? best : null;
         };
-        const aiCardSave = () => {
-            const t = String(aiCardDraft.value || '').trim().slice(0, 200);
-            if (!t) { aiCardDiscard(); return; }
+        const aiCardStore = (t, useSuggest) => {
+            const text = String(t || '').trim().slice(0, 600);
+            if (!text) return null;
             const groups = (replyGroups.value || []).filter(g => g && g.name);
             let g = null;
             // 没在小窗里改过字，就先听 AI 自己挑的组；改过字则重新按内容判
-            if (t === aiCardRaw.value && aiCardSuggest.value && aiCardSuggest.value !== '无') {
+            if (useSuggest && aiCardSuggest.value && aiCardSuggest.value !== '无') {
                 g = groups.find(x => x.name === aiCardSuggest.value && x.name !== 'AI 帮写的') || null;
             }
-            if (!g) g = aiCardGroupPick(t);
+            if (!g) g = aiCardGroupPick(text);
             if (!g) {   // 每个原分组都不贴合 → 自己另开一组
                 g = groups.find(x => x.name === 'AI 帮写的');
                 if (!g) {
@@ -24479,16 +24639,36 @@ createApp({
                 }
             }
             if (!Array.isArray(g.replies)) g.replies = [];
-            g.replies.unshift({ id: genId(), text: t, enabled: true, ai: true });
-            aiCardSavedTo.value = g.name;
-            // 立即落盘一份，避免刚存完就刷新把这张字卡丢了
+            g.replies.unshift({ id: genId(), text, enabled: true, ai: true });
+            return g.name;
+        };
+        const aiCardFinish = (msg) => {
+            aiCardSavedMsg.value = msg;
+            // 立即落盘一份，避免刚存完就刷新把这几张字卡丢了
             try { localforage.setItem('liubai_replyGroups_db', JSON.parse(JSON.stringify(replyGroups.value))).catch(() => {}); } catch (e) {}
             saveAll();
             aiCardSaved.value = true;
             setTimeout(() => {
                 aiCardOpen.value = false; aiCardDraft.value = ''; aiCardSaved.value = false;
                 aiCardRaw.value = ''; aiCardSuggest.value = ''; aiCardSavedTo.value = '';
+                aiCardSavedMsg.value = ''; aiCardList.value = []; aiCardIdx.value = 0;
             }, 1100);
+        };
+        const aiCardSave = () => {
+            const t = String(aiCardDraft.value || '').trim().slice(0, 600);
+            if (!t) { aiCardDiscard(); return; }
+            const name = aiCardStore(t, t === aiCardRaw.value);
+            aiCardSavedTo.value = name || '';
+            aiCardFinish('已收进「' + (name || '字卡库') + '」· 挂了「AI 帮写的」标签');
+        };
+        const aiCardSaveAll = () => {
+            const list = aiCardList.value.map((x, i) =>
+                    i === aiCardIdx.value ? String(aiCardDraft.value || '') : String(x || ''))
+                .map(x => x.trim().slice(0, 600)).filter(Boolean);
+            if (!list.length) { aiCardDiscard(); return; }
+            list.forEach((t, i) => aiCardStore(t, i === 0 && list.length === 1 && t === aiCardRaw.value));
+            aiCardSavedTo.value = '字卡库';
+            aiCardFinish(list.length + ' 张都收进字卡库了 · 都挂了「AI 帮写的」标签');
         };
 
         // 隐藏动作块：AI 只在真应景时才附，解析不了就当普通文字，标记绝不显示给用户
@@ -24740,6 +24920,301 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             finally { isTyping.value = false; if (settings.keepAlive) kaSave(null); saveAll(); }
         };
 
+        // ================= [MOD-31] B站视频推送 =================
+        // 挂在统一「回复事件概率」层：每次产生一条回复（AI / 单句字卡 / 拼字卡 / 传讯）都掷一次 bili。
+        // 抽中 → 三类分流 → 搜索 → 上层过滤 → 一张视频卡片；搜不到静默跳过，不重试、不刷屏、不拖住回复。
+        // 过滤顺序（上层，不在渲染层）：屏蔽标签（大于一切）→ 想看的标签 → 付费 → 长正片 → 已推过。
+        const BILI_TIMEOUT_MS = 8000;          // 全局 8 秒，超时直接返回 null
+        const BILI_SEEN_WINDOW = 40;           // 去重窗口：最近 40 条消息
+        const BILI_PAY_RE = /会员|vip专享|大会员|付费|购买|点播|超前|收费|解锁|试看|限免/i;
+        const BILI_FALLBACK = ['治愈动画','猫咪','白噪音','轻音乐','晚霞','治愈vlog','美食','星空','下雨','手作'];
+        const BILI_MASS = ['传讯','无限时传讯','传讯 塔罗','梦占','梦角','mj','mjg',
+                           'mj 传讯','mjg 传讯','塔罗 传讯','梦占 传讯','无限时 传讯'];
+        const BILI_ROOTS = ['猫','狗','兔','鸟','鱼','熊','鹿','狐','动物','花','草','树','叶','森林','植物',
+            '云','月','星','雨','雪','海','山','河','湖','风','霞','日落','日出','天空','自然',
+            '歌','钢琴','吉他','曲','音乐','白噪音','轻音乐','音',
+            '咖啡','茶','蛋糕','面包','美食','甜','饭','面','饮',
+            '露营','散步','城市','夜景','烟花','公园','游乐园','旅行','风景',
+            '动画','番','电影','影','手作','绘画','画','摄影','照片','游戏','治愈','vlog','剪辑','手书'];
+        const BILI_EXTRA = ['治愈动画','猫咪','柴犬','兔子','云朵','月亮','星星','下雨','晚霞','海','山',
+            '钢琴','吉他','白噪音','轻音乐','咖啡','蛋糕','美食','星空','露营','散步','夜景','烟花',
+            '森林','公园','游乐园','动画','手作','绘画','摄影','游戏','治愈vlog','日落','日出'];
+        const BILI_STOP = new Set(['我','你','他','她','它','我们','你们','他们','这个','那个','什么','怎么',
+            '为什么','可以','不要','没有','喜欢','觉得','一起','今天','明天','昨天','现在','时候',
+            '世界','生活','自己','真的','其实','好像','可能','应该','已经','还是','只是','不过',
+            '然后','忽然','突然','原来','终于','一直','总是','偶尔','心情','感觉','时光','永远',
+            '因为','所以','如果','轻轻','慢慢','悄悄','的','了','着','过','吗','呢','吧']);
+        const biliPlayer = reactive({ open: false, url: '', title: '' });
+        const biliToast = ref('');
+        let biliToastT = null;
+        // 会话摘要：每条消息落地都更新（等价 lastMessageTime / lastMessagePreview）
+        const convMeta = reactive({ lastMessageTime: 0, lastMessagePreview: '' });
+
+        const biliRateNow = () => Math.max(0, Math.min(100, Number(settings.biliRate == null ? 2 : settings.biliRate)));
+        const biliParseTags = (v) => String(v || '').split(/[,，、\s\n\r;；|]+/)
+            .map(x => x.trim()).filter(Boolean).slice(0, 40);
+        const biliBlockTagList = computed(() => biliParseTags(settings.biliBlockTags));
+        const biliWantTagList = computed(() => biliParseTags(settings.biliWantTags));
+        const biliRemoveTag = (which, tag) => {
+            const key = which === 'block' ? 'biliBlockTags' : 'biliWantTags';
+            settings[key] = biliParseTags(settings[key]).filter(x => x !== tag).join('、');
+        };
+        const biliNorm = (t) => String(t || '').replace(/<[^>]+>/g, '').toLowerCase()
+            .replace(/[\s·•\-_—、,，]/g, '');
+        const biliHitTags = (text, tags) => {
+            if (!tags || !tags.length) return false;
+            const t = biliNorm(text);
+            return tags.some(x => { const k = biliNorm(x); return !!k && t.indexOf(k) >= 0; });
+        };
+        const biliTagText = (c) => [c.title, c.tag, c.typename, c.description, c.author].join(' ');
+
+        // 角色：真名 / 原作 只在这里用；昵称（profiles.them.name）绝不参与搜索
+        const biliRole = () => ({
+            nickname: String((profiles.them && profiles.them.name) || ''),
+            truename: String((profiles.them && profiles.them.truename) || '').trim(),
+            sourceWork: String((profiles.them && profiles.them.sourceWork) || '').trim()
+        });
+        const biliPickKind = (role) => {
+            const canFandom = !!(role && (role.truename || role.sourceWork));
+            if (canFandom) {
+                const r = Math.random();
+                if (r < 1 / 3) return 'fandom';
+                if (r < 2 / 3) return 'mass';
+                return 'normal';
+            }
+            return Math.random() < .5 ? 'mass' : 'normal';
+        };
+        const biliShuffle = (a) => {
+            const x = a.slice();
+            for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = x[i]; x[i] = x[j]; x[j] = t; }
+            return x;
+        };
+        const biliFandomKeywords = (role) => {
+            const name = role.truename || role.sourceWork;
+            const alias = String(role.sourceWork || '').split(/[\/、|\s]+/).map(x => x.trim()).filter(Boolean).slice(0, 2);
+            const out = [];
+            ['二创','手书','同人','剪辑','cut'].forEach(w => out.push(name + ' ' + w));
+            alias.forEach(a => out.push(name + ' ' + a));
+            alias.forEach(a => out.push(name + ' ' + a + ' 二创'));
+            out.push(name);
+            return out.filter(Boolean).slice(0, 8);
+        };
+        const biliMassKeywords = () => biliShuffle(BILI_MASS).slice(0, 6);
+        const biliNormalKeywords = () => {
+            const pool = [];
+            try { (dictAll.value || []).forEach(w => { if (w && typeof w.t === 'string') pool.push(w.t.trim()); }); } catch (e) {}
+            try {
+                (replyGroups.value || []).forEach(g => (g.replies || []).forEach(r => {
+                    const t = String((r && r.text) || '');
+                    (t.match(/[\u4e00-\u9fa5A-Za-z]{2,6}/g) || []).forEach(x => pool.push(x));
+                }));
+            } catch (e) {}
+            pool.push(...BILI_EXTRA);
+            const seen = new Set(), words = [];
+            biliShuffle(pool).forEach(w => {
+                const t = String(w || '').trim();
+                if (t.length < 2 || t.length > 6 || BILI_STOP.has(t)) return;
+                if (!BILI_ROOTS.some(r => t.toLowerCase().indexOf(r) >= 0)) return;
+                if (seen.has(t)) return;
+                seen.add(t); words.push(t);
+            });
+            const want = 10 + Math.floor(Math.random() * 9);   // 抽满 10~18 个
+            const out = words.slice(0, want);
+            for (const f of BILI_FALLBACK) { if (out.length >= want) break; if (!out.includes(f)) out.push(f); }
+            return biliShuffle(out).slice(0, 6);
+        };
+        const biliKeywords = (kind, role) => {
+            if (kind === 'fandom') return biliFandomKeywords(role).slice(0, 6);
+            if (kind === 'mass') return biliMassKeywords();
+            return biliNormalKeywords();
+        };
+
+        // 搜索：接口按顺序 → 单个接口直连失败/解析不出 → 1~2 个公共 CORS 代理 → 换下一个接口
+        const BILI_PROXIES = [
+            u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+            u => 'https://corsproxy.io/?url=' + encodeURIComponent(u)
+        ];
+        const biliFetchOne = async (url, deadline) => {
+            const left = deadline - Date.now();
+            if (left <= 200) return null;
+            const ctl = new AbortController();
+            const t = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, Math.max(600, Math.min(3500, left)));
+            try {
+                const res = await fetch(url, { credentials: 'omit', signal: ctl.signal });
+                if (!res || !res.ok) return null;
+                const txt = await res.text();
+                if (!txt) return null;
+                return JSON.parse(txt);
+            } catch (e) { return null; }
+            finally { clearTimeout(t); }
+        };
+        const biliAbs = (u) => {
+            const t = String(u || '').trim();
+            if (!t) return '';
+            if (/^(data:|blob:)/i.test(t)) return t;      // 本地图原样放行
+            if (t.indexOf('//') === 0) return 'https:' + t;
+            if (/^https?:/i.test(t)) return t.replace(/^http:/i, 'https:');
+            return 'https:' + t;
+        };
+        const biliDurationSec = (d) => {
+            if (typeof d === 'number') return Math.max(0, d);
+            const p = String(d || '').trim().split(':').map(x => parseInt(x, 10) || 0);
+            if (p.length === 3) return p[0] * 3600 + p[1] * 60 + p[2];
+            if (p.length === 2) return p[0] * 60 + p[1];
+            return 0;
+        };
+        const biliParseCandidates = (data) => {
+            const root = data && (data.data || data);
+            let arr = root && (root.result || root.list);
+            if (!Array.isArray(arr)) arr = root && root.data && root.data.result;
+            if (!Array.isArray(arr)) return [];
+            const out = [];
+            for (const v of arr.slice(0, 20)) {
+                if (!v || typeof v !== 'object') continue;
+                const bvid = String(v.bvid || ''), aid = String(v.aid || '');
+                if (!bvid && !aid) continue;
+                const title = String(v.title || '').replace(/<[^>]+>/g, '').trim();
+                if (!title) continue;
+                const link = biliAbs(v.arcurl || '') || ('https://www.bilibili.com/video/' + (bvid || 'av' + aid));
+                out.push({
+                    bvid, aid, title, author: String(v.author || '').trim(),
+                    duration: String(v.duration || ''), cover: biliAbs(v.pic || v.cover || ''),
+                    link, tag: String(v.tag || ''), typename: String(v.typename || ''),
+                    description: String(v.description || ''), sec: biliDurationSec(v.duration)
+                });
+            }
+            return out;
+        };
+        const biliSearch = async (kw, deadline) => {
+            const kw2 = encodeURIComponent(kw);
+            const urls = [
+                'https://api.bilibili.com/x/web-interface/search/type?search_type=video&order=totalrank&keyword=' + kw2 + '&page=1',
+                'https://api.bilibili.com/x/web-interface/wbi/search/type?search_type=video&order=totalrank&keyword=' + kw2 + '&page=1'
+            ];
+            for (const u of urls) {
+                if (Date.now() >= deadline) break;
+                const tries = [u].concat(BILI_PROXIES.map(f => f(u)));
+                for (const t of tries) {
+                    if (Date.now() >= deadline) break;
+                    const data = await biliFetchOne(t, deadline);
+                    if (!data) continue;
+                    const cands = biliParseCandidates(data);
+                    if (cands.length) return cands;
+                }
+            }
+            return null;
+        };
+
+        // 上层过滤：屏蔽标签大于一切 → 想看的标签 → 付费 → 26 分钟以上长片
+        const biliSanitize = (cands) => {
+            const block = biliBlockTagList.value, want = biliWantTagList.value;
+            const out = [];
+            for (const c of cands) {
+                if (biliHitTags(biliTagText(c), block)) continue;          // 命中屏蔽，直接 pass
+                if (want.length && !biliHitTags(biliTagText(c), want)) continue;
+                if (BILI_PAY_RE.test(c.title)) continue;
+                if (c.sec > 26 * 60) continue;
+                out.push(c);
+            }
+            return out;
+        };
+        const biliPick = (cands) => {
+            const seen = new Set();
+            (messages.value || []).slice(-BILI_SEEN_WINDOW).forEach(m => {
+                if (m && m.type === 'bilibili') {
+                    if (m.bvid) seen.add(String(m.bvid));
+                    if (m.aid) seen.add('a' + String(m.aid));
+                }
+            });
+            let pool = cands.filter(c => !seen.has(c.bvid) && !seen.has('a' + c.aid));
+            if (pool.length < 3) pool = cands.slice(0, 20);   // 全推过了允许重复，但不能一条都没有
+            if (!pool.length) return null;
+            const offset = pool.length > 10 ? Math.floor(Math.random() * (pool.length - 10)) : 0;
+            const win = pool.slice(offset, offset + 10);
+            return win[Math.floor(Math.random() * win.length)] || null;
+        };
+        const biliBuildMsg = (c, kw, kind) => {
+            const now = Date.now();
+            const title = String(c.title || '').replace(/<[^>]+>/g, '');
+            return {
+                id: genId(), sender: 'them', type: 'bilibili',
+                bvid: c.bvid || '', aid: c.aid || '',
+                title, author: c.author || 'UP主', duration: c.duration || '',
+                cover: c.cover || '', link: c.link || '', keyword: kw || '',
+                biliKind: kind, fandomVideo: kind === 'fandom' ? true : undefined,
+                content: '[B站视频] ' + title,
+                time: now, timestamp: now, from: 'them'
+            };
+        };
+        const biliUpdateConvMeta = (msg) => {
+            convMeta.lastMessageTime = Number(msg.time || msg.timestamp || Date.now());
+            convMeta.lastMessagePreview = msg.type === 'bilibili'
+                ? '[B站视频] ' + String(msg.title || '').slice(0, 20)
+                : String(msg.content || '').slice(0, 40);
+        };
+        const biliSay = (t) => {
+            biliToast.value = t;
+            clearTimeout(biliToastT);
+            biliToastT = setTimeout(() => { biliToast.value = ''; }, 2600);
+        };
+        const biliOpen = (m) => {
+            if (!m) return;
+            const bvid = String(m.bvid || ''), aid = String(m.aid || '');
+            const q = 'autoplay=1&high_quality=1&danmaku=0&quality=80';
+            let url = '';
+            if (bvid) url = 'https://player.bilibili.com/player.html?bvid=' + encodeURIComponent(bvid) + '&' + q;
+            else if (aid) url = 'https://player.bilibili.com/player.html?aid=' + encodeURIComponent(aid) + '&' + q;
+            if (!url) { try { window.open(String(m.link || ''), '_blank'); } catch (e) {} return; }
+            biliPlayer.url = url; biliPlayer.title = String(m.title || 'B站视频'); biliPlayer.open = true;
+        };
+        const biliCoverErr = (msg) => { try { msg.cover = ''; } catch (e) {} };
+        const biliDeliver = (msg) => {
+            try {
+                if (!themPush(msg)) return;                 // 拉黑期间被统一闸口挡掉，静默
+                biliUpdateConvMeta(msg);
+                try { saveAll(); } catch (e) {}
+                if (currentView.value === 'chat') {
+                    try { scrollToBottom(); } catch (e) {}
+                } else {
+                    try { unreadCount.value++; } catch (e) {}
+                    const brief = '给你分享了一个B站视频：' + String(msg.title || '').slice(0, 18);
+                    biliSay(brief);
+                    try {
+                        if (typeof Notification !== 'undefined' && Notification.permission === 'granted')
+                            new Notification('留白 · B站视频', { body: brief });
+                    } catch (e) {}
+                }
+            } catch (e) { /* 静默：绝不影响这次回复本身 */ }
+        };
+        const biliRun = async (kws, kind) => {
+            const deadline = Date.now() + BILI_TIMEOUT_MS;
+            const block = biliBlockTagList.value;
+            for (const kw of kws) {
+                if (Date.now() >= deadline) break;
+                if (biliHitTags(kw, block)) continue;       // 关键词本身命中屏蔽，换下一个
+                let cands = null;
+                try { cands = await biliSearch(kw, deadline); } catch (e) { cands = null; }
+                if (!cands || !cands.length) continue;      // 一个关键词一条都不剩 = 没搜到
+                const clean = biliSanitize(cands);
+                if (!clean.length) continue;
+                const pick = biliPick(clean);
+                if (!pick) continue;
+                biliDeliver(biliBuildMsg(pick, kw, kind));
+                return;
+            }
+        };
+        const biliMaybe = () => {
+            try {
+                const rate = biliRateNow();
+                if (rate <= 0 || Math.random() * 100 >= rate) return;
+                const role = biliRole();
+                const kind = biliPickKind(role);
+                const kws = biliKeywords(kind, role);
+                // fire-and-forget：绝不 await，回复本身不等搜索
+                biliRun(kws, kind).catch(() => {});
+            } catch (e) { /* 静默 */ }
+        };
+
         // 塔罗 / 推歌 / 送礼 / 问卷四类大卡片共用：一轮只掷一次、最多出一张，并且共享冷却。
         // 以前几个独立 if 会叠加（15%+8% 实际约 28% 会冒卡），聊得密还会连着冒。
         const CARD_CD_KEY = 'liubai_card_cd';
@@ -24765,6 +25240,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
 
         const triggerAutoReplies = (opts) => {
             if (!settings.blockedThem) aiCardMaybe();   // 每轮先按出现率抽一次「AI 帮写字卡」，不占用回复节奏
+            biliMaybe();   // [MOD-31] 统一回复事件层：AI / 字卡 / 拼字卡 / 传讯 都掷一次 bili
             if (sparkMode.value && !settings.blockedThem && !(opts && opts.bypass) && !isTyping.value && sparkRound()) return;
             if (isTyping.value) return;
             // 他不在线且这一条被判为「不回」时，整轮回复跳过；
@@ -28620,7 +29096,7 @@ const mmLoad = async () => {
         try { const d = await localforage.getItem(MOMENTS_KEY); if (Array.isArray(d)) idbList = d; } catch (e) {}
         // 两份都参与合并：镜像写失败留成空数组、或 IndexedDB 被清掉，都绝不把另一份的数据盖没
         const valid = (x) => x && typeof x.id === 'string' && x.id.slice(0, 2) === 'mm' &&
-            !MM_SEED_IDS.includes(x.id) && (x.by === 'me' || x.by === 'them');
+            !MM_SEED_IDS.includes(x.id) && (x.by === 'me' || x.by === 'them') && x.kind !== 'bili';
         const idOfTs = (x) => { const h = /^mm(\d{13})/.exec(x.id); return Number(x.ts) || (h ? Number(h[1]) : 0) || 0; };
         const map = new Map();
         (idbList || []).filter(valid).forEach(x => map.set(x.id, x));
@@ -29242,7 +29718,7 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
                 try { saveAllNow(); } catch (e) {}          // 刷新/关页前把还没落盘的设置与消息一起写完
                 try { callLiveSave(); } catch (e) {}         // 进行中的通话单独同步落盘，刷新/退出都不自动挂断
                 try { localStorage.setItem('liubai_sync_settings', JSON.stringify(settings)); } catch (e) {}
-                try { localStorage.setItem('liubai_sync_profiles', JSON.stringify({ me: { name: profiles.me.name }, them: { name: profiles.them.name } })); } catch (e) {}
+                try { localStorage.setItem('liubai_sync_profiles', JSON.stringify({ me: { name: profiles.me.name }, them: { name: profiles.them.name, truename: profiles.them.truename || '', sourceWork: profiles.them.sourceWork || '' } })); } catch (e) {}
             };
             window.addEventListener('beforeunload', flushOnLeave);
             window.addEventListener('pagehide', flushOnLeave);
@@ -29598,13 +30074,28 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
         const spOpen = () => { showMorePanel.value = false; spCheck(); switchView('spark'); };
         const spOpenFromMsg = () => { spCheck(); switchView('spark'); };
 
+        // B站视频不再进朋友圈：旧投稿（上一版留下的）一并收掉，避免变成一条空动态
+        const biliPurgeMoments = () => {
+            try {
+                const arr = moments.value;
+                if (!Array.isArray(arr)) return;
+                const kept = arr.filter(m => !(m && m.kind === 'bili'));
+                if (kept.length !== arr.length) { moments.value = kept; mmPersist(); }
+            } catch (e) {}
+        };
+        watch(moments, () => { biliPurgeMoments(); }, { deep: true });
+        biliPurgeMoments();
+
         return {
             aiGlobalState, aiGlobalToday, aiGlobalOn, aiGlobalManual, aiGlobalTick, aiGlobalRun, aiGlobalLoad, aiGlobalSave, aiGlobalPass, aiGlobalAllowed, aiGlobalNote, aiGlobalResetDay, aiToast, aiSay, aiActionPrompt, aiParseAction, aiBuildContext, aiRequest, aiRunAction, aiStateBrief,
             // 全局 AI 的四项能力写死在这里，偏好页不再展示、不给调
             AI_GLOBAL_ON, AI_VISION_ON, AI_ACT_ON, AI_GLOBAL_GAP_MIN, AI_GLOBAL_DAILY,
             aiFullOn, aiTarotOn, aiCardOn, toggleAiFull, toggleAiLimited,
-            aiCardOpen, aiCardDraft, aiCardBusy, aiCardSaved, aiCardSavedTo, aiCardRateNow,
-            aiCardMake, aiCardMaybe, aiCardDiscard, aiCardSave,
+            aiCardOpen, aiCardDraft, aiCardBusy, aiCardSaved, aiCardSavedTo, aiCardSavedMsg, aiCardRateNow,
+            aiCardList, aiCardIdx, aiCardSwitch, aiCardRaw, aiCardSuggest,
+            aiCardMake, aiCardMaybe, aiCardDiscard, aiCardSave, aiCardSaveAll,
+            biliPlayer, biliToast, biliWantTagList, biliBlockTagList, biliRemoveTag,
+            biliOpen, biliCoverErr, convMeta, biliRateNow,
             showIntro, introDur, currentView, unreadCount, messages, inputText, isTyping, profiles, settings, replyGroups, emojiList, libraryTab, searchQuery, activeGroupFilter, showGroupManager, showCardEditor, editingCard, filteredCards,
             patActions, patAll, patEditorOpen, patEditingId, patDraftMe, patDraftThem, patPickerOpen, patFormat, patTail,
             patOpenEditor, patSaveCard, patDelete, patPickFromLibrary, patViewCard, patOpenPicker, patPickFromChat, patGoManage, patSend,
