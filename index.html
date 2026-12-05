@@ -8048,13 +8048,13 @@ html, body { overscroll-behavior-y: none; }
                         <span v-if="!biliKwPreview.length" class="text-[11px] text-muted/80">留空时按内置词库挑</span>
                     </div>
                     <div class="mt-2 text-[10px] text-muted/80 leading-relaxed">上次搜索：
-                        <span v-if="biliDiag.last==='ok'" class="text-green-600">推了一条 · 「{{ biliDiag.kw }}」</span>
+                        <span v-if="biliDiag.last==='ok'" class="text-green-600">推了一条 · 「{{ biliDiag.kw }}」<em class="not-italic opacity-70" v-if="biliDiag.via"> · 经 {{ biliDiag.via }}</em></span>
                         <span v-else-if="biliDiag.last==='empty'">有响应，但候选全被过滤 / 无结果</span>
                         <span v-else-if="biliDiag.last==='blocked'" class="text-red-500">请求被拦截或断网（浏览器跨域拦截最常见）</span>
                         <span v-else>还没轮到</span>
                     </div>
                 </div>
-                <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">默认 2%，设 0 永不推。每次产生一条回复（AI、单句字卡、拼字卡、传讯都算）掷一次；抽中才去搜，搜不到静静跳过，不重试不刷屏，绝不拖住这次回复。屏蔽标签大于一切：视频标题 / 标签 / 分区 / 简介 / UP主只要命中，哪怕同时符合想看的标签也直接 pass；付费、会员、26 分钟以上的长片也一律不推。100% 只保证每轮都去搜，搜不到仍会静默跳过。</span></div>
+                <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">默认 2%，设 0 永不推。每次产生一条回复（AI、单句字卡、拼字卡、传讯都算）掷一次；抽中才去搜，搜不到静静跳过，不重试不刷屏，绝不拖住这次回复。屏蔽标签大于一切：视频标题 / 标签 / 分区 / 简介 / UP主只要命中，哪怕同时符合想看的标签也直接 pass；付费、会员、26 分钟以上的长片也一律不推。100% 只保证每轮都去搜；直连被跨域拦截时会自动并行换多条公共通道，都不会打断这一次回复。</span></div>
             </div>
         </section>
         <button @click="clearChat" class="w-full text-left p-4 bg-surface border border-border rounded-xl text-red-500 hover:bg-red-500/5 flex justify-between items-center">焚毁旧梦 <i data-lucide="flame" class="w-4 h-4"></i></button>
@@ -24961,7 +24961,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         const biliToast = ref('');
         let biliToastT = null;
         // 可观测：只在偏好页显示，聊天里依旧静默、不刷屏
-        const biliDiag = reactive({ last: 'idle', at: 0, words: [], kw: '' });
+        const biliDiag = reactive({ last: 'idle', at: 0, words: [], kw: '', via: '' });
         let biliNetOk = false;
         // 会话摘要：每条消息落地都更新（等价 lastMessageTime / lastMessagePreview）
         const convMeta = reactive({ lastMessageTime: 0, lastMessagePreview: '' });
@@ -25107,25 +25107,49 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             return kws.filter(k => k && !biliHitTags(k, block)).slice(0, 6);
         });
 
-        // 搜索：接口按顺序 → 单个接口直连失败/解析不出 → 1~2 个公共 CORS 代理 → 换下一个接口
-        const BILI_PROXIES = [
-            u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
-            u => 'https://corsproxy.io/?url=' + encodeURIComponent(u)
+        // 自动搜索路径：多接口 × 多公共通道并行竞速，谁先回有效结果就用谁
+        // 静态页直连 B站 会被浏览器跨域拦，所以直连只当零成本试一次，主体走公共通道
+        const BILI_CHANNELS = [
+            { name: '直连',           make: u => u },
+            { name: 'allorigins',     make: u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u) },
+            { name: 'allorigins/get', make: u => 'https://api.allorigins.win/get?url=' + encodeURIComponent(u) },
+            { name: 'codetabs',       make: u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u) },
+            { name: 'corsproxy.io',   make: u => 'https://corsproxy.io/?url=' + encodeURIComponent(u) },
+            { name: 'corsproxy.org',  make: u => 'https://corsproxy.org/?url=' + encodeURIComponent(u) },
+            { name: 'cors.lol',       make: u => 'https://api.cors.lol/?url=' + encodeURIComponent(u) },
+            { name: 'cors.eu.org',    make: u => 'https://cors.eu.org/' + u },
+            { name: 'thingproxy',     make: u => 'https://thingproxy.freeboard.io/fetch/' + u },
+            { name: 'jina',           make: u => 'https://r.jina.ai/http://' + u.replace(/^https?:\/\//, '') }
         ];
+        // 代理返回格式不统一：原样 JSON / 外面包 contents（allorigins get）/ 文本里嵌 JSON（jina）
+        const biliDecode = (txt) => {
+            let s = String(txt || '').trim();
+            if (!s) return null;
+            const parse = (x) => { try { return JSON.parse(x); } catch (e) { return null; } };
+            let o = s.charAt(0) === '{' ? parse(s) : null;
+            if (!o) { const a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a >= 0 && b > a) o = parse(s.slice(a, b + 1)); }
+            if (!o || typeof o !== 'object') return null;
+            if (typeof o.contents === 'string') { const inner = parse(o.contents); if (inner && typeof inner === 'object') return inner; }
+            if (o.data && typeof o.data.contents === 'string') { const inner = parse(o.data.contents); if (inner && typeof inner === 'object') return inner; }
+            return o;
+        };
         const biliFetchOne = async (url, deadline) => {
             const left = deadline - Date.now();
             if (left <= 200) return null;
             const ctl = new AbortController();
-            const t = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, Math.max(600, Math.min(3500, left)));
+            const to = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, Math.max(600, Math.min(3200, left)));
             try {
                 const res = await fetch(url, { credentials: 'omit', signal: ctl.signal });
                 if (!res || !res.ok) return null;
                 const txt = await res.text();
                 if (!txt) return null;
-                return JSON.parse(txt);
+                const data = biliDecode(txt);
+                if (!data || typeof data !== 'object') return null;
+                return { got: true, cands: biliParseCandidates(data) };
             } catch (e) { return null; }
-            finally { clearTimeout(t); }
+            finally { clearTimeout(to); }
         };
+
         const biliAbs = (u) => {
             const t = String(u || '').trim();
             if (!t) return '';
@@ -25145,7 +25169,16 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             const root = data && (data.data || data);
             let arr = root && (root.result || root.list);
             if (!Array.isArray(arr)) arr = root && root.data && root.data.result;
+            // search/all/v2 会把结果按类型分组：{ result: [ {result_type:'video', data:[...]}, ... ] }
+            if (!Array.isArray(arr) && root && root.result && typeof root.result === 'object')
+                arr = Object.values(root.result).find(x => Array.isArray(x)) || [];
             if (!Array.isArray(arr)) return [];
+            const flat = [];
+            for (const x of arr) {
+                if (x && typeof x === 'object' && Array.isArray(x.data)) flat.push(...x.data);
+                else flat.push(x);
+            }
+            arr = flat;
             const out = [];
             for (const v of arr.slice(0, 20)) {
                 if (!v || typeof v !== 'object') continue;
@@ -25165,25 +25198,48 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         };
         const biliSearch = async (kw, deadline) => {
             const kw2 = encodeURIComponent(kw);
-            const urls = [
+            const apis = [
                 'https://api.bilibili.com/x/web-interface/search/type?search_type=video&order=totalrank&keyword=' + kw2 + '&page=1',
-                'https://api.bilibili.com/x/web-interface/wbi/search/type?search_type=video&order=totalrank&keyword=' + kw2 + '&page=1'
+                'https://api.bilibili.com/x/web-interface/wbi/search/type?search_type=video&order=totalrank&keyword=' + kw2 + '&page=1',
+                'https://api.bilibili.com/x/web-interface/search/all/v2?keyword=' + kw2 + '&page=1'
             ];
-            let got = false;
-            for (const u of urls) {
-                if (Date.now() >= deadline) break;
-                const tries = [u].concat(BILI_PROXIES.map(f => f(u)));
-                for (const t of tries) {
-                    if (Date.now() >= deadline) break;
-                    const data = await biliFetchOne(t, deadline);
-                    if (!data) continue;
-                    got = true;                     // 拿到过一次有效响应 = 网络通
-                    const cands = biliParseCandidates(data);
-                    if (cands.length) { biliNetOk = true; return cands; }
-                }
-            }
-            if (got) biliNetOk = true;
-            return null;
+            const channels = [];
+            BILI_CHANNELS.forEach(ch => apis.forEach((u, ai) => {
+                // 直连只试主接口一次，避免明知会被拦还重复发
+                if (ch.name === '直连' && ai > 0) return;
+                channels.push({ name: ch.name, url: ch.make(u) });
+            }));
+            // 并行竞速：全部一起发（轻微错峰），谁先回有效候选就用谁；空响应不抢先结束
+            return await new Promise((resolve) => {
+                let done = false, pending = channels.length, got = false;
+                const timer = setTimeout(() => { if (!done) { done = true; resolve(null); } },
+                    Math.max(0, deadline - Date.now()));
+                const settle = (cands, name) => {
+                    if (done) return;
+                    if (cands && cands.length) {
+                        done = true; clearTimeout(timer);
+                        biliNetOk = true; biliDiag.via = name;
+                        resolve(cands);
+                    }
+                };
+                const run = async (ch) => {
+                    if (done || Date.now() >= deadline) { pending--; return; }
+                    try {
+                        const r = await biliFetchOne(ch.url, deadline);
+                        if (r && r.got) got = true;
+                        if (r && r.cands) settle(r.cands, ch.name);
+                    } catch (e) {}
+                    finally {
+                        pending--;
+                        if (!done && pending === 0) {
+                            done = true; clearTimeout(timer);
+                            biliNetOk = got;            // 本轮通道是否真的通了，供上层决定要不要换词
+                            resolve(null);
+                        }
+                    }
+                };
+                channels.forEach((ch, i) => setTimeout(() => run(ch), i * 8));
+            });
         };
 
         // 上层过滤：屏蔽标签大于一切 → 付费 → 26 分钟以上长片
@@ -25271,13 +25327,15 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             const deadline = Date.now() + BILI_TIMEOUT_MS;
             const block = biliBlockTagList.value, want = biliWantTagList.value;
             biliNetOk = false;
-            biliDiag.at = Date.now(); biliDiag.words = kws.slice(0, 6);
+            biliDiag.at = Date.now(); biliDiag.words = kws.slice(0, 6); biliDiag.via = '';
             for (const kw of kws) {
                 if (Date.now() >= deadline) break;
                 if (biliHitTags(kw, block)) continue;       // 关键词本身命中屏蔽，换下一个
                 let cands = null;
                 try { cands = await biliSearch(kw, deadline); } catch (e) { cands = null; }
-                if (!cands || !cands.length) continue;      // 一个关键词一条都不剩 = 没搜到
+                // 整轮通道都被拦/断网时，换关键词也没意义，直接收手（不再空转几十个请求）
+                if ((!cands || !cands.length) && !biliNetOk) break;
+                if (!cands || !cands.length) continue;      // 通道通了但这一词没结果，换下一个词
                 const clean = biliSanitize(cands);
                 if (!clean.length) continue;
                 // 软相关：命中想看标签的排前面，但不再硬性丢弃一个都没命中的
