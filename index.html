@@ -1629,60 +1629,7 @@ body { background-color:#d1d5db; font-family:"PingFang SC","Microsoft YaHei",sys
 .sp-msg-go { margin-top:10px; padding-top:9px; border-top:1px solid var(--color-border); font-size:11px; color:var(--color-accent); letter-spacing:.06em; }
 .app-container { width:100vw; height:100vh; height:100dvh; background:var(--color-bg); position:relative; display:flex; flex-direction:column; overflow:hidden; overscroll-behavior:none; }
 
-/* ===== 强制全屏：网站自己画上下两条状态栏，中间页面整体让出位置 ===== */
-/* 顶栏内容整体往下让一截，避开挖孔/摄像头；底栏内容往上提一点，上下都留口气 */
-:root { --fs-top: calc(52px + env(safe-area-inset-top, 0px)); --fs-bottom: calc(36px + env(safe-area-inset-bottom, 0px)); }
-.app-container.fs-on { height:calc(100dvh - var(--fs-top) - var(--fs-bottom)) !important; top:var(--fs-top); }
-/* body 原本把 #app 垂直居中；内容区变矮后会整体下移，全屏时改成贴顶 */
-body.fs-active { align-items:flex-start !important; justify-content:flex-start !important; }
-/* #app 的淡入动画会自成一「层」：不提权的话，里面再高的 z-index 也压不住页面里铺满的弹层，
-   阅读室、弹窗一开就把上下状态栏吞掉，退出按钮自然按不到。全屏时把整个根容器提到最上层。 */
-body.fs-active #app { position:relative; z-index:9998; }
-/* 阅读室这类视图直接挂在 #app 下（不在被下推的 app-container 里），
-   全屏时会从屏幕 0 开始，header 连同左上返回键被顶栏盖住。这里让它们也避让上下条。 */
-body.fs-active #app > .absolute.inset-0 { top:var(--fs-top) !important; bottom:var(--fs-bottom) !important; }
-/* 通话页是挂在 #app 下的整屏浮层。全屏时 #app 本身已被压成「内容区高度」，
-   再按 top/bottom 各让一次会让浮层提前收在底栏上方，聊天页的「书写…」输入栏
-   就从下面露出来（串页）。这里改成按视口精确算高度：从顶栏底一直铺到底栏顶，
-   把聊天页整段盖住；顶栏/底栏 z-index 更高，仍浮在最上面可点。 */
-body.fs-active .video-call-overlay {
-  top: var(--fs-top) !important;
-  bottom: auto !important;
-  height: calc(100dvh - var(--fs-top) - var(--fs-bottom)) !important;
-}
-.fs-bar { position:fixed; left:0; right:0; z-index:10000; box-sizing:border-box; display:flex; align-items:center;
-          gap:10px; padding:0 18px; background:var(--color-bg); color:var(--color-text); pointer-events:auto;
-          border-color:var(--color-border); transition:none;
-          font-family:"Noto Serif SC",'Noto Serif SC Offline',"Songti SC",serif; user-select:none; }
-.fs-bar.top { top:0; height:var(--fs-top);
-              padding-top:calc(env(safe-area-inset-top, 0px) + 18px);
-              border-bottom:1px solid var(--color-border); }
-.fs-bar.bottom { bottom:0; height:var(--fs-bottom);
-                 padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 10px);
-                 border-top:1px solid var(--color-border); }
-.fs-side { flex:1; min-width:0; display:flex; align-items:center; gap:7px; font-size:10px;
-           letter-spacing:.1em; color:var(--color-muted); white-space:nowrap; overflow:hidden; }
-.fs-side.right { justify-content:flex-end; }
-.fs-brand { font-size:11px; letter-spacing:.24em; color:var(--color-text); opacity:.82; }
-.fs-rule { flex:none; width:22px; height:1px; background:var(--color-border); }
-.fs-star { font-size:8px; color:var(--color-accent); opacity:.7; flex:none; }
-.fs-clock { font-size:15px; letter-spacing:.12em; font-variant-numeric:tabular-nums;
-            color:var(--color-text); white-space:nowrap; }
-.fs-hint { font-size:9px; letter-spacing:.06em; color:var(--color-muted); opacity:.7; white-space:nowrap; }
-.fs-bat { flex:none; width:19px; height:10px; border:1px solid var(--color-muted); border-radius:2.5px;
-          position:relative; opacity:.75; }
-.fs-bat::after { content:''; position:absolute; right:-4px; top:2px; width:2px; height:4px;
-                 border-radius:0 1px 1px 0; background:var(--color-muted); }
-.fs-bat-fill { position:absolute; left:1.5px; top:1.5px; bottom:1.5px; border-radius:1px;
-               background:var(--color-muted); transition:width .4s; }
-.fs-bolt { flex:none; font-size:9px; color:var(--color-accent); }
-.fs-pct { font-size:10px; letter-spacing:.06em; color:var(--color-muted); font-variant-numeric:tabular-nums; }
-.fs-grip { width:46px; height:3px; border-radius:3px; background:var(--color-muted); opacity:.34; }
-.fs-exit { flex:none; font-size:10px; letter-spacing:.1em; padding:4px 10px; border-radius:999px;
-           border:1px solid var(--color-border); background:transparent; color:var(--color-muted);
-           font-family:inherit; cursor:pointer; }
-.fs-exit:active { background:var(--color-border); }
-.fs-bar.top.tappable { cursor:pointer; }
+
 @media (min-width:768px) { .app-container { width:375px; height:812px; max-height:100vh; max-height:100dvh; border-radius:40px; box-shadow:0 25px 50px -12px rgba(0,0,0,.25), inset 0 0 0 8px #000; border:1px solid #333; } }
 .msg-bubble { display:inline-block!important; padding:8px 12px!important; border-radius:20px!important; color:rgba(0,0,0,.85)!important; position:relative!important; background:rgba(255,255,255,.72)!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; line-height:1.45!important; border:1px solid rgba(255,255,255,.6)!important; box-shadow:0 2px 6px rgba(0,0,0,.04), inset 0 1px 0 rgba(255,255,255,.8)!important; word-wrap:break-word; max-width:100%; }
 .dark .msg-bubble { color:rgba(255,255,255,.92)!important; background:rgba(38,38,44,.82)!important; border:1px solid rgba(255,255,255,.12)!important; box-shadow:0 2px 6px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.05)!important; }
@@ -1736,19 +1683,17 @@ body.fs-active .video-call-overlay {
 /* 形体兜底：万一某条气泡没走到 inline，这两个类也得真有字形，不再是空类名 */
 .msg-bubble.serif-text { font-family:'Noto Serif SC','Noto Serif SC Offline','Songti SC','STSong','SimSun','Noto Serif CJK SC','Source Han Serif SC',serif; letter-spacing:.035em; }
 .msg-bubble.sans-text  { font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif; letter-spacing:0; }
-/* 气泡：收扁收薄，边细一圈，留一点轻立体感；字仍是她要的 16px，不动 */
+/* 气泡：低对比暖灰、无边框、留白更舒展；字仍是她要的 16px，不动 */
 .msg-bubble {
-  padding:8px 13px !important; border-radius:18px !important;
-  border:1px solid rgba(255,255,255,.88) !important;
-  background:rgba(255,255,255,.92) !important; line-height:1.45 !important;
-  box-shadow:0 5px 14px -8px rgba(0,0,0,.15),
-             inset 0 1px 0 rgba(255,255,255,.92) !important;
+  padding:10px 15px !important; border-radius:14px !important;
+  border:0 !important;
+  background:#f3f3f1 !important; line-height:1.6 !important;
+  box-shadow:none !important; color:#2b2b2d !important;
 }
 .dark .msg-bubble {
-  border:1px solid rgba(255,255,255,.14) !important;
-  background:rgba(42,42,48,.92) !important;
-  box-shadow:0 6px 16px -8px rgba(0,0,0,.5),
-             inset 0 1px 0 rgba(255,255,255,.06) !important;
+  border:0 !important;
+  background:#1c1c1f !important;
+  box-shadow:none !important; color:#eeeeef !important;
 }
 /* 底部：去掉那条把输入区钉死的横分隔线，让白卡自己浮起来 */
 .chat-composer-wrap {
@@ -1762,13 +1707,11 @@ body.fs-active .video-call-overlay {
   min-height:60px !important; padding:8px 12px !important; gap:8px !important;
   border-radius:22px !important; border:2px solid var(--color-border) !important;
   background:var(--color-surface) !important;
-  box-shadow:0 11px 24px -11px rgba(0,0,0,.20), 0 3px 7px rgba(0,0,0,.05),
-             inset 0 1px 0 rgba(255,255,255,.95) !important;
+  box-shadow:none !important;
 }
 .dark .chat-composer {
   border-color:rgba(255,255,255,.16) !important;
-  box-shadow:0 13px 26px -11px rgba(0,0,0,.60), 0 3px 7px rgba(0,0,0,.28),
-             inset 0 1px 0 rgba(255,255,255,.07) !important;
+  box-shadow:none !important;
 }
 .chat-input { padding-top:9px !important; padding-bottom:9px !important;
   font-size:16px !important; min-height:38px !important; line-height:1.5 !important; }
@@ -1776,35 +1719,6 @@ body.fs-active .video-call-overlay {
   box-shadow:0 3px 10px -6px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.9) !important; }
 .dark .chat-quote { border-color:rgba(255,255,255,.16) !important;
   box-shadow:0 3px 10px -6px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06) !important; }
-/* 全屏下键盘弹起：整块钉在键盘上沿，像普通输入框那样贴着键盘，不悬浮、不飘到页面上方。
-   --kb-h 就是「视口底到键盘上沿」的距离，用 bottom 定位比整体上移稳，
-   不会被容器压缩再叠一次位移。非全屏走浏览器原生压缩，一点不动。 */
-html.kb-on body.fs-active .chat-composer-wrap {
-  position:fixed !important;
-  left:0 !important; right:0 !important;
-  bottom:calc(var(--kb-h, 0px) + env(safe-area-inset-bottom, 0px)) !important;
-  width:100%;
-  padding:8px 14px 9px !important; z-index:60;
-  background:var(--color-surface) !important;
-  border-top:1px solid var(--color-border) !important;
-}
-html.dark.kb-on body.fs-active .chat-composer-wrap { background:var(--color-surface) !important; }
-html.kb-on body.fs-active .chat-composer {
-  min-height:54px !important; padding:7px 10px !important; gap:7px !important;
-  border-radius:18px !important; border:1.5px solid var(--color-border) !important;
-  background:var(--color-bg) !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9) !important;
-}
-html.dark.kb-on body.fs-active .chat-composer {
-  border-color:rgba(255,255,255,.16) !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06) !important;
-}
-html.kb-on body.fs-active .chat-input { min-height:38px !important; padding-top:8px !important; padding-bottom:8px !important; }
-html.kb-on body.fs-active .chat-ico-btn { width:34px !important; height:34px !important; }
-html.kb-on body.fs-active .chat-send-btn { width:38px !important; height:38px !important; }
-html.kb-on body.fs-active .chat-quote { padding:6px 10px !important; margin-bottom:6px !important; }
-/* 输入条钉住后脱离了排版流，给消息区留一点底，滚到底时最后一条不被压住 */
-html.kb-on body.fs-active #chat-container { padding-bottom:76px !important; }
 /* 【优化】will-change 只在过渡进行中声明，结束后撤掉。常驻 will-change 会让浏览器
    一直维持合成层，页面积累多了就掉帧。 */
 .view-enter-active,.view-leave-active { transition:transform .3s cubic-bezier(.25,.8,.25,1), opacity .3s ease; position:absolute; width:100%; height:100%; will-change:transform,opacity; }
@@ -3014,11 +2928,6 @@ html.dark.theme-xinghua .music-page {
 .dark .tx-send { box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 3px rgba(167,139,250,.10); }
 .tx-send:active { transform:scale(.94); }
 
-html.kb-on body.fs-active #chat-container.spark-on { padding-bottom:0 !important; }
-html.kb-on body.fs-active .tx-card.me { height:116px; }
-html.kb-on body.fs-active .tx-pair-wrap { gap:6px; }
-html.kb-on body.fs-active .tx-me-body { padding:6px 18px 2px; }
-html.kb-on body.fs-active .tx-tools { padding:8px 16px 9px; }
 
 .chat-state { display:inline-flex; align-items:center; gap:4px; flex:none; white-space:nowrap;
   font-size:9px; letter-spacing:.08em; line-height:1.4; color:var(--color-muted);
@@ -3027,6 +2936,94 @@ html.kb-on body.fs-active .tx-tools { padding:8px 16px 9px; }
 .chat-state i { width:5px; height:5px; border-radius:50%; display:block; flex:none; }
 .chat-state.online i { background:#7FB08A; }
 .chat-state.offline i { background:#A8A8AD; }
+
+/* ===== 聊天页顶栏：极简细线（对照参考图）· 功能与绑定一处不动 =====
+   用 #app 前缀提高特异性，压过前面「聊天页立体化」那组 !important；
+   只作用于顶栏，底部输入条保持原样。 */
+#app .chat-room-hd {
+  height:66px !important; padding:0 16px !important;
+  background:var(--color-bg) !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  border:0 !important;
+  border-bottom:1px solid var(--color-border) !important;
+  border-radius:0 !important; box-shadow:none !important;
+  position:relative; z-index:12;
+}
+html.dark #app .chat-room-hd { box-shadow:none !important; }
+
+/* 返回：圆形浅底 + 细箭头 */
+#app .chat-room-hd .chat-back-btn {
+  width:38px !important; height:38px !important; padding:0 !important;
+  margin-left:0 !important; flex:none;
+  display:inline-flex !important; align-items:center; justify-content:center;
+  border-radius:50% !important; border:0 !important;
+  background:rgba(0,0,0,.035) !important;
+  color:var(--color-text) !important; box-shadow:none !important;
+}
+html.dark #app .chat-room-hd .chat-back-btn { background:rgba(255,255,255,.07) !important; }
+#app .chat-room-hd .chat-back-btn i[data-lucide],
+#app .chat-room-hd .chat-back-btn svg {
+  width:18px !important; height:18px !important; stroke-width:1.4 !important; }
+
+/* 头像：圆形、去掉厚边框与投影（圆角仍由设置里的 avatarRadius 控制） */
+#app .chat-room-hd .chat-hd-av {
+  width:46px !important; height:46px !important;
+  border:1px solid var(--color-border) !important; box-shadow:none !important; }
+html.dark #app .chat-room-hd .chat-hd-av {
+  border-color:rgba(255,255,255,.14) !important; box-shadow:none !important; }
+
+/* 名字：贴近参考的实心黑字，字距收一点 */
+#app .chat-room-hd .chat-hd-name {
+  font-size:16px !important; font-weight:500 !important;
+  letter-spacing:.06em !important; color:var(--color-text) !important; }
+
+/* 在线状态：绿点 + 淡灰小字，不再是带框胶囊 */
+#app .chat-room-hd .chat-state {
+  padding:0 !important; border:0 !important; background:none !important;
+  box-shadow:none !important; border-radius:0 !important;
+  font-size:12px !important; letter-spacing:.04em !important;
+  color:var(--color-muted) !important; gap:6px !important; }
+#app .chat-room-hd .chat-state i { width:7px !important; height:7px !important; }
+html.dark #app .chat-room-hd .chat-state { border:0 !important; box-shadow:none !important; }
+#app .chat-room-hd .chat-typing { font-size:11px !important; color:var(--color-muted) !important; }
+
+/* 右侧三个功能：位置 / @click / on 状态全不变，只收成极淡细线图标 */
+#app .chat-room-hd .chat-hd-btn {
+  width:32px !important; height:32px !important; margin:0 !important; padding:0 !important;
+  border:0 !important; border-radius:50% !important;
+  background:transparent !important; box-shadow:none !important;
+  color:var(--color-muted) !important; opacity:.48;
+  display:inline-flex !important; align-items:center; justify-content:center; }
+#app .chat-room-hd .chat-hd-btn:hover { opacity:.95; }
+#app .chat-room-hd .chat-hd-btn.on { opacity:1; color:var(--color-accent) !important; }
+html.dark #app .chat-room-hd .chat-hd-btn { border:0 !important; box-shadow:none !important; }
+#app .chat-room-hd .chat-hd-btn svg,
+#app .chat-room-hd .chat-hd-btn i[data-lucide] { stroke-width:1.4 !important; }
+
+/* ===== 喊他上线 · 底部小窗口 ===== */
+.call-bar { margin:0 0 9px; padding:10px 12px 9px; border:1px solid var(--color-border);
+  border-radius:14px; background:var(--color-surface);
+  box-shadow:0 2px 9px -4px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.85);
+  animation:msgReadIn .28s ease both; -webkit-tap-highlight-color:transparent; }
+.call-bar-hd { display:flex; align-items:center; gap:6px; font-size:10px;
+  letter-spacing:.1em; color:var(--color-muted); }
+.call-bar-dot { width:5px; height:5px; border-radius:50%; background:#A8A8AD; display:block; flex:none; }
+.call-bar-x { margin-left:auto; opacity:.55; cursor:pointer; font-size:11px; padding:0 2px; }
+.call-bar-txt { margin-top:6px; font-size:12px; line-height:1.7; color:var(--color-text); }
+.call-bar-acts { display:flex; gap:8px; margin-top:9px; }
+.call-act { flex:1; text-align:center; padding:7px 0; border:1px solid var(--color-border);
+  border-radius:999px; font-size:11px; letter-spacing:.06em; color:var(--color-text);
+  background:var(--color-bg); cursor:pointer; transition:transform .15s ease, opacity .15s ease; }
+.call-act.main { background:var(--color-text); color:var(--color-surface); border-color:var(--color-text); }
+.call-act.ghost { flex:0 0 84px; color:var(--color-muted); }
+.call-act:active { transform:scale(.97); }
+.call-act.off { opacity:.42; pointer-events:none; }
+.call-toast { margin:0 0 9px; padding:8px 12px; border:1px solid var(--color-border);
+  border-radius:999px; background:var(--color-surface); font-size:11px; text-align:center;
+  letter-spacing:.06em; color:var(--color-muted); animation:msgReadIn .28s ease both; }
+.dark .call-bar { box-shadow:0 3px 12px -4px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06); }
+.dark .call-act.main { background:var(--color-text); color:var(--color-bg); }
+
 .chat-typing { flex:none; white-space:nowrap; font-size:9px; letter-spacing:.06em;
   color:var(--color-muted); opacity:.85; animation:msgReadIn .3s ease both; }
 .msg-menu-cap { display:flex; align-items:center; justify-content:space-between;
@@ -3493,9 +3490,6 @@ html.dark .ai-card-all { background:rgba(168,85,247,.08); }
 .ai-card-done { position:relative; z-index:1; margin-top:12px; text-align:center; min-height:40px;
     line-height:40px; font-size:11px; letter-spacing:.1em; color:var(--color-accent); }
 .ai-card-done em { font-style:normal; font-size:8px; opacity:.72; }
-/* 强制全屏：让开上下状态栏；键盘弹起时再让开键盘 */
-body.fs-active .ai-card-mask { top:var(--fs-top); bottom:var(--fs-bottom); }
-html.kb-on body.fs-active .ai-card-mask { bottom:calc(var(--fs-bottom) + var(--kb-h, 0px)); align-items:flex-start; padding-top:12px; }
 
 /* 偏好 · 只用在这两处 */
 .ai-only-hd { padding:0 0 8px; border-bottom:1px solid var(--color-border); }
@@ -5484,6 +5478,51 @@ html.dark { --hp-paper:#E7E2D6; --hp-ink:#4A423C; --hp-line:rgba(74,66,60,.38); 
 .hp-anv-pick { position:absolute; top:5px; right:5px; font-size:9px; color:#fff;
                background:rgba(0,0,0,.34); padding:2px 6px; border-radius:8px; }
 
+/* 第一面：拍立得、方格图标、纪念日卡一起轻放大约 8%，各块比例保持一致；
+   不再让纪念日卡独吞剩余高度，底下留一段空白，整页不顶满 */
+.hp-track > .hp-page:nth-child(1) .hp-stack { height:33vh !important; min-height:212px !important; max-height:300px !important; }
+.hp-track > .hp-page:nth-child(1) .hp-col { gap:10px !important; }
+.hp-track > .hp-page:nth-child(1) .hp-cell-box { width:61px !important; height:61px !important; border-radius:15px !important; }
+.hp-track > .hp-page:nth-child(1) .hp-cell-box .hp-cell-ico { width:26px !important; height:26px !important; }
+.hp-track > .hp-page:nth-child(1) .hp-cell-name { font-size:12px !important; }
+
+/* 纪念日卡：比最早的 76px 大一点，但固定高度、不撑满，下面留白 */
+.hp-anniv-bottom { height:104px !important; flex:none !important; min-height:0 !important;
+    margin:12px 0 16px; border-radius:12px;
+    background-image:linear-gradient(120deg, rgba(139,124,246,.12), rgba(139,124,246,.015)); }
+/* 下面几条带 !important：早先「纪念日缩扁」那组固定小字号在后面，得压住 */
+.hp-anniv.hp-anniv-bottom .hp-ph { font-size:13px !important; letter-spacing:.1em; }
+.hp-anniv.hp-anniv-bottom .hp-anv-mask {
+    padding:10px 14px !important;
+    display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; gap:2px; }
+.hp-anniv.hp-anniv-bottom .hp-anv-name { font-size:12px !important; letter-spacing:.1em; opacity:.96; }
+.hp-anniv.hp-anniv-bottom .hp-anv-days { font-size:24px !important; line-height:1.02; margin-top:0; }
+.hp-anniv.hp-anniv-bottom .hp-anv-days b { font-size:12px !important; margin-left:3px; }
+.hp-anniv.hp-anniv-bottom .hp-anv-pick {
+    top:7px !important; right:7px !important; font-size:10px !important;
+    padding:4px 9px !important; border-radius:999px; }
+/* 没传背景图时底子是浅色淡渐变，白字会发虚：换成主题深色字，深色模式自动翻 */
+.hp-anniv.hp-anniv-bottom.hp-anv-empty .hp-anv-mask { background:none; }
+.hp-anniv.hp-anv-empty .hp-ph,
+.hp-anniv.hp-anv-empty .hp-anv-name,
+.hp-anniv.hp-anv-empty .hp-anv-days { color:var(--color-text) !important; }
+.hp-anniv.hp-anv-empty .hp-anv-pick { color:var(--color-text) !important;
+    background:rgba(255,255,255,.58) !important; border:1px solid var(--color-border); }
+html.dark .hp-anniv.hp-anv-empty .hp-anv-pick { background:rgba(255,255,255,.14) !important; }
+/* 纪念日独立设置弹窗 */
+.hp-as-body { padding:4px 2px 2px; }
+.hp-as-field { margin-top:13px; }
+.hp-as-lab { font-size:10px; letter-spacing:.1em; color:var(--color-muted); margin-bottom:7px; }
+.hp-as-inp { width:100%; box-sizing:border-box; padding:10px 11px; border-radius:10px;
+    border:1px solid var(--color-border); background:var(--color-bg); color:var(--color-text);
+    font-size:13px; font-family:inherit; }
+.hp-as-row { display:flex; gap:8px; margin-top:14px; }
+.hp-as-row button { flex:1; padding:9px 6px; border-radius:10px; border:1px solid var(--color-border);
+    background:var(--color-bg); color:var(--color-muted); font-size:11px; font-family:inherit; cursor:pointer; }
+.hp-as-row button:active { color:var(--color-accent); }
+.hp-as-tip { margin-top:13px; font-size:10px; line-height:1.8; color:var(--color-muted); }
+
+
 .hp-tall { position:relative; flex:1; border-radius:4px; background:var(--hp-paper);
            box-shadow:0 3px 13px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.05);
            cursor:pointer; min-height:0; box-sizing:border-box; overflow:hidden; }
@@ -5908,6 +5947,10 @@ html.dark .hr-cell.bond .hr-cell-v, .dark .hr-cell.bond .hr-cell-v { color:var(-
 .hp3-card { background:var(--color-surface); border:1px solid var(--color-border); border-radius:16px;
             padding:10px 12px 9px; box-shadow:0 2px 10px rgba(0,0,0,.03); flex-shrink:0;
             position:relative; overflow:hidden; }
+.hp3-moved { margin:14px 0 22px; }
+.hp3-moved { margin-bottom:10px !important; }
+.hp3-moved-link { margin:0 0 22px !important; }
+.hp3-hd-moved { margin:2px 0 0 !important; }
 .dark .hp3-card { box-shadow:0 2px 14px rgba(0,0,0,.28); }
 .hp3-card::before, .hp3-link::before {
     content:''; position:absolute; left:0; right:0; top:0; height:62%; pointer-events:none;
@@ -6200,21 +6243,6 @@ html.dark .hr-cell.bond .hr-cell-v, .dark .hr-cell.bond .hr-cell-v { color:var(-
 .mm-act.on { color:var(--color-accent); border-color:var(--color-accent); }
 .mm-act-heart { display:inline-flex; align-items:center; justify-content:center; padding:5px 9px; }
 .mm-heart-ico { width:14px; height:14px; display:block; }
-/* 强制全屏：底部白卡让开下状态栏；键盘弹起时再往上让开键盘 */
-body.fs-active .mm-mask { bottom:calc(var(--fs-bottom) + var(--kb-h, 0px)); }
-body.fs-active .mm-input-card { padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
-/* 全屏下键盘弹起：把整张卡收紧，取消/发出去钉在底部，不挤没 */
-html.kb-on body.fs-active .mm-input-card {
-    max-height:calc(100dvh - var(--fs-top) - var(--fs-bottom) - var(--kb-h, 0px) - 4px);
-    padding:9px 14px 10px; }
-html.kb-on body.fs-active .mm-input-hd { margin-bottom:6px; font-size:11px; }
-html.kb-on body.fs-active .mm-by { margin-bottom:7px; }
-html.kb-on body.fs-active .mm-input { min-height:42px; padding:8px 10px; }
-html.kb-on body.fs-active .mm-emoji-row { margin:6px 0 4px; }
-html.kb-on body.fs-active .mm-he-note { padding:8px 10px; margin:4px 0; }
-html.kb-on body.fs-active .mm-input-btns {
-    position:sticky; bottom:-10px; z-index:2; padding:8px 0 2px;
-    background:var(--color-surface); box-shadow:0 -6px 10px -8px rgba(0,0,0,.16); }
 .mm-he-soft { display:flex; align-items:center; justify-content:center; gap:7px; margin:-3px 0 11px;
               font-size:9.5px; letter-spacing:.08em; color:var(--color-muted); opacity:.72; }
 .mm-he-soft i { font-style:normal; font-size:9px; color:var(--color-accent); }
@@ -6844,6 +6872,211 @@ html, body { overscroll-behavior-y: none; }
 #chat-container, #watch-chat-container { contain: layout paint; }
 /* 注意：这里刻意【不加】will-change。原作者已注明常驻 will-change 会让浏览器
    一直维持合成层反而掉帧；气泡成百上千时给每个加 contain 也是负收益。 */
+
+/* ===== 全站简洁 INS 风：清掉浮起投影，层级只留细线 =====
+   纯 CSS 覆写：结构、绑定、状态、功能一处不动。 */
+/* #app 前缀把特异性抬到 ID 级：压过站内那些带 !important 的类选择器阴影 */
+#app, #app *, #app *::before, #app *::after,
+html.dark #app, html.dark #app *, html.dark #app *::before, html.dark #app *::after {
+  box-shadow:none !important;
+}
+
+/* 原本只靠阴影浮起、没有边框的层，补一条 1px 细线保持边界可辨 */
+.vc-guard-tip, .video-float, .video-card, .lb-sheet, .rd-modal,
+.msg-menu, .call-bar, .sg-msg-card, .chat-composer, .tx-card,
+.gal-card, .gal-tabs button.on, .ms-item, .tx-send, .chat-ico-btn,
+.chat-send-btn, .chat-quote, .vf-style-chip, .vc-log-btn, .rd-danmu {
+  border:1px solid var(--color-border);
+}
+html.dark .vc-guard-tip, html.dark .video-float, html.dark .video-card,
+html.dark .lb-sheet, html.dark .rd-modal, html.dark .msg-menu,
+html.dark .call-bar, html.dark .sg-msg-card, html.dark .chat-composer,
+html.dark .tx-card, html.dark .gal-card, html.dark .ms-item,
+html.dark .tx-send, html.dark .chat-ico-btn, html.dark .chat-send-btn,
+html.dark .chat-quote, html.dark .vf-style-chip, html.dark .vc-log-btn,
+html.dark .rd-danmu { border-color:rgba(255,255,255,.14); }
+
+/* 装饰性 drop-shadow 一并收掉，星星 / 小图 / 图标本体都还在 */
+.vd-fig, .vinyl-ctrl-btn.mode-on svg, .jb-item img,
+[class*="iw-fx-star"], [class*="iw-fx-star"]::before { filter:none !important; }
+
+/* 挂断防误触的脉冲反馈不能用阴影了，改成 outline 扩散，动效照样在 */
+@keyframes vcArmPulse {
+  0%,100% { outline:0 solid rgba(226,87,76,.42); }
+  50%     { outline:8px solid rgba(226,87,76,0); }
+}
+
+/* ===== 聊天页 ins 风：灰白留白、浅灰圆角头栏、细线、零阴影 =====
+   用 #app 前缀压过前面各组 !important；结构 / 绑定 / 状态一律不动 */
+#app .chat-room-hd {
+  height:60px !important; margin:10px 12px 0 !important; padding:0 10px !important;
+  border:0 !important; border-radius:16px !important;
+  background:#f4f4f5 !important; box-shadow:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+html.dark #app .chat-room-hd { background:#1a1a1d !important; }
+#app .chat-room-hd .chat-back-btn { background:#e8e8eb !important; }
+html.dark #app .chat-room-hd .chat-back-btn { background:#26262a !important; }
+#app .chat-room-hd .chat-hd-av { border:1px solid #e4e4e6 !important; }
+html.dark #app .chat-room-hd .chat-hd-av { border-color:#313136 !important; }
+#app .chat-room-hd .chat-hd-name { font-size:15px !important; font-weight:500 !important; letter-spacing:.04em !important; }
+
+/* 消息区：极淡灰白底；自定义聊天壁纸仍由 :style 的 backgroundImage 覆盖 */
+#app #chat-container { background-color:#fafafa !important; }
+html.dark #app #chat-container { background-color:#101012 !important; }
+/* 输入区：纯色底 + 一条细线，白胶囊、浅灰圆钮，不再有浮起投影与渐变 */
+#app .chat-composer-wrap { background:transparent !important;
+  border-top:1px solid var(--color-border) !important; }
+#app .chat-composer { background:#fff !important; border:1px solid #e9e9ec !important;
+  border-radius:20px !important; box-shadow:none !important; }
+html.dark #app .chat-composer { background:#1b1b1e !important; border-color:#303035 !important; }
+#app .chat-composer .chat-ico-btn, #app .chat-composer .chat-send-btn {
+  background:#f2f2f4 !important; border:0 !important; box-shadow:none !important; }
+html.dark #app .chat-composer .chat-ico-btn,
+html.dark #app .chat-composer .chat-send-btn { background:#26262a !important; }
+html.dark #app .chat-composer .chat-send-btn { background:#f0f0f1 !important; color:#1a1a1c !important; }
+#app .chat-quote { background:#fff !important; border:1px solid var(--color-border) !important; }
+html.dark #app .chat-quote { background:#1b1b1e !important; }
+
+/* ===== 聊天页 · 高级 ins 风（纯 CSS 覆写，功能与绑定一处不动）=====
+   层次只靠：暖白底、低对比灰、1px 极淡细线、更松的留白与字距、一枚深色点睛键 */
+#app .chat-room-hd {
+  height:66px !important; margin:0 !important; padding:0 20px !important;
+  border:0 !important; border-radius:0 !important;
+  border-bottom:1px solid rgba(0,0,0,.055) !important;
+  background:#fdfdfc !important;
+}
+html.dark #app .chat-room-hd {
+  background:#121214 !important; border-bottom-color:rgba(255,255,255,.07) !important;
+}
+#app .chat-room-hd .chat-back-btn {
+  width:34px !important; height:34px !important;
+  background:transparent !important; color:var(--color-text) !important;
+}
+html.dark #app .chat-room-hd .chat-back-btn { background:transparent !important; }
+#app .chat-room-hd .chat-back-btn svg,
+#app .chat-room-hd .chat-back-btn i[data-lucide] { stroke-width:1.3 !important; }
+#app .chat-room-hd .chat-hd-av {
+  width:48px !important; height:48px !important;
+  border:1px solid rgba(0,0,0,.07) !important;
+}
+html.dark #app .chat-room-hd .chat-hd-av { border-color:rgba(255,255,255,.12) !important; }
+#app .chat-room-hd .chat-hd-name {
+  font-size:17px !important; font-weight:500 !important; letter-spacing:.1em !important;
+}
+#app .chat-room-hd .chat-state {
+  font-size:11px !important; letter-spacing:.08em !important;
+  color:var(--color-muted) !important; opacity:.8 !important;
+}
+#app .chat-room-hd .chat-state i { width:6px !important; height:6px !important; }
+#app .chat-room-hd .chat-hd-btn { width:38px !important; height:38px !important; opacity:.38 !important; }
+#app .chat-room-hd .chat-hd-btn svg,
+#app .chat-room-hd .chat-hd-btn i[data-lucide] { width:19px !important; height:19px !important; }
+#app .chat-room-hd .chat-back-btn svg,
+#app .chat-room-hd .chat-back-btn i[data-lucide] { width:22px !important; height:22px !important; }
+#app .chat-room-hd .chat-hd-btn.on { opacity:1 !important; }
+
+/* 消息区：暖白留白更松；自定义聊天壁纸仍由 :style 的 backgroundImage 覆盖 */
+/* 传讯排版（.spark-on）有自己算好的卡片尺寸，这里只动普通消息页 */
+#app #chat-container:not(.spark-on) {
+  background-color:#fdfdfc !important;
+  padding:22px 20px 34px !important;
+}
+html.dark #app #chat-container:not(.spark-on) { background-color:#0d0d0f !important; }
+
+/* 聊天壁纸：尺寸与垂直偏移锁成固定 px。键盘弹出时 app 高度逐帧变化，
+   若继续用 cover/center，浏览器每帧重算背景，看起来就是"放小又缩大"。
+   变量只在布局稳定（键盘未弹出）时测一次，弹出期间保持不变 → 背景钉住不缩放、不平移。 */
+#app #chat-container {
+  background-size:var(--chat-wall-size, cover) !important;
+  background-position:50% var(--chat-wall-y, 50%) !important;
+  background-repeat:no-repeat !important;
+}
+#app .msg-row { margin-bottom:22px !important; }
+#app .chat-msg-av-in { border:1px solid rgba(0,0,0,.06) !important; }
+html.dark #app .chat-msg-av-in { border-color:rgba(255,255,255,.1) !important; }
+/* 时间戳 / 已读：去掉小底色块，只留极淡小字，字距拉开 */
+#app .msg-row [class*="text-[9px]"] {
+  background:transparent !important; padding:0 !important;
+  font-size:9px !important; letter-spacing:.1em !important;
+  color:rgba(0,0,0,.28) !important;
+}
+html.dark #app .msg-row [class*="text-[9px]"] { color:rgba(255,255,255,.3) !important; }
+#app .msg-read { font-size:9px !important; letter-spacing:.1em !important; opacity:.55 !important; }
+#app .quote-box { background:#f3f3f1 !important; border-left:2px solid rgba(0,0,0,.12) !important;
+  border-radius:0 8px 8px 0 !important; }
+html.dark #app .quote-box { background:#1c1c1f !important; border-left-color:rgba(255,255,255,.18) !important; }
+
+/* 输入区：同色底 + 一条极淡细线，胶囊更克制，只留一枚深色发送键点睛 */
+#app .chat-composer-wrap {
+  background:#fdfdfc !important;
+  border-top:1px solid rgba(0,0,0,.05) !important;
+}
+html.dark #app .chat-composer-wrap { background:#121214 !important;
+  border-top-color:rgba(255,255,255,.07) !important; }
+#app .chat-composer {
+  background:#f3f3f1 !important; border:0 !important;
+  border-radius:14px !important; padding:6px 10px !important;
+}
+html.dark #app .chat-composer { background:#1c1c1f !important; }
+#app .chat-composer .chat-ico-btn { background:transparent !important; }
+html.dark #app .chat-composer .chat-ico-btn { background:transparent !important; }
+#app .chat-composer .chat-send-btn {
+  width:36px !important; height:36px !important;
+  background:var(--color-text) !important; color:var(--color-bg) !important;
+}
+#app .chat-composer .chat-send-btn svg,
+#app .chat-composer .chat-send-btn i[data-lucide] { stroke-width:1.8 !important; }
+#app .chat-quote { background:#f3f3f1 !important; border:0 !important;
+  border-left:2px solid rgba(0,0,0,.12) !important; border-radius:0 10px 10px 0 !important; }
+html.dark #app .chat-quote { background:#1c1c1f !important;
+  border-left-color:rgba(255,255,255,.18) !important; }
+#app .more-panel { border-radius:14px !important; }
+
+/* ===== [MOD-27] 三个点面板：2 行 × 4 列、左右滑分页 ===== */
+.more-panel.more-pager { display:block; padding:20px 6px 9px; max-height:none; overflow:visible; }
+.more-pager-scroll { display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory;
+  scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.more-pager-scroll::-webkit-scrollbar { display:none; }
+.more-page { flex:0 0 100%; width:100%; box-sizing:border-box; padding:0 4px; scroll-snap-align:start;
+  display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:60px; gap:2px 0; }
+.more-pager .more-panel-btn { width:100%; height:60px; }
+.more-pager-dots { display:flex; justify-content:center; align-items:center; gap:6px; margin-top:7px; }
+.more-pager-dots span { width:5px; height:5px; border-radius:50%; background:var(--color-border); cursor:pointer; transition:all .2s; }
+.more-pager-dots span.on { width:14px; border-radius:3px; background:var(--color-accent); }
+
+/* ===== 提醒：小面板 ===== */
+.rm-mask { position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center;
+  background:rgba(0,0,0,.34); animation:csFade .18s ease; }
+.rm-sheet { width:min(330px,86vw); border-radius:18px; padding:18px 16px 15px;
+  background:var(--color-surface); border:1px solid var(--color-border); box-shadow:0 14px 42px rgba(0,0,0,.16); }
+.rm-sheet-hd { display:flex; align-items:center; justify-content:space-between; font-size:14px;
+  letter-spacing:.14em; color:var(--color-text); }
+.rm-sheet-hd span { color:var(--color-accent); font-size:12px; }
+.rm-opts { display:grid; grid-template-columns:repeat(4,1fr); gap:8px 6px; margin-top:16px; }
+.rm-opt { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  padding:9px 2px; border-radius:12px; border:1px solid var(--color-border); background:var(--color-bg);
+  color:var(--color-text); font-size:10.5px; font-family:inherit; cursor:pointer; }
+.rm-opt:hover,.rm-opt:active { border-color:var(--color-accent); }
+.rm-opt-ico { width:22px; height:22px; display:block; color:var(--color-text); }
+.rm-opt-ico svg { width:100%; height:100%; display:block; }
+.rm-sheet-x { width:100%; margin-top:16px; padding:9px 0; border-radius:11px; font-size:12px; cursor:pointer;
+  border:1px solid var(--color-border); background:transparent; color:var(--color-muted); font-family:inherit; }
+
+/* ===== 提醒：聊天里的小卡片 ===== */
+.rm-card { width:min(268px,72vw); border-radius:16px; padding:12px 13px 11px;
+  border:1px solid var(--color-border); background:var(--color-surface); }
+.rm-head { display:flex; align-items:center; gap:6px; font-size:10px; color:var(--color-muted); letter-spacing:.08em; }
+.rm-head i { width:5px; height:5px; border-radius:50%; background:var(--color-accent); }
+.rm-tag { margin-left:auto; font-style:normal; font-size:9px; padding:2px 7px;
+  border-radius:999px; border:1px solid var(--color-border); }
+.rm-line { font-size:12px; color:var(--color-text); line-height:1.7; margin-top:10px; }
+.rm-wait { font-size:10px; color:var(--color-muted); margin-top:9px; }
+.rm-state { font-size:10.5px; margin-top:9px; color:var(--color-accent); }
+.rm-state.refused { color:var(--color-muted); }
+.rm-reply { margin-top:7px; padding:9px 10px; border-radius:11px; font-size:11px; line-height:1.7;
+  color:var(--color-text); background:var(--color-bg); }
+html.dark .rm-sheet { box-shadow:0 16px 48px rgba(0,0,0,.55); }
 </style>
 <script>
 /* ============================================================
@@ -7001,33 +7234,7 @@ html, body { overscroll-behavior-y: none; }
 <div id="app" v-cloak>
 <transition name="fade"><div v-if="showIntro" class="intro-overlay text-text" :style="{ '--intro-dur': introDur + 's' }" @click.stop="showIntro = false"><div class="intro-text">见字如面</div><div class="intro-sub">字里有你，便不算远</div></div></transition>
 
-<!-- ===== 强制全屏：上状态栏（站点名 / 时间 / 电量）===== -->
-<div v-if="fsBarsOn" class="fs-bar top" :class="{ tappable: !fsActive }" @click="!fsActive && fsEnter()">
-    <div class="fs-side">
-        <span class="fs-brand">留白</span><i class="fs-rule"></i><i class="fs-star">✦</i>
-    </div>
-    <div style="display:flex;align-items:center;gap:8px;flex:none;">
-        <span class="fs-clock">{{ fsTime }}</span>
-        <span v-if="!fsActive" class="fs-hint">{{ fsHint === 'quiet' ? '点屏幕再试一次' : '轻点进入全屏' }}</span>
-    </div>
-    <div class="fs-side right">
-        <template v-if="fsBattery !== null">
-            <span v-if="fsCharging" class="fs-bolt">ϟ</span>
-            <span class="fs-bat"><i class="fs-bat-fill" :style="{ width: Math.max(3, fsBattery) + '%' }"></i></span>
-            <span class="fs-pct">{{ fsBattery }}%</span>
-        </template>
-        <template v-else><i class="fs-star">✦</i><span class="fs-pct">只在这台设备上</span></template>
-    </div>
-</div>
-
-<!-- ===== 强制全屏：下状态栏（日期 / 手势细条 / 退出）===== -->
-<div v-if="fsBarsOn" class="fs-bar bottom">
-    <div class="fs-side"><span>{{ fsDate }}</span><i class="fs-rule"></i><i class="fs-star">✦</i></div>
-    <div style="flex:none;display:flex;align-items:center;"><i class="fs-grip"></i></div>
-    <div class="fs-side right"><span class="fs-hint">{{ fsTime }}</span><button class="fs-exit" @click="fsToggle">退出全屏</button></div>
-</div>
-
-<div class="app-container text-sm" :class="{ 'fs-on': fsBarsOn }" :style="globalWallpaper ? { backgroundImage: 'url(' + globalWallpaper + ')', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', imageRendering: '-webkit-optimize-contrast' } : {}">
+<div class="app-container text-sm" :style="globalWallpaper ? { backgroundImage: 'url(' + globalWallpaper + ')', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', imageRendering: '-webkit-optimize-contrast' } : {}">
 <transition name="view">
 <!-- ===== [MOD-01] 首页 / 九宫格导航 ===== -->
 <!-- 【调整】顶部留白 pt-24(96px)→pt-12(48px)，整体上移 -->
@@ -7117,14 +7324,20 @@ html, body { overscroll-behavior-y: none; }
                         </div>
                     </div>
 
-                    <!-- 纪念日：图片 + 「和 XX 在一起 N 天」 -->
-                    <div class="hp-anniv" @click="switchView('calendar')" :style="hpAnnivImg ? { backgroundImage:'url(' + hpAnnivImg + ')' } : {}">
-                        <span v-if="!hpAnnivImg" class="hp-ph">{{ hpAnnivKind }}</span>
-                        <div class="hp-anv-mask">
-                            <div class="hp-anv-name">{{ hpAnnivTitle }}</div>
-                            <div class="hp-anv-days">{{ hpAnnivDays }}<b>天</b></div>
+                    <!-- 朋友圈 / 日历：从第三面「应用」搬来，占原先纪念日那一格 -->
+                    <div class="hp-ico-row">
+                        <div class="hp-cell" data-key="moments" @click="mmEnter()">
+                            <div class="hp-cell-box">
+                                <svg class="hp-cell-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.6" width="18" height="14.8" rx="3"/><path d="M3.5 16.4c3-3.1 5.3-3.2 8.1-.3 2.7-2.7 5.2-2.4 8.9 1.1"/><circle cx="16.5" cy="8.7" r="1.9"/><path d="M7.1 8.1l.55 1.35 1.35.55-1.35.55-.55 1.35-.55-1.35-1.35-.55 1.35-.55z"/></svg>
+                            </div>
+                            <span class="hp-cell-name">朋友圈</span>
                         </div>
-                        <span class="hp-anv-pick">日历 ›</span>
+                        <div class="hp-cell" data-key="calendar" @click="switchView('calendar')">
+                            <div class="hp-cell-box">
+                                <svg class="hp-cell-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="5.2" width="17.2" height="15.4" rx="3"/><path d="M7.7 3.4v3.4M16.3 3.4v3.4"/><path d="M3.6 10.2h16.8"/><circle cx="8.4" cy="14.1" r=".85"/><circle cx="12" cy="14.1" r=".85"/><circle cx="15.6" cy="14.1" r=".85"/><path d="M8.4 17.5h3.1"/></svg>
+                            </div>
+                            <span class="hp-cell-name">日历</span>
+                        </div>
                     </div>
 
                     <!-- 偏好 / 洞察：同样尺寸的方格 -->
@@ -7153,6 +7366,16 @@ html, body { overscroll-behavior-y: none; }
                     <span class="hp-pick" @click.stop="$refs.hpFile3.click()">换图</span>
                     <span class="hp-deco"><i class="hp-deco-no">No.3</i><i class="hp-deco-line"></i><i class="hp-deco-star">✦</i></span>
                 </div>
+            </div>
+
+            <!-- 纪念日：挪到第一面最底部，点卡片单独设时间，不跳日历 -->
+            <div class="hp-anniv hp-anniv-bottom" :class="{ 'hp-anv-empty': !hpAnnivImg }" @click="hpAnnivOpenSet" :style="hpAnnivImg ? { backgroundImage:'url(' + hpAnnivImg + ')' } : {}">
+                <span v-if="!hpAnnivImg" class="hp-ph">{{ hpAnnivKind }}</span>
+                <div class="hp-anv-mask">
+                    <div class="hp-anv-name">{{ hpAnnivTitle }}</div>
+                    <div class="hp-anv-days">{{ hpAnnivDays }}<b>天</b></div>
+                </div>
+                <span class="hp-anv-pick">设时间 ›</span>
             </div>
         </div>
 
@@ -7190,72 +7413,45 @@ html, body { overscroll-behavior-y: none; }
                     <span class="hp-cell-name">{{ homeIcons[k].name }}</span>
                 </div>
             </div>
-            <!-- 12 格下面放一个图片框：点一下自己传，右上角可还原 -->
-            <div class="hp-banner-wrap">
-                <div class="hp-banner" @click="hpBannerPick" @pointerdown="hpBannerDown" @pointerup="hpBannerUp" @pointerleave="hpBannerUp">
-                    <img v-if="hpBannerSrc" :src="hpBannerSrc" draggable="false">
-                    <div v-else class="hp-banner-empty">
-                        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/></svg>
-                        <span>点一下上传图片</span>
+            <div class="hp3-hd hp3-hd-moved"><i></i><em>✦</em><span>此刻 · 两岸</span><em>✦</em><i></i></div>
+            <!-- 两岸时间表：从第三面搬来，替换原来那张上传图片卡 -->
+            <div class="hp3-card hp3-moved">
+                <span class="hp3-orn"></span>
+                <div class="hp3-cap"><i></i>
+                    <em class="hp3-mini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.1 1.8"/></svg></em>
+                    <span>我这边 · 和 · 他那边</span>
+                    <em class="hp3-mini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 15.8A8.1 8.1 0 0 1 9 5.1a8.2 8.2 0 1 0 10.6 10.7z"/></svg></em>
+                    <i></i></div>
+                <div class="hp3-times">
+                    <div class="hp3-time">
+                        <div class="hp3-lab"><em class="hp3-mini tiny"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5L17 7M7 17l-1.5 1.5"/></svg></em>我这边</div>
+                        <div class="hp3-num">{{ hp3MyTime }}<small>:{{ hp3MySec }}</small></div>
+                        <div class="hp3-sub">{{ hp3MyDate }}</div>
                     </div>
-                    <button v-if="hpBannerImg" class="hp-banner-tag" @click.stop="hpBannerReset">还原</button>
-                    <span v-else class="hp-banner-tag">上传</span>
+                    <div class="hp3-time">
+                        <div class="hp3-lab"><em class="hp3-mini tiny"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l1.5 5.3 5.3 1.5-5.3 1.5-1.5 5.3-1.5-5.3-5.3-1.5 5.3-1.5z"/><circle cx="18.6" cy="18" r="1.1"/></svg></em>他那边</div>
+                        <div class="hp3-num">{{ hp3TheirTime }}<small>:{{ hp3TheirSec }}</small></div>
+                        <div class="hp3-sub">{{ hp3TheirDate }}</div>
+                    </div>
+                    <span class="hp3-bridge"><i></i><em>✦</em><i></i></span>
                 </div>
+                <div class="hp3-diff">{{ hp3DiffText }}</div>
+            </div>
+            <!-- 链接程度：也从第三面搬来，接在时间表下面 -->
+            <div class="hp3-link hp3-moved-link">
+                <span class="hp3-orn"></span>
+                <div class="hp3-link-cap"><span><em class="hp3-mini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.4" cy="12" r="5.2"/><circle cx="14.6" cy="12" r="5.2"/></svg></em>链接程度</span><b>一天换一次</b></div>
+                <div class="hp3-hearts">
+                    <em class="hp3-h-star l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 6.4L20 11l-6.4 1.6L12 19l-1.6-6.4L4 11l6.4-1.6z"/></svg></em>
+                    <span v-for="n in 5" :key="n" class="hp3-heart" :class="{ on: n <= hp3Hearts }"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3C7.2 17.2 4.2 14.1 4.2 10.6A4.1 4.1 0 0 1 12 8.1a4.1 4.1 0 0 1 7.8 2.5c0 3.5-3 6.6-7.8 9.7z"/></svg></span>
+                    <em class="hp3-h-star r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 6.4L20 11l-6.4 1.6L12 19l-1.6-6.4L4 11l6.4-1.6z"/></svg></em>
+                </div>
+                <div class="hp3-lv"><i>此刻</i>{{ hp3Level }}</div>
+                <div class="hp3-lv-desc">{{ hp3LevelDesc }}</div>
             </div>
         </div>
     <!-- ========== 第三面：两端时间 · 链接程度 · 朋友圈 ========== -->
     <div class="hp-page">
-        <div class="hp3-hd"><i></i><em>✦</em><span>此刻 · 两岸</span><em>✦</em><i></i></div>
-
-        <!-- 顶部时间卡：我这边取本地（准确），他那边按随机时差 -->
-        <div class="hp3-card">
-            <span class="hp3-orn"></span>
-            <div class="hp3-cap"><i></i>
-                <em class="hp3-mini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.1 1.8"/></svg></em>
-                <span>我这边 · 和 · 他那边</span>
-                <em class="hp3-mini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 15.8A8.1 8.1 0 0 1 9 5.1a8.2 8.2 0 1 0 10.6 10.7z"/></svg></em>
-                <i></i></div>
-            <div class="hp3-times">
-                <div class="hp3-time">
-                    <div class="hp3-lab"><em class="hp3-mini tiny"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5L17 7M7 17l-1.5 1.5"/></svg></em>我这边</div>
-                    <div class="hp3-num">{{ hp3MyTime }}<small>:{{ hp3MySec }}</small></div>
-                    <div class="hp3-sub">{{ hp3MyDate }}</div>
-                </div>
-                <div class="hp3-time">
-                    <div class="hp3-lab"><em class="hp3-mini tiny"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l1.5 5.3 5.3 1.5-5.3 1.5-1.5 5.3-1.5-5.3-5.3-1.5 5.3-1.5z"/><circle cx="18.6" cy="18" r="1.1"/></svg></em>他那边</div>
-                    <div class="hp3-num">{{ hp3TheirTime }}<small>:{{ hp3TheirSec }}</small></div>
-                    <div class="hp3-sub">{{ hp3TheirDate }}</div>
-                </div>
-                <span class="hp3-bridge"><i></i><em>✦</em><i></i></span>
-            </div>
-            <div class="hp3-diff">{{ hp3DiffText }}</div>
-        </div>
-
-        <!-- 链接程度：五颗心里随机亮 1~4 颗 -->
-        <div class="hp3-link">
-            <span class="hp3-orn"></span>
-            <div class="hp3-link-cap"><span><em class="hp3-mini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.4" cy="12" r="5.2"/><circle cx="14.6" cy="12" r="5.2"/></svg></em>链接程度</span><b>一天换一次</b></div>
-            <div class="hp3-hearts">
-                <em class="hp3-h-star l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 6.4L20 11l-6.4 1.6L12 19l-1.6-6.4L4 11l6.4-1.6z"/></svg></em>
-                <span v-for="n in 5" :key="n" class="hp3-heart" :class="{ on: n <= hp3Hearts }"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3C7.2 17.2 4.2 14.1 4.2 10.6A4.1 4.1 0 0 1 12 8.1a4.1 4.1 0 0 1 7.8 2.5c0 3.5-3 6.6-7.8 9.7z"/></svg></span>
-                <em class="hp3-h-star r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 6.4L20 11l-6.4 1.6L12 19l-1.6-6.4L4 11l6.4-1.6z"/></svg></em>
-            </div>
-            <div class="hp3-lv"><i>此刻</i>{{ hp3Level }}</div>
-            <div class="hp3-lv-desc">{{ hp3LevelDesc }}</div>
-        </div>
-
-        <!-- 应用：第一排第一列是朋友圈，其余先不放，以后想加自己加 -->
-        <div class="hp3-apps-hd"><i></i><span>应用</span><i></i></div>
-        <div class="hp3-apps">
-            <div class="hp3-app" @click="mmEnter()">
-                <div class="hp3-app-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.6" width="18" height="14.8" rx="3"/><path d="M3.5 16.4c3-3.1 5.3-3.2 8.1-.3 2.7-2.7 5.2-2.4 8.9 1.1"/><circle cx="16.5" cy="8.7" r="1.9"/><path d="M7.1 8.1l.55 1.35 1.35.55-1.35.55-.55 1.35-.55-1.35-1.35-.55 1.35-.55z"/></svg></div>
-                <span class="hp3-app-name">朋友圈</span>
-            </div>
-            <div class="hp3-app" @click="switchView('calendar')">
-                <div class="hp3-app-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="5.2" width="17.2" height="15.4" rx="3"/><path d="M7.7 3.4v3.4M16.3 3.4v3.4"/><path d="M3.6 10.2h16.8"/><circle cx="8.4" cy="14.1" r=".85"/><circle cx="12" cy="14.1" r=".85"/><circle cx="15.6" cy="14.1" r=".85"/><path d="M8.4 17.5h3.1"/></svg></div>
-                <span class="hp3-app-name">日历</span>
-            </div>
-        </div>
     </div>
 
     </div>
@@ -7863,20 +8059,6 @@ html, body { overscroll-behavior-y: none; }
             </div>
         </section>
         <section>
-            <h3 class="text-[11px] font-semibold text-muted tracking-widest px-2 mb-2">全屏 · 沉浸</h3>
-            <div class="bg-surface border border-border rounded-xl overflow-hidden text-[13px]">
-                <div class="flex items-center justify-between p-3.5 border-b border-border">
-                    <span>强制全屏</span>
-                    <button @click="fsToggle" class="w-10 h-5 rounded-full relative" :class="settings.forceFullscreen ? 'bg-text' : 'bg-border'"><div class="absolute top-1 left-1 w-3 h-3 bg-surface rounded-full transition-transform" :class="settings.forceFullscreen ? 'translate-x-5' : 'translate-x-0'"></div></button>
-                </div>
-                <div class="flex items-center justify-between p-3.5 border-b border-border">
-                    <span>状态栏</span>
-                    <span class="text-[10px] text-muted">{{ fsBattery === null ? '时间 · 日期' : '时间 · 日期 · 电量' }}</span>
-                </div>
-                <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">打开后整屏只留这个站：上面一条细状态栏显示现在几点、日期和手机电量，下面一条配手势细条与「退出全屏」。电量只在浏览器愿意给的时候才显示，读不到就留一颗小 ✦，不会编个数字；时间取自你手机本地，都不上传、不进备份。<br>安卓 Chrome 会连浏览器地址栏一起藏起来；iPhone 的网页不能直接全屏，把本页「添加到主屏幕」再打开就能做到，状态栏照样在。按 ESC 或手势退出系统全屏后，顶上会如实显示「轻点进入全屏」，随便点一下页面就会重新进，不会再挂着一个假的已全屏标志；浏览器真不支持时也不会假装全屏。</span></div>
-            </div>
-        </section>
-        <section>
             <h3 class="text-[11px] font-semibold text-muted tracking-widest px-2 mb-2">排版</h3>
             <div class="bg-surface border border-border rounded-xl overflow-hidden text-[13px]">
                 <div class="flex items-center justify-between p-3.5 border-b border-border"><span>墨色模式</span><button @click="toggleDarkMode" class="w-10 h-5 rounded-full relative" :class="settings.darkMode ? 'bg-text' : 'bg-border'"><div class="absolute top-1 left-1 w-3 h-3 bg-surface rounded-full transition-transform" :class="settings.darkMode ? 'translate-x-5' : 'translate-x-0'"></div></button></div>
@@ -7922,6 +8104,14 @@ html, body { overscroll-behavior-y: none; }
                         </div>
                     </div>
                     <div class="flex items-center justify-between p-3.5 border-b border-border">
+                        <span>喊他上线 · 同意概率</span>
+                        <div class="flex items-center gap-3">
+                            <button @click="settings.stateCallAgreeRate = Math.max(0, (settings.stateCallAgreeRate == null ? 50 : settings.stateCallAgreeRate) - 5)" class="w-7 h-7 rounded-full bg-bg flex items-center justify-center text-muted active:bg-border">−</button>
+                            <span class="w-10 text-center font-mono font-medium">{{ settings.stateCallAgreeRate == null ? 50 : settings.stateCallAgreeRate }}%</span>
+                            <button @click="settings.stateCallAgreeRate = Math.min(100, (settings.stateCallAgreeRate == null ? 50 : settings.stateCallAgreeRate) + 5)" class="w-7 h-7 rounded-full bg-bg flex items-center justify-center text-muted active:bg-border">+</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between p-3.5 border-b border-border">
                         <span>状态刷新间隔</span>
                         <div class="flex items-center gap-3">
                             <button @click="settings.stateRefreshMin = Math.max(5, (settings.stateRefreshMin || 30) - 5)" class="w-7 h-7 rounded-full bg-bg flex items-center justify-center text-muted active:bg-border">−</button>
@@ -7930,7 +8120,7 @@ html, body { overscroll-behavior-y: none; }
                         </div>
                     </div>
                 </template>
-                <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">打开后，他有个全局状态：每到一个刷新间隔就按概率重抽一次「在线 / 不在线（忙碌）」，聊天页名字后面能看见。文字、表情包、图片、语音、红包、卡片等所有你发出去的消息都带这个标记：在线时 1~5 秒内显示「已读」，回复照原来那套来；不在线时显示「未读」，只有设定概率才回你。等刷新抽到在线（他上线），之前攒下的未读会一起变成「已读」，再按概率决定回不回。手动点输入框旁边的「叫他回」不受状态限制。状态和下次刷新时刻都存在本机，刷新页面不会跳变、不会重复上线。</span></div>
+                <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">打开后，他有个全局状态：每到一个刷新间隔就按概率重抽一次「在线 / 不在线（忙碌）」，聊天页名字后面能看见。文字、表情包、图片、语音、红包、卡片等所有你发出去的消息都带这个标记：在线时 1~5 秒内显示「已读」，回复照原来那套来；不在线时显示「未读」，只有设定概率才回你。等刷新抽到在线（他上线），之前攒下的未读会一起变成「已读」，再按概率决定回不回。不在线时输入条上方会浮出一条小窗口，可以「喊他上线」：他按同意概率决定上线（攒下的未读一起变已读）或婉拒，婉拒时回一句忙 / 等的话，也能再喊一次。手动点输入框旁边的「叫他回」不受状态限制。状态和下次刷新时刻都存在本机，刷新页面不会跳变、不会重复上线。</span></div>
             </div>
         </section>
         <section>
@@ -8054,7 +8244,7 @@ html, body { overscroll-behavior-y: none; }
                         <span v-else>还没轮到</span>
                     </div>
                 </div>
-                <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">默认 2%，设 0 永不推。每次产生一条回复（AI、单句字卡、拼字卡、传讯都算）掷一次；抽中才去搜，搜不到静静跳过，不重试不刷屏，绝不拖住这次回复。屏蔽标签大于一切：视频标题 / 标签 / 分区 / 简介 / UP主只要命中，哪怕同时符合想看的标签也直接 pass；付费、会员、26 分钟以上的长片也一律不推。100% 只保证每轮都去搜；直连被跨域拦截时会自动并行换多条公共通道，都不会打断这一次回复。</span></div>
+                <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">默认 2%，设 0 永不推。每次产生一条回复（AI、单句字卡、拼字卡、传讯都算）掷一次；抽中才去搜，搜不到静静跳过，不重试不刷屏，绝不拖住这次回复。屏蔽标签大于一切：视频标题 / 标签 / 分区 / 简介 / UP主只要命中，哪怕同时符合想看的标签也直接 pass；付费、会员、26 分钟以上的长片也一律不推。100% 只保证每轮都去搜；优先走不受 CORS 限制的 JSONP 与搜索页抓取，公共通道只兜底，都不会打断这一次回复。</span></div>
             </div>
         </section>
         <button @click="clearChat" class="w-full text-left p-4 bg-surface border border-border rounded-xl text-red-500 hover:bg-red-500/5 flex justify-between items-center">焚毁旧梦 <i data-lucide="flame" class="w-4 h-4"></i></button>
@@ -8065,16 +8255,26 @@ html, body { overscroll-behavior-y: none; }
                     <span>导出聊天记录 (TXT)</span>
                     <i data-lucide="download" class="w-4 h-4 text-muted"></i>
                 </button>
+                <button @click="exportChatJson" class="w-full text-left p-4 border-b border-border flex justify-between items-center text-[13px] hover:bg-bg">
+                    <span>导出聊天记录 (JSON · 可回导)</span>
+                    <i data-lucide="download" class="w-4 h-4 text-muted"></i>
+                </button>
                 <button @click="exportData('all')" class="w-full text-left p-4 border-b border-border flex justify-between items-center text-[13px] hover:bg-bg">
                     <span>导出全部备份 (含字卡、音乐、信件)</span>
                     <i data-lucide="database" class="w-4 h-4 text-muted"></i>
                 </button>
-                <label class="w-full text-left p-4 flex justify-between items-center text-[13px] hover:bg-bg cursor-pointer relative">
+                <label class="w-full text-left p-4 border-b border-border flex justify-between items-center text-[13px] hover:bg-bg cursor-pointer relative">
                     <span>导入备份文件</span>
                     <i data-lucide="upload" class="w-4 h-4 text-muted"></i>
                     <input type="file" accept=".json" @change="importData" class="absolute inset-0 opacity-0 cursor-pointer">
                 </label>
+                <label class="w-full text-left p-4 flex justify-between items-center text-[13px] hover:bg-bg cursor-pointer relative">
+                    <span>导入聊天记录</span>
+                    <i data-lucide="upload" class="w-4 h-4 text-muted"></i>
+                    <input type="file" accept=".json,.txt,.log" @change="importChatLog" class="absolute inset-0 opacity-0 cursor-pointer">
+                </label>
             </div>
+            <div class="p-3.5"><span class="text-[10px] text-muted/80 leading-relaxed block w-full text-left">「导入聊天记录」只动聊天，不会覆盖字卡、歌单、信件和设置。可导入本页导出的 JSON 聊天记录、全量备份 JSON（只取聊天部分），或之前导出的 TXT 聊天记录。导入时可选「追加」或「替换」；追加会按消息 id 去重、按时间排好，图片、红包、视频卡等消息都原样带回来。「导入备份文件」仍是原来的整份覆盖。</span></div>
         </section>
     </main>
 
@@ -8741,7 +8941,7 @@ html, body { overscroll-behavior-y: none; }
     <header class="chat-room-hd h-14 flex items-center justify-between px-3 border-b border-border/40 shrink-0 bg-surface/60 backdrop-blur-md">
         <template v-if="!selectMode">
             <div class="flex items-center gap-2">
-                <button @click="switchView('home')" class="p-2 -ml-1 text-text"><i data-lucide="chevron-left" class="w-5 h-5 stroke-[1.5]"></i></button>
+                <button @click="switchView('home')" class="chat-back-btn p-2 -ml-1 text-text"><i data-lucide="chevron-left" class="w-5 h-5 stroke-[1.5]"></i></button>
                 <div class="flex items-center gap-2 group cursor-pointer">
                     <div v-if="settings.showAvatar" @click.stop="editAvatar('them')" class="chat-hd-av w-10 h-10 bg-surface border border-border/50 flex items-center justify-center overflow-hidden shadow-sm" :style="{ borderRadius: settings.avatarRadius + '%' }">
                         <img v-if="profiles.them.avatar" :src="profiles.them.avatar" class="w-full h-full object-cover">
@@ -8786,7 +8986,7 @@ html, body { overscroll-behavior-y: none; }
         <button @click="jumpSearch(1)" class="p-1 text-text"><i data-lucide="chevron-down" class="w-3 h-3"></i></button>
         <button @click="toggleSearch" class="p-1 text-red-400"><i data-lucide="x" class="w-3 h-3"></i></button>
     </div>
-    <main id="chat-container" class="flex-1 min-h-0 overflow-y-auto px-4 py-6" :class="{ 'spark-on': sparkMode }" :style="chatWallpaper ? { backgroundImage: 'url(' + chatWallpaper + ')', backgroundSize: 'cover', backgroundPosition: 'center' } : {}">
+    <main id="chat-container" class="flex-1 min-h-0 overflow-y-auto px-4 py-6" :class="{ 'spark-on': sparkMode }" :style="chatWallpaper ? { backgroundImage: 'url(' + chatWallpaper + ')' } : {}">
         <div v-if="!sparkMode" class="pb-10">
             <div v-for="(msg, index) in messages" :key="msg.id" :id="'msg-'+msg.id" class="mb-5 relative group flex msg-row" :class="[msg.sender === 'me' ? 'justify-end' : 'justify-start', msg.type === 'pat' ? 'pat-row' : '']">
                 <div v-if="msg.type === 'pat'" class="pat-tip">{{ msg.content }}</div>
@@ -9029,6 +9229,16 @@ html, body { overscroll-behavior-y: none; }
                                 <div class="bili-msg-title">{{ msg.title }}</div>
                                 <div class="bili-msg-foot"><span class="bili-msg-up">UP · {{ msg.author }}</span><span class="bili-msg-go">点开看 →</span></div>
                             </div>
+                        </div>
+
+                        <div v-else-if="msg.type === 'remind'" class="rm-card" @click.stop>
+                            <div class="rm-head"><i></i>小提醒<span class="rm-tag">{{ msg.kind }}</span></div>
+                            <div class="rm-line">{{ msg.line }}</div>
+                            <div v-if="msg.state === 'waiting'" class="rm-wait">他看见了，正在想…</div>
+                            <template v-else>
+                                <div class="rm-state" :class="msg.state">{{ msg.state === 'agreed' ? '他答应了 ✦' : '他婉拒了' }}</div>
+                                <div v-if="msg.reply" class="rm-reply">{{ msg.reply }}</div>
+                            </template>
                         </div>
 
                         <div v-else class="flex flex-col" :class="msg.sender === 'me' ? 'items-end' : 'items-start'">
@@ -9355,29 +9565,52 @@ html, body { overscroll-behavior-y: none; }
                 <i data-lucide="x" class="w-3 h-3"></i>
             </button>
         </div>
+        <div v-if="wakeToast && !sparkMode" class="call-toast">✦ {{ wakeToast }}</div>
+        <div v-if="wakeBarShow && !sparkMode" class="call-bar">
+            <div class="call-bar-hd">
+                <i class="call-bar-dot"></i><span>他现在不在线</span>
+                <span class="call-bar-x" @click="wakeDismiss">✕</span>
+            </div>
+            <div class="call-bar-txt">{{ wakeBusy ? '喊过了，等他一下…' : (wakeReplyText ? '「' + wakeReplyText + '」' : '要不要喊他上线？') }}</div>
+            <div class="call-bar-acts">
+                <div class="call-act main" :class="{ off: wakeBusy }" @click="wakeAskOnline">{{ wakeBusy ? '等他回…' : (wakeReplyText ? '✦ 再喊一次' : '✦ 喊他上线') }}</div>
+                <div class="call-act ghost" @click="wakeDismiss">先不喊</div>
+            </div>
+        </div>
         <div v-if="!sparkMode" class="chat-composer flex items-end gap-2 bg-surface/80 border border-border/60 rounded-2xl px-3 py-1.5 shadow-sm">
             <div class="more-panel-wrap">
                 <button @click="showMorePanel = !showMorePanel" class="chat-ico-btn p-2 -ml-1 text-muted hover:text-text"><i data-lucide="more-horizontal" class="w-5 h-5 stroke-[1.5]"></i></button>
             </div>
             <button @click="forceReply" :disabled="isTyping" class="chat-ico-btn p-2 -ml-1 text-muted hover:text-text disabled:opacity-30"><i data-lucide="radio" class="w-5 h-5 stroke-[1.5]"></i></button>
-            <textarea v-model="inputText" @keydown.enter.prevent="handleSend" rows="1" class="chat-input flex-1 py-2 text-[14px] resize-none max-h-28 font-light bg-transparent" placeholder="书写..."></textarea>
+            <textarea v-model="inputText" @keydown.enter.prevent="handleSend" @focus="chatJumpBottom()" @click="chatJumpBottom()" rows="1" class="chat-input flex-1 py-2 text-[14px] resize-none max-h-28 font-light bg-transparent" placeholder="书写..."></textarea>
             <button @click="handleSend" class="chat-send-btn p-2 -mr-1 text-text shrink-0"><i data-lucide="arrow-up" class="w-5 h-5 stroke-[2]"></i></button>
         </div>
                 <div v-if="showMorePanel && !sparkMode" class="more-panel-mask" @click="showMorePanel = false"></div>
-        <div v-if="showMorePanel && !sparkMode" class="more-panel gm-two" style="bottom: calc(100% - 10px); left: 12px; width: calc(100% - 24px);">
+                <div v-if="showMorePanel && !sparkMode" class="more-panel gm-two more-pager" style="bottom: calc(100% - 10px); left: 12px; width: calc(100% - 24px);">
             <button class="more-panel-close" @click.stop="showMorePanel = false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-            <button class="more-panel-btn" @click="openStickerPanel"><i data-lucide="smile"></i><span>表情包</span></button>
-            <button class="more-panel-btn" @click="selectImage"><i data-lucide="image"></i><span>图片</span></button>
-            <button class="more-panel-btn" @click="openVoicePanel"><i data-lucide="mic"></i><span>语音</span></button>
-            <button class="more-panel-btn" @click="showRedPacketModal = true; showMorePanel = false"><i data-lucide="gift"></i><span>红包</span></button>
-            <button class="more-panel-btn" @click="openSurveyPanel"><i data-lucide="clipboard-list"></i><span>问卷</span></button>
-            <button class="more-panel-btn" @click="startVideoCall"><i data-lucide="video"></i><span>视频</span></button>
-            <button class="more-panel-btn" @click="gmStartGame(); showMorePanel = false"><i data-lucide="grid-3x3"></i><span>五子棋</span></button>
-            <button class="more-panel-btn" @click="snStartGame(); showMorePanel = false"><i data-lucide="git-fork"></i><span>贪吃蛇</span></button>
-            <button class="more-panel-btn" @click="patOpenPicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg><span>拍一拍</span></button>
-            <button class="more-panel-btn" @click="rdInviteFromChat"><i data-lucide="book-open"></i><span>一起读</span></button>
-            <button class="more-panel-btn" @click="spOpen"><i data-lucide="flame"></i><span>火花契约</span></button>
-            <button class="more-panel-btn" @click="tkOpenMenu"><span class="more-inline-ico" v-html="SHOP_ICONS.takeout"></span><span>点外卖</span></button>
+            <div class="more-pager-scroll" ref="morePager" @scroll="onMorePagerScroll">
+                <div class="more-page">
+                    <button class="more-panel-btn" @click="patOpenPicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg><span>拍一拍</span></button>
+                    <button class="more-panel-btn" @click="rdInviteFromChat"><i data-lucide="book-open"></i><span>一起读</span></button>
+                    <button class="more-panel-btn" @click="spOpen"><i data-lucide="flame"></i><span>火花契约</span></button>
+                    <button class="more-panel-btn" @click="tkOpenMenu"><span class="more-inline-ico" v-html="SHOP_ICONS.takeout"></span><span>点外卖</span></button>
+                    <button class="more-panel-btn" @click="openStickerPanel"><i data-lucide="smile"></i><span>表情包</span></button>
+                    <button class="more-panel-btn" @click="selectImage"><i data-lucide="image"></i><span>图片</span></button>
+                    <button class="more-panel-btn" @click="openVoicePanel"><i data-lucide="mic"></i><span>语音</span></button>
+                    <button class="more-panel-btn" @click="showRedPacketModal = true; showMorePanel = false"><i data-lucide="gift"></i><span>红包</span></button>
+                </div>
+                <div class="more-page">
+                    <button class="more-panel-btn" @click="remindOpenPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>提醒</span></button>
+                    <button class="more-panel-btn" @click="openSurveyPanel"><i data-lucide="clipboard-list"></i><span>问卷</span></button>
+                    <button class="more-panel-btn" @click="startVideoCall"><i data-lucide="video"></i><span>视频</span></button>
+                    <button class="more-panel-btn" @click="gmStartGame(); showMorePanel = false"><i data-lucide="grid-3x3"></i><span>五子棋</span></button>
+                    <button class="more-panel-btn" @click="snStartGame(); showMorePanel = false"><i data-lucide="git-fork"></i><span>贪吃蛇</span></button>
+                </div>
+            </div>
+            <div class="more-pager-dots">
+                <span :class="{ on: morePage === 0 }" @click="moreGoPage(0)"></span>
+                <span :class="{ on: morePage === 1 }" @click="moreGoPage(1)"></span>
+            </div>
         </div>
 
         <!-- 给他点一份外卖：挑一道菜，立刻发一张派送卡（挂到 body，不受聊天页定位影响） -->
@@ -9401,6 +9634,22 @@ html, body { overscroll-behavior-y: none; }
                     <button @click="tkRandomToMe">让他也给我点一份 ♡</button>
                     <button @click="tkMenuOpen = false">再想想</button>
                 </div>
+            </div>
+        </div>
+        </teleport>
+
+        <!-- 提醒：挑一件，发一张小卡片给他 -->
+        <teleport to="body">
+        <div v-if="remindOpen" class="rm-mask" @click.self="remindOpen = false">
+            <div class="rm-sheet">
+                <div class="rm-sheet-hd">提醒他<span>✦</span></div>
+                <div class="rm-opts">
+                    <button v-for="it in REMIND_ITEMS" :key="it.k" class="rm-opt" @click="remindSend(it)">
+                        <span class="rm-opt-ico" v-html="it.svg"></span>
+                        <span class="rm-opt-n">{{ it.k }}</span>
+                    </button>
+                </div>
+                <button class="rm-sheet-x" @click="remindOpen = false">再想想</button>
             </div>
         </div>
         </teleport>
@@ -11997,6 +12246,8 @@ html, body { overscroll-behavior-y: none; }
                 <div class="tr-act" :class="{ busy: trAiBusy }" @click="trAskAI">{{ trAiBusy ? 'TA 看着…' : (trAiOn ? 'TA 再说一遍' : '让 TA 解') }}</div>
                 <div class="tr-act" @click="trDeleteThis">{{ trDeleted ? '已删掉' : '删掉这次' }}</div>
             </div>
+            <div v-if="trAiErr" class="tr-hint" style="padding:9px 14px 0;font-size:11px;line-height:1.7;color:#b4544a;border-left:2px solid #b4544a;margin:8px 14px 0">{{ trAiErr }}</div>
+            <div v-if="trAiUsage && !trAiErr" class="tr-hint" style="padding:8px 14px 0;font-size:10px;line-height:1.6;opacity:.75">{{ trAiUsage }}</div>
             <div class="tr-acts" style="padding-top:0">
                 <div class="tr-act" @click="trSendToChat">发到聊天</div>
                 <div class="tr-act main" v-if="!trDeleted" @click="trOpenNote">{{ trCurNote ? '改一句' : '写一句' }}</div>
@@ -12680,12 +12931,7 @@ html, body { overscroll-behavior-y: none; }
                 <button class="cal-tgl" :class="{ on: calDraft.repeat }" @click="calDraft.repeat = !calDraft.repeat"><i></i></button>
             </div>
             <div class="cal-field cal-row">
-                <div><div class="cal-label">放首页展示</div><div class="cal-tip">首页第一面那张卡只展示，设置都在日历里</div></div>
-                <button class="cal-tgl" :class="{ on: calDraft.home }" @click="calDraft.home = !calDraft.home"><i></i></button>
-            </div>
-            <div class="cal-field cal-row" v-if="calDraft.home">
-                <div><div class="cal-label">首页那张卡的背景</div><div class="cal-tip">不换就留着现在这张</div></div>
-                <button class="cal-mini" @click="$refs.calFileImg.click()">换一张</button>
+                <div><div class="cal-label">首页纪念日卡</div><div class="cal-tip">首页最底下那张卡单独点开设置，跟这边各设各的</div></div>
             </div>
             <div class="cal-field cal-swipe-box">
                 <div class="cal-row">
@@ -12959,6 +13205,40 @@ html, body { overscroll-behavior-y: none; }
     </div>
 </div>
 </transition>
+<!-- ===== 首页纪念日 · 独立设置（不跟日历联动） ===== -->
+<transition name="fade">
+<div v-if="hpAnnivSetOpen" class="lb-mask" @click.self="hpAnnivSetOpen = false">
+    <div class="lb-sheet">
+        <div class="lb-bar"></div>
+        <div class="lb-h">
+            <span class="lb-t">纪念日</span>
+            <button class="lb-x" @click="hpAnnivSetOpen = false" aria-label="关掉"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div class="hp-as-body">
+            <div class="hp-as-field">
+                <div class="hp-as-lab">从哪天开始数</div>
+                <input type="date" class="hp-as-inp" v-model="hpAnnivDraft.date">
+            </div>
+            <div class="hp-as-field">
+                <div class="hp-as-lab">卡上这行小字</div>
+                <input type="text" class="hp-as-inp" v-model="hpAnnivDraft.title" maxlength="24" placeholder="和 TA 在一起">
+            </div>
+            <div class="hp-as-row">
+                <button @click="$refs.hpFileAnniv.click()">换背景图</button>
+                <button @click="hpAnnivClearImg">清掉背景图</button>
+            </div>
+            <div class="hp-as-tip">只管首页最底下这张卡。日历里记的日子、生日、公告都不再影响它；两边各设各的。</div>
+        </div>
+        <div class="lb-acts">
+            <button class="lb-cancel" @click="hpAnnivSetOpen = false">取消</button>
+            <button class="lb-ok" @click="hpAnnivSave">保存</button>
+        </div>
+        <div class="lb-foot">留白 · 只存在这台设备上</div>
+    </div>
+</div>
+</transition>
+
+
 </div>
 <script>
 const { createApp, ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } = Vue;
@@ -13055,6 +13335,7 @@ createApp({
             stateOnlineRate: 80,                     // 在线 80%，不在线自动 = 20%
             stateOfflineReplyRate: 15,               // 不在线（忙碌）时仍回消息的概率
             stateOnlineReplyRate: 50,                // 上线后回消息的概率
+            stateCallAgreeRate: 50,                  // 喊他上线 · 他同意的概率
             stateRefreshMin: 30,                     // 多久重抽一次状态
             stateCurrent: 'online',                  // 当前状态，存下来刷新页面不跳变
             stateNextAt: 0,                          // 下次重抽的时刻
@@ -13074,7 +13355,6 @@ createApp({
             relationship: 'lover', chatMode: 'online',
             myDesc: '',
             themeKey: '',
-            forceFullscreen: false,
             // 作息自习：本机静默记几天「什么时候来 / 什么时候聊得久」，再把他的在线时段往这儿挪
             habitMode: true, habitDays: 7, habitReady: false, habitLog: []
         });
@@ -13175,14 +13455,14 @@ createApp({
             if (!file) return;
             compressImage(file, IMG.wallpaper.max, IMG.wallpaper.q).then(async (base64) => {
                 if (type === 'global') { globalWallpaper.value = base64; await localforage.setItem('liubai_wallpaper_global', base64); }
-                else if (type === 'chat') { chatWallpaper.value = base64; await localforage.setItem('liubai_wallpaper_chat', base64); }
+                else if (type === 'chat') { chatWallpaper.value = base64; await localforage.setItem('liubai_wallpaper_chat', base64); setTimeout(chatWallFix, 0); }
             });
         };
 
         const clearWallpaper = async (type) => {
             if (!await lbConfirm('恢复默认背景？')) return;
             if (type === 'global') { globalWallpaper.value = ''; await localforage.removeItem('liubai_wallpaper_global'); }
-            else if (type === 'chat') { chatWallpaper.value = ''; await localforage.removeItem('liubai_wallpaper_chat'); }
+            else if (type === 'chat') { chatWallpaper.value = ''; await localforage.removeItem('liubai_wallpaper_chat'); setTimeout(chatWallFix, 0); }
         };
 
         // ===== 自定义气泡 CSS：智能兼容各种写法（MILK 画廊 / 网络复制 / 纯声明 / 完整 CSS）=====
@@ -13307,8 +13587,8 @@ createApp({
             // 新版默认气泡更立体：排在用户自己粘的样式前面。她写过的属性仍以她为准，
             // 没写到的（padding / 边框 / 阴影）用这套，避免旧模板把新版盖得看不出变化。
             const bubbleBase = [
-                '.msg-bubble{ padding:8px 13px!important; border-radius:18px!important; border:1px solid rgba(255,255,255,.88)!important; background:rgba(255,255,255,.92)!important; line-height:1.45!important; box-shadow:0 5px 14px -8px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.92)!important; }',
-                '.dark .msg-bubble{ border:1px solid rgba(255,255,255,.14)!important; background:rgba(42,42,48,.92)!important; box-shadow:0 6px 16px -8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)!important; }'
+                '.msg-bubble{ padding:10px 15px!important; border-radius:14px!important; border:0!important; background:#f3f3f1!important; line-height:1.6!important; box-shadow:none!important; color:#2b2b2d!important; }',
+                '.dark .msg-bubble{ border:0!important; background:#1c1c1f!important; box-shadow:none!important; color:#eeeeef!important; }'
             ].join('\n');
             const finalCss = (normalizeFontUrl(customFontUrl.value) ? normalizeFontUrl(customFontUrl.value) + '\n' : '')
                            + bubbleBase + '\n' + normalizeBubbleCSS(customBubbleCSS.value);
@@ -16812,7 +17092,7 @@ createApp({
             }
             if (msg && msg.sender === 'them' && msg.type === 'text' && hxPendingAt &&
                 Date.now() - hxPendingAt < 60000 &&
-                !msg.dictLine && !msg.aiGlobal && !msg.wxCare && !msg.mensCare && !msg.blockedMood) {
+                !msg.dictLine && !msg.aiGlobal && !msg.wxCare && !msg.mensCare && !msg.blockedMood && !msg.isEcho) {
                 msg.hxTag = true; hxPendingAt = 0;
             }
             Array.prototype.push.call(messages.value, msg);
@@ -22402,11 +22682,13 @@ createApp({
                 if (syncProfiles) { const p = JSON.parse(syncProfiles); if (p.me) profiles.me.name = p.me.name || '我'; if (p.them) { profiles.them.name = p.them.name || '客'; if (p.them.truename != null) profiles.them.truename = p.them.truename; if (p.them.sourceWork != null) profiles.them.sourceWork = p.them.sourceWork; } }
                 const syncSettings = localStorage.getItem('liubai_sync_settings');
                 if (syncSettings) Object.assign(settings, JSON.parse(syncSettings));
+                delete settings.forceFullscreen;   // 旧档里若残留旧版全屏字段，读到就丢掉
                 applyTheme();
             } catch (e) { console.log('localStorage 读取失败', e); }
 
             const gw = await localforage.getItem('liubai_wallpaper_global'); if (gw) globalWallpaper.value = gw;
             const cw = await localforage.getItem('liubai_wallpaper_chat'); if (cw) chatWallpaper.value = cw;
+            setTimeout(chatWallFix, 0);
             const savedFont = await localforage.getItem('liubai_custom_font'); if (savedFont) customFontUrl.value = savedFont;
             const savedBubbleCSS = await localforage.getItem('liubai_custom_bubble'); if (savedBubbleCSS) applyBubbleCSS(savedBubbleCSS);
             // 图标数据就绪后主动扫一次坏图（不依赖 error 事件）
@@ -23162,7 +23444,7 @@ createApp({
                 'liubai_custom_bubble', 'liubai_home_icons', 'liubai_tarot_db',
                 'liubai_journal_db', 'liubai_journal_them_auto', 'liubai_journal_them_pending', 'liubai_emojiList_db', 'liubai_custom_font', 'liubai_companion_custom_name', 'liubai_companion_msgs', 'liubai_companion_recent', 'liubai_menstrual_records', 'liubai_menstrual_cycle_avg', 'liubai_menstrual_duration_avg',
                 'liubai_hp_img1', 'liubai_hp_img2', 'liubai_hp_img3',
-                'liubai_hp_anniv_img', 'liubai_hp_anniv_start',
+                'liubai_hp_anniv_img', 'liubai_hp_anniv_start', 'liubai_hp_anniv_title',
                 'liubai_hp_av1', 'liubai_hp_av2', 'liubai_hp_banner_img', 'liubai_hp_banner_reset_v1',
                 'liubai_hp_note1', 'liubai_hp_note2', 'liubai_hp_note_sty',
                 'liubai_hp_top_main', 'liubai_hp_top_sub',
@@ -23392,7 +23674,7 @@ createApp({
                     'liubai_companion_custom_name', 'liubai_companion_msgs', 'liubai_companion_recent',
                     'liubai_menstrual_records', 'liubai_menstrual_cycle_avg', 'liubai_menstrual_duration_avg', 'liubai_menstrual_care_shift',
                 'liubai_hp_img1', 'liubai_hp_img2', 'liubai_hp_img3',
-                'liubai_hp_anniv_img', 'liubai_hp_anniv_start',
+                'liubai_hp_anniv_img', 'liubai_hp_anniv_start', 'liubai_hp_anniv_title',
                 'liubai_hp_av1', 'liubai_hp_av2', 'liubai_hp_banner_img', 'liubai_hp_banner_reset_v1',
                 'liubai_hp_note1', 'liubai_hp_note2', 'liubai_hp_note_sty',
                 'liubai_hp_top_main', 'liubai_hp_top_sub'];
@@ -23411,7 +23693,7 @@ createApp({
                         const time = new Date(m.timestamp).toLocaleString();
                         const name = m.sender === 'me' ? '我' : profiles.them.name;
                         let content = '';
-                        if (m.type === 'pat') content = m.content; else if (m.type === 'readinvite') content = '[一起读书] 《' + m.title + '》'; else if (m.type === 'spark') content = '[火花契约]'; else if (m.type === 'image') content = '[图片]'; else if (m.type === 'sticker') content = '[表情包]'; else if (m.type === 'voice') content = `[语音 ${m.duration}"]`; else if (m.type === 'song') content = `[歌曲] ${(m.song && m.song.title) || ''}${(m.song && m.song.artist) ? ' - ' + m.song.artist : ''}${(m.song && m.song.state === 'later') ? '（等会再听）' : ''}`; else if (m.type === 'gift') content = `[礼物] ${(m.item && m.item.name) || ''}${m.note ? ' · ' + m.note : ''}`; else if (m.type === 'wish') content = `[想要] ${(m.item && m.item.name) || ''}${m.state === 'bought' ? ' · 他买给我了' : ''}`; else if (m.type === 'redpacket') content = `[红包] ${m.blessing}`; else if (m.type === 'takeout') content = `[外卖] ${(m.dish && m.dish.name) || ''} · ${(m.dish && m.dish.shop) || ''}${m.to ? ' → ' + m.to : ''}${m.note ? ' · ' + m.note : ''}`; else if (m.type === 'survey') content = `[问卷] ${m.question}`; else if (m.type === 'qa') content = `[他问你] ${m.q}${(m.mine || m.picked) ? ' · 你回了：' + (m.mine || m.picked) : ''}${m.his ? ' · 他回了：' + m.his : ''}`; else if (m.type === 'dice') content = `[骰子 ${m.dice}]`; else if (m.type === 'call') content = `[视频通话]`; else if (m.type === 'sleep') content = `[助眠音] ${m.sleep ? m.sleep.title : ''}`; else if (m.type === 'bilibili') content = `[B站视频] ${m.title || ''} · ${m.author || ''} ${m.link || ''}`; else content = m.content;
+                        if (m.type === 'pat') content = m.content; else if (m.type === 'readinvite') content = '[一起读书] 《' + m.title + '》'; else if (m.type === 'spark') content = '[火花契约]'; else if (m.type === 'image') content = '[图片]'; else if (m.type === 'sticker') content = '[表情包]'; else if (m.type === 'voice') content = `[语音 ${m.duration}"]`; else if (m.type === 'song') content = `[歌曲] ${(m.song && m.song.title) || ''}${(m.song && m.song.artist) ? ' - ' + m.song.artist : ''}${(m.song && m.song.state === 'later') ? '（等会再听）' : ''}`; else if (m.type === 'gift') content = `[礼物] ${(m.item && m.item.name) || ''}${m.note ? ' · ' + m.note : ''}`; else if (m.type === 'wish') content = `[想要] ${(m.item && m.item.name) || ''}${m.state === 'bought' ? ' · 他买给我了' : ''}`; else if (m.type === 'redpacket') content = `[红包] ${m.blessing}`; else if (m.type === 'takeout') content = `[外卖] ${(m.dish && m.dish.name) || ''} · ${(m.dish && m.dish.shop) || ''}${m.to ? ' → ' + m.to : ''}${m.note ? ' · ' + m.note : ''}`; else if (m.type === 'survey') content = `[问卷] ${m.question}`; else if (m.type === 'qa') content = `[他问你] ${m.q}${(m.mine || m.picked) ? ' · 你回了：' + (m.mine || m.picked) : ''}${m.his ? ' · 他回了：' + m.his : ''}`; else if (m.type === 'dice') content = `[骰子 ${m.dice}]`; else if (m.type === 'call') content = `[视频通话]`; else if (m.type === 'sleep') content = `[助眠音] ${m.sleep ? m.sleep.title : ''}`; else if (m.type === 'bilibili') content = `[B站视频] ${m.title || ''} · ${m.author || ''} ${m.link || ''}`; else if (m.type === 'remind') content = `[提醒] ${m.kind || ''}${(m.line ? ' · ' + m.line : '')}${m.state === 'agreed' ? ' · 他答应了' : (m.state === 'refused' ? ' · 他婉拒了' : '')}${m.reply ? ' · ' + m.reply : ''}`; else content = m.content;
                         text += `[${time}] ${name}:\n${content}\n\n`;
                     });
                     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
@@ -23477,6 +23759,8 @@ createApp({
                     menstrualDurationAvg: await localforage.getItem('liubai_menstrual_duration_avg'),
                     menstrualCareShift: await localforage.getItem('liubai_menstrual_care_shift'),
                     hpBanner: await localforage.getItem('liubai_hp_banner_img'),
+                    hpAnnivStart: await localforage.getItem(HP_ANV_START),
+                    hpAnnivTitle: await localforage.getItem(HP_ANV_TITLE),
                     letterFont: mailFontMe.value,
                 letterFontMe: mailFontMe.value, letterFontThem: mailFontThem.value,
                     callHistory: await localforage.getItem(CALL_HIS_KEY),
@@ -23493,6 +23777,131 @@ createApp({
             } catch (e) { alert('导出失败，请重试。'); }
         };
         
+        // ===== 导入 / 导出聊天记录（与全量备份分开，只碰 messages） =====
+        const chatHash = (str) => {
+            let h = 5381;
+            for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+            return h.toString(36);
+        };
+        const exportChatJson = async () => {
+            try {
+                if (!messages.value.length) { lbAlert('当前没有聊天记录'); return; }
+                const data = {
+                    exportType: 'chat_backup', exportTime: new Date().toISOString(), app: '留白',
+                    profiles: { me: profiles.me && profiles.me.name, them: profiles.them && profiles.them.name },
+                    messages: JSON.parse(JSON.stringify(messages.value))
+                };
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `留白聊天记录_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.json`;
+                a.click();
+                setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
+                lbAlert('聊天记录已导出（JSON，可再用「导入聊天记录」放回）。');
+            } catch (e) { lbAlert('导出失败，请重试。'); }
+        };
+        // 把 TXT 导出的 [时间] 名字: / 内容 / 空行 还原成消息
+        const chatParseTxt = (txt) => {
+            const out = [];
+            const blocks = String(txt || '').replace(/\r/g, '').split(/\n\s*\n/);
+            let seq = 0;
+            blocks.forEach(blk => {
+                const b = blk.trim();
+                if (!b || /^===/.test(b) || /^时间[：:]/.test(b)) return;
+                const m = b.match(/^\[([^\]]+)\]\s*([^:\n]+)[:：]\s*\n?([\s\S]*)$/);
+                if (!m) {
+                    // 内容里自带空行：接回上一条，不丢字
+                    if (out.length && b.length < 4000) out[out.length - 1].content += '\n\n' + b;
+                    return;
+                }
+                const name = m[2].trim();
+                const meName = (profiles.me && profiles.me.name) || '我';
+                const sender = (name === '我' || name === meName) ? 'me' : 'them';
+                const t = new Date(m[1].trim()).getTime();
+                const ts = Number.isFinite(t) && t > 0 ? t : Date.now() - (1000 - (seq++)) * 1000;
+                const content = String(m[3] || '').trim();
+                if (!content) return;
+                out.push({
+                    id: 'imp-' + chatHash(ts + '|' + sender + '|' + content),
+                    sender, type: 'text', content, timestamp: ts,
+                    readState: 'read', importedText: true
+                });
+            });
+            return out;
+        };
+        // 规整一条消息：补 id / 时间戳，清掉会影响后续自动回复判定的临时字段
+        const chatNormalize = (m, i, fallbackTs) => {
+            if (!m || typeof m !== 'object') return null;
+            const sender = m.sender === 'me' || m.sender === 'them' ? m.sender : null;
+            if (!sender) return null;
+            const o = JSON.parse(JSON.stringify(m));
+            o.sender = sender;
+            o.type = o.type || 'text';
+            const t = Number(o.timestamp);
+            o.timestamp = Number.isFinite(t) && t > 0 ? t : fallbackTs + i;
+            o.content = typeof o.content === 'string' ? o.content : String(o.content || '');
+            if (!o.id) o.id = 'imp-' + chatHash(o.timestamp + '|' + sender + '|' + o.type + '|' + o.content);
+            // 历史导入不挂未读、不影响「这一条要不要自动回复」的判定
+            o.readState = 'read';
+            delete o.stateVerdict;
+            return o;
+        };
+        const chatParseAny = (txt, fname) => {
+            const raw = String(txt || '').trim();
+            if (!raw) throw new Error('文件是空的');
+            if (raw.charAt(0) !== '{' && raw.charAt(0) !== '[') {
+                if (!/留白聊天记录|\[.+\]\s*.+[:：]/.test(raw)) throw new Error('不认识这个文本格式');
+                return { list: chatParseTxt(raw), from: 'TXT', type: 'text' };
+            }
+            let data;
+            try { data = JSON.parse(raw); } catch (e) { throw new Error('JSON 解析失败，文件可能不完整'); }
+            let arr = null, from = 'JSON';
+            if (Array.isArray(data)) arr = data;
+            else if (data && Array.isArray(data.messages)) {
+                arr = data.messages;
+                from = data.exportType === 'full_backup' ? '全量备份' : (data.exportType === 'chat_backup' ? '聊天记录 JSON' : 'JSON');
+            } else if (data && Array.isArray(data.chat)) arr = data.chat;
+            if (!arr) throw new Error('文件里没有找到聊天记录（messages 数组）');
+            const base = Date.now() - arr.length * 1000;
+            const list = arr.map((m, i) => chatNormalize(m, i, base)).filter(Boolean);
+            if (!list.length) throw new Error('没有可导入的消息');
+            return { list, from, type: 'json' };
+        };
+        const importChatLog = (event) => {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                let parsed;
+                try { parsed = chatParseAny(e.target.result, file.name); }
+                catch (err) { lbAlert('没读到聊天记录：' + (err && err.message ? err.message : '格式不认识')); return; }
+                if (!parsed.list.length) { lbAlert('这份文件里没有聊天记录'); return; }
+                const n = parsed.list.length;
+                const how = await lbPick([
+                    { value: 'append', label: '追加到当前聊天（按 id 去重）' },
+                    { value: 'replace', label: '用这份替换当前聊天记录' }
+                ], 'append', `读到 ${n} 条 · 从${parsed.from}导入`);
+                if (!how) return;
+                const sorted = parsed.list.slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                if (how === 'replace') {
+                    messages.value = sorted;
+                } else {
+                    const seen = new Set(messages.value.map(m => m.id));
+                    const add = sorted.filter(m => !seen.has(m.id));
+                    messages.value = messages.value.concat(add).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                    if (!add.length) { lbAlert('这 ' + n + ' 条都在聊天里了，没有重复加'); return; }
+                }
+                try { flushMessagesNow(); } catch (e) {}
+                try { saveAll(); } catch (e) {}
+                try { nextTick(() => scrollToBottom()); } catch (e) {}
+                lbAlert(`已${how === 'replace' ? '替换' : '追加'} ${n} 条聊天记录（来自${parsed.from}）。`);
+            };
+            reader.onerror = () => lbAlert('文件读不出来，换一份试试');
+            try { reader.readAsText(file, 'utf-8'); } catch (e) { lbAlert('文件读不出来，换一份试试'); }
+        };
+
         const importData = (event) => {
             const file = event.target.files && event.target.files[0]; event.target.value = '';
             if (!file) return;
@@ -23520,6 +23929,8 @@ createApp({
                         if (data.playlist) await localforage.setItem('liubai_playlist_db', data.playlist);
                         if (data.watchMessages) await localforage.setItem('liubai_watch_messages', data.watchMessages);
                         if (data.hpBanner) await localforage.setItem('liubai_hp_banner_img', data.hpBanner);
+                        if (data.hpAnnivStart) { await localforage.setItem(HP_ANV_START, data.hpAnnivStart); hpAnnivDate.value = String(data.hpAnnivStart); hpAnnivRecalc(); }
+                        if (typeof data.hpAnnivTitle === 'string') { await localforage.setItem(HP_ANV_TITLE, data.hpAnnivTitle); hpAnnivTitle.value = data.hpAnnivTitle; }
                         if (Array.isArray(data.calendar)) { calEvents.value = data.calendar; await calPersist(); }
                         if (data.letterFont && MAIL_FONTS.some(f => f.k === data.letterFont)) {
                             // 老备份只有一份：我 / 他 都沿用那一款
@@ -24348,6 +24759,83 @@ createApp({
             stateTickTimer = setInterval(() => stateScan(false), 10000);   // 后台回来也能补上过期刷新
             try { document.addEventListener('visibilitychange', () => { if (!document.hidden) stateScan(false); }); } catch (e) {}
         };
+        // ── 喊他上线 · 不在线时的底部小窗口 ──
+        // 内置婉拒话：都是「忙 / 等一下」的口吻，不写死一条，也不走 AI / 字卡库
+        const WAKE_BUSY_REPLIES = [
+            '宝宝现在真的好忙，一会回你。',
+            '等一下宝宝',
+            '宝宝我忙完了马上来找你',
+            '宝宝先别急，我这边走不开。',
+            '再等我一小会儿，宝宝。',
+            '手上有点事，忙完立刻回来找你。'
+        ];
+        const wakeBusy = ref(false);
+        const wakeDismissed = ref(false);   // 这一段「不在线」里收起了就别再冒出来
+        const wakeReplyText = ref('');      // 上次婉拒时他回的那句
+        const wakeToast = ref('');
+        const wakeLastIdx = ref(-1);
+        let wakeToastTimer = null;
+        const wakeBarShow = computed(() => settings.stateMode && !settings.blockedThem
+            && themStateNow.value === 'offline' && !wakeDismissed.value);
+        const wakeSay = (t) => {
+            wakeToast.value = t;
+            if (wakeToastTimer) clearTimeout(wakeToastTimer);
+            wakeToastTimer = setTimeout(() => { wakeToast.value = ''; }, 2200);
+        };
+        const wakeDismiss = () => { wakeDismissed.value = true; };
+        // 重新上线就把这一段的收起状态清掉：下次再离线，小窗口会重新浮出来
+        watch(themStateNow, (v) => {
+            if (v === 'online') {
+                wakeDismissed.value = false;
+                wakeReplyText.value = '';
+            }
+        });
+        const wakeComeOnline = () => {
+            themStateNow.value = 'online';
+            settings.stateCurrent = 'online';
+            settings.stateNextAt = Date.now() + stateRefreshMs();
+            // 和自动上线一条线：攒下的未读一起变已读
+            let changed = false;
+            messages.value.forEach(m => {
+                if (m.sender === 'me' && m.readState === 'unread') { m.readState = 'read'; changed = true; }
+            });
+            if (changed) saveAll();
+            wakeSay('他上线了 ✦');
+            // 沿用「上线后回消息」的概率，bypass 绕过离线静默判定
+            if (settings.autoReply && !isTyping.value
+                && Math.random() * 100 < statePct(settings.stateOnlineReplyRate, 50)) {
+                setTimeout(() => { try { triggerAutoReplies({ bypass: true }); } catch (e) {} }, 320);
+            }
+            saveAll();
+        };
+        const wakeRefuse = () => {
+            let i = Math.floor(Math.random() * WAKE_BUSY_REPLIES.length);
+            if (i === wakeLastIdx.value && WAKE_BUSY_REPLIES.length > 1) i = (i + 1) % WAKE_BUSY_REPLIES.length;
+            wakeLastIdx.value = i;
+            const line = WAKE_BUSY_REPLIES[i];
+            wakeReplyText.value = line;
+            try {
+                themPush({ id: genId(), sender: 'them', type: 'text', content: line,
+                    timestamp: Date.now(), callBusyReply: true });
+                try { playTone('recv'); } catch (e) {}
+                try { scrollToBottom(); } catch (e) {}
+                try { saveAll(); } catch (e) {}
+            } catch (e) {}
+        };
+        const wakeAskOnline = () => {
+            if (wakeBusy.value || !wakeBarShow.value) return;
+            wakeBusy.value = true;
+            wakeReplyText.value = '';
+            const wait = 700 + Math.floor(Math.random() * 800);
+            setTimeout(() => {
+                wakeBusy.value = false;
+                if (themStateNow.value !== 'offline') return;   // 期间自然上线了，不重复处理
+                const agree = Math.random() * 100 < statePct(settings.stateCallAgreeRate, 50);
+                if (agree) wakeComeOnline();
+                else wakeRefuse();
+            }, wait);
+        };
+
         // 只在用户真的点开关时初始化，避免载入存档时 reactive 变化误触发一次重抽
         const toggleStateMode = () => {
             settings.stateMode = !settings.stateMode;
@@ -25107,9 +25595,22 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             return kws.filter(k => k && !biliHitTags(k, block)).slice(0, 6);
         });
 
-        // 自动搜索路径：多接口 × 多公共通道并行竞速，谁先回有效结果就用谁
-        // 静态页直连 B站 会被浏览器跨域拦，所以直连只当零成本试一次，主体走公共通道
-        const BILI_CHANNELS = [
+        // ── 自动搜索路径：三组并行，谁先回有效结果用谁 ──
+        // 关键：JSONP 走 <script src>，浏览器根本不做 CORS 检查，静态页直连也能拿到响应；
+        //       搜索页 reader 走的是别人服务器抓好的 HTML，本地只收文本；公共代理只当第三层兜底。
+        const BILI_JSONP_APIS = [
+            'https://api.bilibili.com/x/web-interface/search/type?search_type=video&order=totalrank&keyword={kw}&page=1&jsonp=jsonp&callback={cb}',
+            'https://api.bilibili.com/x/web-interface/search/all/v2?keyword={kw}&page=1&jsonp=jsonp&callback={cb}',
+            'https://s.search.bilibili.com/cate/search?search_type=video&keyword={kw}&page=1&jsonp=jsonp&callback={cb}',
+            'https://api.bilibili.com/x/web-interface/wbi/search/type?search_type=video&order=totalrank&keyword={kw}&page=1&jsonp=jsonp&callback={cb}'
+        ];
+        // reader 抓的是 B站 搜索结果页本身，不依赖 JSON 接口，风控了也还能出标题和 BV 号
+        const BILI_READER_PAGES = [
+            'https://r.jina.ai/https://search.bilibili.com/all?keyword={kw}',
+            'https://r.jina.ai/https://www.bilibili.com/search?keyword={kw}',
+            'https://r.jina.ai/https://m.bilibili.com/search?keyword={kw}'
+        ];
+        const BILI_PROXY_CHANNELS = [
             { name: '直连',           make: u => u },
             { name: 'allorigins',     make: u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u) },
             { name: 'allorigins/get', make: u => 'https://api.allorigins.win/get?url=' + encodeURIComponent(u) },
@@ -25119,19 +25620,73 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             { name: 'cors.lol',       make: u => 'https://api.cors.lol/?url=' + encodeURIComponent(u) },
             { name: 'cors.eu.org',    make: u => 'https://cors.eu.org/' + u },
             { name: 'thingproxy',     make: u => 'https://thingproxy.freeboard.io/fetch/' + u },
-            { name: 'jina',           make: u => 'https://r.jina.ai/http://' + u.replace(/^https?:\/\//, '') }
+            { name: 'jina/api',       make: u => 'https://r.jina.ai/http://' + u.replace(/^https?:\/\//, '') }
         ];
-        // 代理返回格式不统一：原样 JSON / 外面包 contents（allorigins get）/ 文本里嵌 JSON（jina）
+        const BILI_PROXY_APIS = [
+            'https://api.bilibili.com/x/web-interface/search/type?search_type=video&order=totalrank&keyword={kw}&page=1',
+            'https://api.bilibili.com/x/web-interface/wbi/search/type?search_type=video&order=totalrank&keyword={kw}&page=1',
+            'https://api.bilibili.com/x/web-interface/search/all/v2?keyword={kw}&page=1'
+        ];
+
+        // 返回格式不统一：原样 JSON / JSONP 包裹 / contents 包装 / 文本里嵌 JSON / 纯 HTML·Markdown
         const biliDecode = (txt) => {
             let s = String(txt || '').trim();
             if (!s) return null;
             const parse = (x) => { try { return JSON.parse(x); } catch (e) { return null; } };
             let o = s.charAt(0) === '{' ? parse(s) : null;
+            if (!o) {
+                // JSONP: __biliCb_3({...}); 或 typeof cb({...})
+                const a = s.indexOf('({'), b = s.lastIndexOf('})');
+                if (a >= 0 && b > a) o = parse(s.slice(a + 1, b + 1));
+            }
             if (!o) { const a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a >= 0 && b > a) o = parse(s.slice(a, b + 1)); }
             if (!o || typeof o !== 'object') return null;
             if (typeof o.contents === 'string') { const inner = parse(o.contents); if (inner && typeof inner === 'object') return inner; }
             if (o.data && typeof o.data.contents === 'string') { const inner = parse(o.data.contents); if (inner && typeof inner === 'object') return inner; }
             return o;
+        };
+        // 从 B站 搜索页 HTML / reader Markdown 里抠出 BV 号与标题：不依赖 JSON 接口
+        const biliTextCandidates = (txt) => {
+            const s = String(txt || '');
+            if (!s) return [];
+            const out = [], seen = new Set();
+            const clean = (x) => String(x || '').replace(/<[^>]+>/g, '').replace(/\\?[\[\]()*_#`>]/g, ' ')
+                .replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+            const re = /(BV[0-9A-Za-z]{10,12}|\/video\/av(\d+))/gi;
+            let m;
+            while ((m = re.exec(s)) && out.length < 20) {
+                const bvid = m[1].startsWith('BV') ? m[1] : '';
+                const aid = m[2] || '';
+                const key = bvid || ('av' + aid);
+                if (seen.has(key)) continue;
+                // 标题可能在 BV 前（Markdown [标题](链接)），也可能在 BV 后（HTML href=... title="标题"）
+                const around = s.slice(Math.max(0, m.index - 260), Math.min(s.length, m.index + 260));
+                let title = '';
+                const at = [...around.matchAll(/(?:title|alt)\s*=\s*["']([^"']{2,90})["']/gi)].pop();
+                const md = [...around.matchAll(/\[([^\[\]]{2,90})\]\s*\(/g)].pop();
+                const tx = [...around.matchAll(/>\s*([^<>]{4,90})\s*</g)].pop();
+                title = clean((at && at[1]) || (md && md[1]) || (tx && tx[1]) || '');
+                if (!title || title.length < 2) {
+                    const line = around.split(/[\r\n]/).filter(x => clean(x).length > 3).pop() || '';
+                    title = clean(line) || 'B站 视频';
+                }
+                seen.add(key);
+                out.push({ bvid, aid, title, author: '', duration: '', cover: '',
+                    link: 'https://www.bilibili.com/video/' + key,
+                    tag: '', typename: '', description: '', sec: 0 });
+            }
+            return out;
+        };
+        // 统一入口：先按 JSON 解析，没有 result 就退回文本抠 BV
+        const biliCandsFromRaw = (raw) => {
+            const s = String(raw || '').trim();
+            if (!s) return [];
+            const data = biliDecode(s);
+            if (data) {
+                const c = biliParseCandidates(data);
+                if (c.length) return c;
+            }
+            return biliTextCandidates(s);
         };
         const biliFetchOne = async (url, deadline) => {
             const left = deadline - Date.now();
@@ -25143,12 +25698,47 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 if (!res || !res.ok) return null;
                 const txt = await res.text();
                 if (!txt) return null;
-                const data = biliDecode(txt);
-                if (!data || typeof data !== 'object') return null;
-                return { got: true, cands: biliParseCandidates(data) };
+                return { got: true, cands: biliCandsFromRaw(txt) };
             } catch (e) { return null; }
             finally { clearTimeout(to); }
         };
+        // JSONP：<script src> 不受同源策略 / CORS 预检约束，是静态页最不易被拦的一条路
+        let biliJsonpSeq = 0;
+        // 个别端点不认 jsonp 参数时会回纯 JSON，浏览器解析 <script> 会抛 SyntaxError。
+        // 只在 JSONP 在跑时吞掉这类解析错误，避免污染控制台，也不影响别的报错。
+        window.__biliJsonpActive = 0;
+        window.addEventListener('error', (e) => {
+            try {
+                if (window.__biliJsonpActive > 0 && !String(e && e.message || '').match(/^Script error/i)) {
+                    e.preventDefault && e.preventDefault();
+                    e.stopImmediatePropagation && e.stopImmediatePropagation();
+                }
+            } catch (_) {}
+        }, true);
+        const biliJsonpOne = (url, deadline) => new Promise((resolve) => {
+            const left = deadline - Date.now();
+            if (left <= 250) return resolve(null);
+            const cb = '__biliCb_' + (++biliJsonpSeq) + '_' + Date.now();
+            const src = url.replace(/\{cb\}/g, cb);
+            const el = document.createElement('script');
+            let done = false;
+            window.__biliJsonpActive++;
+            const finish = (raw) => {
+                if (done) return; done = true;
+                try { window.__biliJsonpActive = Math.max(0, window.__biliJsonpActive - 1); } catch (e) {}
+                clearTimeout(to);
+                try { delete window[cb]; } catch (e) { try { window[cb] = undefined; } catch (e2) {} }
+                try { el.remove(); } catch (e) {}
+                if (raw == null) return resolve(null);
+                resolve({ got: true, cands: biliCandsFromRaw(raw) });
+            };
+            const to = setTimeout(() => finish(null), Math.max(900, Math.min(2600, left)));
+            window[cb] = (data) => finish(typeof data === 'string' ? data : JSON.stringify(data));
+            el.src = src; el.async = true; el.charset = 'utf-8';
+            el.onerror = () => finish(null);
+            // 内容不是合法 JS（比如 B站 只回了纯 JSON）时不会触发 onerror，靠上面超时收手
+            try { document.head.appendChild(el); } catch (e) { finish(null); }
+        });
 
         const biliAbs = (u) => {
             const t = String(u || '').trim();
@@ -25198,47 +25788,53 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         };
         const biliSearch = async (kw, deadline) => {
             const kw2 = encodeURIComponent(kw);
-            const apis = [
-                'https://api.bilibili.com/x/web-interface/search/type?search_type=video&order=totalrank&keyword=' + kw2 + '&page=1',
-                'https://api.bilibili.com/x/web-interface/wbi/search/type?search_type=video&order=totalrank&keyword=' + kw2 + '&page=1',
-                'https://api.bilibili.com/x/web-interface/search/all/v2?keyword=' + kw2 + '&page=1'
-            ];
-            const channels = [];
-            BILI_CHANNELS.forEach(ch => apis.forEach((u, ai) => {
-                // 直连只试主接口一次，避免明知会被拦还重复发
-                if (ch.name === '直连' && ai > 0) return;
-                channels.push({ name: ch.name, url: ch.make(u) });
+            const jobs = [];
+            // 第一组：JSONP，0ms 起跑，最不易被拦
+            BILI_JSONP_APIS.forEach((u, i) => jobs.push({
+                name: 'JSONP·' + (i + 1), kind: 'jsonp',
+                url: u.replace(/\{kw\}/g, kw2), delay: i * 12
             }));
-            // 并行竞速：全部一起发（轻微错峰），谁先回有效候选就用谁；空响应不抢先结束
+            // 第二组：抓 B站 搜索结果页，不依赖 JSON 接口
+            BILI_READER_PAGES.forEach((u, i) => jobs.push({
+                name: '搜索页·' + (i + 1), kind: 'fetch',
+                url: u.replace(/\{kw\}/g, kw2), delay: 45 + i * 18
+            }));
+            // 第三组：原 JSON 接口 × 公共通道，只当兜底
+            let n = 0;
+            BILI_PROXY_CHANNELS.forEach(ch => BILI_PROXY_APIS.forEach((u, ai) => {
+                if (ch.name === '直连' && ai > 0) return;
+                jobs.push({ name: ch.name, kind: 'fetch',
+                    url: ch.make(u.replace(/\{kw\}/g, kw2)), delay: 95 + (n++ % 8) * 16 });
+            }));
             return await new Promise((resolve) => {
-                let done = false, pending = channels.length, got = false;
+                let done = false, pending = jobs.length, got = false;
                 const timer = setTimeout(() => { if (!done) { done = true; resolve(null); } },
                     Math.max(0, deadline - Date.now()));
                 const settle = (cands, name) => {
-                    if (done) return;
-                    if (cands && cands.length) {
-                        done = true; clearTimeout(timer);
-                        biliNetOk = true; biliDiag.via = name;
-                        resolve(cands);
-                    }
+                    if (done || !cands || !cands.length) return;
+                    done = true; clearTimeout(timer);
+                    biliNetOk = true; biliDiag.via = name;
+                    resolve(cands);
                 };
-                const run = async (ch) => {
+                const run = async (job) => {
                     if (done || Date.now() >= deadline) { pending--; return; }
                     try {
-                        const r = await biliFetchOne(ch.url, deadline);
+                        const r = job.kind === 'jsonp'
+                            ? await biliJsonpOne(job.url, deadline)
+                            : await biliFetchOne(job.url, deadline);
                         if (r && r.got) got = true;
-                        if (r && r.cands) settle(r.cands, ch.name);
+                        if (r && r.cands) settle(r.cands, job.name);
                     } catch (e) {}
                     finally {
                         pending--;
                         if (!done && pending === 0) {
                             done = true; clearTimeout(timer);
-                            biliNetOk = got;            // 本轮通道是否真的通了，供上层决定要不要换词
+                            biliNetOk = got;
                             resolve(null);
                         }
                     }
                 };
-                channels.forEach((ch, i) => setTimeout(() => run(ch), i * 8));
+                jobs.forEach(job => setTimeout(() => run(job), job.delay));
             });
         };
 
@@ -25328,6 +25924,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             const block = biliBlockTagList.value, want = biliWantTagList.value;
             biliNetOk = false;
             biliDiag.at = Date.now(); biliDiag.words = kws.slice(0, 6); biliDiag.via = '';
+            let emptyRounds = 0;
             for (const kw of kws) {
                 if (Date.now() >= deadline) break;
                 if (biliHitTags(kw, block)) continue;       // 关键词本身命中屏蔽，换下一个
@@ -25335,7 +25932,11 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 try { cands = await biliSearch(kw, deadline); } catch (e) { cands = null; }
                 // 整轮通道都被拦/断网时，换关键词也没意义，直接收手（不再空转几十个请求）
                 if ((!cands || !cands.length) && !biliNetOk) break;
-                if (!cands || !cands.length) continue;      // 通道通了但这一词没结果，换下一个词
+                if (!cands || !cands.length) {
+                    // 通道通但连续两词都没结果，不必把 6 个词全跑完，直接结算 empty
+                    if (biliNetOk && ++emptyRounds >= 2) { biliDiag.last = 'empty'; return; }
+                    continue;
+                }
                 const clean = biliSanitize(cands);
                 if (!clean.length) continue;
                 // 软相关：命中想看标签的排前面，但不再硬性丢弃一个都没命中的
@@ -25384,9 +25985,71 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             else setTimeout(() => themSendQa(), delaySong + 450);
         };
 
+        // ================= [MOD-32] 复述：从你这句话里挑一小段单独发一条，然后才是正常回复 =================
+        // 独立概率、只在字卡模式、不占 13 项动作轮盘；移植自渡念，消息结构改走空镜的 themPush。
+        // 概率锁死：渡念文件里设的 _dnEchoPct = 0.50，即 50%；不读设置、不给调、偏好页不写
+        const ECHO_PCT = 50;
+        const echoRateNow = () => ECHO_PCT;
+        const ECHO_SPLIT = /[。！？!?，,、；;…\n\r\s]+|[你我他她它们]+|[的了着过就都也还又才很太真超挺在是有个把被给让不没和跟向从对说想要得]+|[吗呀吧呢哦啦嘛哈]+/;
+        const echoFragment = (text) => {
+            const t = String(text || '').trim();
+            if (!t) return '';
+            let cands = t.split(ECHO_SPLIT).map(x => (x || '').trim()).filter(x => x.length >= 2 && x.length <= 4);
+            cands = cands.map(x => {
+                const y = x.replace(/[来去走看说想做个的]+$/, '');
+                return y.length >= 2 ? y : x;
+            });
+            if (!cands.length) {
+                const alt = t.split(ECHO_SPLIT).map(x => (x || '').trim()).filter(x => x.length >= 2);
+                if (alt.length) cands = [alt[0].slice(0, 3)];
+            }
+            if (!cands.length) return '';
+            return cands[Math.floor(Math.random() * cands.length)];
+        };
+        const echoLine = (frag) => {
+            const forms = [ frag + '？', frag + '……', frag + '，嗯？', '你说' + frag + '？', '……' + frag,
+                            '嗯？' + frag, frag + '，是吗' ];
+            return forms[Math.floor(Math.random() * forms.length)];
+        };
+        const ECHO_LAST_KEY = 'liubai_echo_last';
+        const echoMaybe = () => {
+            const p = echoRateNow();
+            if (p <= 0) return false;
+            if (Math.random() * 100 >= p) return false;
+            let txt = '';
+            for (let i = messages.value.length - 1; i >= 0; i--) {
+                const m = messages.value[i];
+                if (m && m.sender === 'me' && m.type === 'text' && m.content) { txt = String(m.content); break; }
+            }
+            if (!txt || txt.length > 60) return false;
+            const frag = echoFragment(txt);
+            if (!frag) return false;
+            let last = {};
+            try { last = JSON.parse(localStorage.getItem(ECHO_LAST_KEY) || '{}') || {}; } catch (e) {}
+            if (last.w === frag && (Date.now() - (last.ts || 0)) < 600000) return false;
+            try { localStorage.setItem(ECHO_LAST_KEY, JSON.stringify({ w: frag, ts: Date.now() })); } catch (e) {}
+            themPush({ id: genId(), sender: 'them', type: 'text', content: echoLine(frag),
+                timestamp: Date.now(), isEcho: true });
+            try { playTone('recv'); } catch (e) {}
+            try { scrollToBottom(); } catch (e) {}
+            try { saveAll(); } catch (e) {}
+            return true;
+        };
+
         const triggerAutoReplies = (opts) => {
             if (!settings.blockedThem) aiCardMaybe();   // 每轮先按出现率抽一次「AI 帮写字卡」，不占用回复节奏
             biliMaybe();   // [MOD-31] 统一回复事件层：AI / 字卡 / 拼字卡 / 传讯 都掷一次 bili
+            triggerAutoRepliesCore(opts);
+        };
+        const triggerAutoRepliesCore = (opts) => {
+            // 复述：独立概率命中就先单独发一条，约 900ms 后再走本轮正常回复（echoDone 防重复命中）
+            if (!(opts && opts.echoDone)
+                && !settings.blockedThem && !aiFullOn() && !sparkMode.value && !isTyping.value
+                && !(settings.stateMode && !(opts && opts.bypass) && stateLastVerdict() === 'silent')
+                && echoMaybe()) {
+                setTimeout(() => triggerAutoRepliesCore(Object.assign({}, opts || {}, { echoDone: true })), 900);
+                return;
+            }
             if (sparkMode.value && !settings.blockedThem && !(opts && opts.bypass) && !isTyping.value && sparkRound()) return;
             if (isTyping.value) return;
             // 他不在线且这一条被判为「不回」时，整轮回复跳过；
@@ -26024,6 +26687,41 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
 
         const forceReply = () => { if (!isTyping.value) triggerAutoReplies({ bypass: true }); };
         const scrollToBottom = () => { nextTick(() => { const el = document.getElementById('chat-container'); if (el) { const prev = el.style.scrollBehavior; el.style.scrollBehavior = 'auto'; el.scrollTop = el.scrollHeight; el.style.scrollBehavior = prev; } }); };
+        // [MOD-33] 点开聊天框：同步、无动画、0 延时落到最新一条，不等键盘、不排队
+        const chatJumpBottom = () => {
+            const c = document.getElementById('chat-container');
+            if (!c || currentView.value !== 'chat') return;
+            const prev = c.style.scrollBehavior;
+            c.style.scrollBehavior = 'auto';
+            c.scrollTop = c.scrollHeight;
+            c.style.scrollBehavior = prev;
+        };
+        // [MOD-33] 壁纸锁尺寸：只在布局稳定时按容器实际尺寸算一次 cover 的等效像素值
+        let _cwUrl = '', _cwImg = null;
+        const chatWallFix = () => {
+            const el = document.getElementById('chat-container');
+            if (!el || !chatWallpaper.value) {
+                if (el) { el.style.removeProperty('--chat-wall-size'); el.style.removeProperty('--chat-wall-y'); }
+                _cwUrl = ''; _cwImg = null;
+                return;
+            }
+            const w = el.clientWidth, h = el.clientHeight;
+            if (!w || !h) return;
+            const apply = (iw, ih) => {
+                const k = Math.max(w / iw, h / ih);
+                const sw = Math.ceil(iw * k), sh = Math.ceil(ih * k);
+                el.style.setProperty('--chat-wall-size', sw + 'px ' + sh + 'px');
+                el.style.setProperty('--chat-wall-y', Math.round((h - sh) / 2) + 'px');
+            };
+            if (_cwUrl === chatWallpaper.value && _cwImg && _cwImg.naturalWidth) {
+                apply(_cwImg.naturalWidth, _cwImg.naturalHeight);
+            } else {
+                _cwUrl = chatWallpaper.value;
+                const img = new Image();
+                img.onload = () => { _cwImg = img; if (img.naturalWidth && img.naturalHeight) apply(img.naturalWidth, img.naturalHeight); };
+                img.src = _cwUrl;
+            }
+        };
         // 传讯排版把消息列表整个 v-if 卸载，容器又被 overflow:hidden 夹成 scrollTop=0；
         // 切回来消息列表重建，浏览器就停在最顶上。这里多补几拍，等图片/字体把高度撑稳再落到底。
         // 期间用户一旦自己滚了（滚轮/手指），就不再补滚，不把人硬拽回去。
@@ -27300,6 +27998,8 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         const trAiOn = ref(false);
         const trAiBusy = ref(false);
         const trAiSummary = ref('');
+        const trAiErr = ref('');        // 失败原因直接留在牌面下，不再静默
+        const trAiUsage = ref('');      // 接口给了 usage 就显示本次消耗
         const trSavedId = ref('');
         const trShuffleT = ref(0);
         const trQuestion = ref('');      // 这一次问的问题
@@ -27367,7 +28067,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             trSpreadKey.value = key;
             trPhase.value = 'ask';
             trView.value = 'draw';
-            trAiOn.value = false; trSavedId.value = ''; trDetail.value = null; trDeleted.value = false; trAiSummary.value = '';
+            trAiOn.value = false; trSavedId.value = ''; trDetail.value = null; trDeleted.value = false; trAiSummary.value = ''; trAiErr.value = ''; trAiUsage.value = '';
             trQuestion.value = '';
             trCards.value = []; trPickPool.value = []; trPicked.value = [];
         };
@@ -27591,12 +28291,38 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         const trCurNote = computed(() => { const h = trHistory.value.find(x => x.id === trSavedId.value); return h ? (h.note || '') : ''; });
 
         // ---------- TA 来解 ----------
+        // 正文可能在 content / reasoning_content / text / 数组分片 / 中转自定义字段里
+        const trPickMsgText = (v) => {
+            if (v == null) return '';
+            if (typeof v === 'string') return v;
+            if (Array.isArray(v)) return v.map(x =>
+                typeof x === 'string' ? x : String((x && (x.text || x.content || x.value)) || '')
+            ).filter(Boolean).join('\n');
+            if (typeof v === 'object') return String(v.text || v.content || v.value || '');
+            return '';
+        };
+        const trExtractText = (data, raw) => {
+            const ch = (data && Array.isArray(data.choices) && data.choices[0]) || {};
+            const m = ch.message || ch.delta || {};
+            const list = [
+                trPickMsgText(m.content), trPickMsgText(ch.content), trPickMsgText(ch.text),
+                trPickMsgText(m.reasoning_content), trPickMsgText(ch.reasoning_content),
+                trPickMsgText(data && data.reasoning_content), trPickMsgText(data && data.reasoning),
+                trPickMsgText(data && data.content), trPickMsgText(data && data.response),
+                trPickMsgText(data && data.output_text)
+            ];
+            let txt = list.find(x => x && String(x).trim()) || '';
+            if (!txt && raw && String(raw).trim().charAt(0) !== '{') txt = String(raw).trim();
+            return String(txt || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+        };
         const trAskAI = async () => {
             if (trAiBusy.value) return;
             if (!aiTarotOn()) {
+                trAiErr.value = '还没开 AI：去「偏好」里打开全局 AI（或「只用在这两处」里的「AI 解塔罗牌」），并把接口地址和 Key 填好。';
                 alert('想让 TA 来解，先去「偏好」里打开 AI（全局 AI，或「只用在这两处」里的「AI 解塔罗牌」），把接口地址和 Key 填好。');
                 return;
             }
+            trAiErr.value = ''; trAiUsage.value = '';
             trAiBusy.value = true;
             const list = trCards.value.map(c => '- ' + c.pos + '：' + c.name + '（' + (c.rev ? '逆位' : '正位') + '）').join('\n');
             const q = trQuestion.value.trim();
@@ -27611,23 +28337,74 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 + '4. 不要宣称能预言未来，只说此刻的状态和可能的走向；\n'
                 + '5. 最后另起一行，以「合起来看：」开头，写一段把这几张牌串起来的整体解读——不要把上面逐条重复一遍，'
                 + '而是把它们连成一条线索（他从哪儿来、卡在哪儿、往哪儿去），说出这几张牌放在一起才成立的意思；\n'
-                + '6. 一共 ' + (trCards.value.length + 1) + ' 行，不要多写，不要加标题。';
+                + '6. 一共 ' + (trCards.value.length + 1) + ' 行，不要多写，不要加标题，不要输出思考过程。';
+            // 自己掌舵 30s：不再被全局网络包装的 20s（慢网 8s）硬掐断
+            const ctl = new AbortController();
+            const timer = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, 30000);
             try {
                 const base = settings.apiUrl.replace(/\/+$/, '');
-                const res = await fetch(`${base}/chat/completions`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${settings.apiKey}` },
-                    body: JSON.stringify({ model: settings.apiModel, messages: [{ role: 'system', content: generateSystemPrompt() }, { role: 'user', content: prompt }], temperature: 0.9, max_tokens: 700 })
-                });
-                if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error?.message || `HTTP ${res.status}`); }
-                const data = await res.json();
-                const txt = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
-                const lines = txt.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-                if (!lines.length) throw new Error('没解出来');
+                const url = `${base}/chat/completions`;
+                const messages = [{ role: 'system', content: generateSystemPrompt() }, { role: 'user', content: prompt }];
+                const mkBody = (retry) => Object.assign({
+                    model: settings.apiModel, messages, temperature: 0.9
+                }, retry ? { max_completion_tokens: 1800 } : { max_tokens: 1800 });
+                const doFetch = async (body) => {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${settings.apiKey}` },
+                        body: JSON.stringify(body),
+                        signal: ctl.signal
+                    });
+                    const raw = await res.text();
+                    let data = null;
+                    try { data = JSON.parse(raw); } catch (e) {}
+                    if (!res.ok) {
+                        const m = (data && data.error && (data.error.message || data.error)) || raw.slice(0, 160) || ('HTTP ' + res.status);
+                        const e = new Error(String(m).slice(0, 200));
+                        e.status = res.status;
+                        throw e;
+                    }
+                    return { data, raw };
+                };
+                let r;
+                try { r = await doFetch(mkBody(false)); }
+                catch (e) {
+                    // 部分新接口（o1 / 推理模型）不收 max_tokens，只收 max_completion_tokens
+                    if ((e.status === 400 || e.status === 422) && /max_tokens|max_completion_tokens|unsupported/i.test(String(e.message))) {
+                        r = await doFetch(mkBody(true));
+                    } else throw e;
+                }
+                const data = r.data || {}, raw = r.raw || '';
+                const usage = data.usage || {};
+                const used = Number(usage.total_tokens) ||
+                    ((Number(usage.prompt_tokens) || 0) + (Number(usage.completion_tokens) || 0)) || 0;
+                if (used) trAiUsage.value = '本次解牌消耗 ' + used + ' tokens';
+                const txt = trExtractText(data, raw);
+                if (!txt) throw new Error('接口回了包（token 已计），但正文不在常见字段里；若用的是推理模型，可换普通模型或放宽长度再试');
+                const lines = txt.split(/\r?\n/)
+                    .map(x => x.replace(/^\s*[-·•*]\s*/, '').replace(/^\s*\d+[.、)]\s*/, '').trim())
+                    .filter(Boolean)
+                    .filter(x => !/^(解读|牌面|塔罗|以下是|分析结果)[：:]?\s*$/.test(x));
+                if (!lines.length) throw new Error('解读正文是空的（token 已计），可换普通模型再试');
                 let sumIdx = -1;
-                for (let i = 0; i < lines.length; i++) if (/^合起来看/.test(lines[i])) { sumIdx = i; break; }
-                const means = sumIdx >= 0 ? lines.slice(0, sumIdx) : lines.slice(0, trCards.value.length);
-                const sumRaw = sumIdx >= 0 ? lines[sumIdx].replace(/^合起来看[：:]\s*/, '') : (lines.slice(trCards.value.length).join(' ') || '');
+                for (let i = 0; i < lines.length; i++) if (/^合起来看[：:]/.test(lines[i])) { sumIdx = i; break; }
+                let means = [], sumRaw = '';
+                if (sumIdx > 0) {
+                    means = lines.slice(0, sumIdx);
+                    sumRaw = [lines[sumIdx].replace(/^合起来看[：:]\s*/, '')].concat(lines.slice(sumIdx + 1)).join(' ').trim();
+                } else if (sumIdx === 0) {
+                    sumRaw = lines.slice(1).join(' ') || lines[0].replace(/^合起来看[：:]\s*/, '');
+                } else if (lines.length === 1) {
+                    sumRaw = lines[0];   // 只回了一句：整段当总结，保证一定有字
+                } else if (lines.length > trCards.value.length) {
+                    means = lines.slice(0, trCards.value.length);
+                    sumRaw = lines.slice(trCards.value.length).join(' ');
+                } else {
+                    means = lines.slice(0, -1);
+                    sumRaw = lines[lines.length - 1];
+                }
+                // 兜底：模型完全没按格式走时，至少把整段留在「合起来看」，绝不留白
+                if (!sumRaw && !means.length) sumRaw = lines.join(' ');
                 trCards.value.forEach((c, i) => { if (means[i]) c.mean = means[i]; });
                 if (sumRaw) trAiSummary.value = sumRaw;
                 trAiOn.value = true;
@@ -27639,8 +28416,13 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                     await trPersist();
                 }
             } catch (err) {
-                if (!(window.__isNetErr && window.__isNetErr(err))) alert('TA 没解出来：' + ((err && err.message) || '检查一下接口设置'));
-            } finally { trAiBusy.value = false; }
+                const net = window.__isNetErr && window.__isNetErr(err);
+                const msg = (err && err.message) || '未知错误';
+                trAiErr.value = net
+                    ? '没连上接口（超时 / 断网 / 被拦）。牌面还是原来的牌义，网好了点「让 TA 解」重试就行。'
+                    : (err && err.status ? '接口报错 ' + err.status + '：' + msg : '没解出来：' + msg);
+                // 不再弹 alert 打断，也不再静默：原因直接留在牌面下方
+            } finally { clearTimeout(timer); trAiBusy.value = false; }
         };
 
         // ---------- 牌典（全图鉴） ----------
@@ -27686,7 +28468,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         const trAgain = () => {
             if (!trSpreadKey.value) return;
             trSavedId.value = ''; trDeleted.value = false;
-            trAiOn.value = false; trAiSummary.value = ''; trDetail.value = null;
+            trAiOn.value = false; trAiSummary.value = ''; trAiErr.value = ''; trAiUsage.value = ''; trDetail.value = null;
             trToPick();     // 问题保留，重新摊一屏
         };
         const trOpenHistory = () => { trView.value = 'history'; };
@@ -27699,7 +28481,7 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             trPickPool.value = []; trPicked.value = []; trQuestion.value = '';
             trDetail.value = null;
             trDeckCard.value = null; trDeckRev.value = false;
-            trAiOn.value = false; trAiSummary.value = '';
+            trAiOn.value = false; trAiSummary.value = ''; trAiErr.value = ''; trAiUsage.value = '';
         };
         const trLoad = async () => {
             try {
@@ -28651,6 +29433,44 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
         const hpFileAv1 = ref(null), hpFileAv2 = ref(null);
         let hpStartX = 0, hpStartY = 0;
 
+        // ===== 首页纪念日：完全独立，不再由日历事件驱动 =====
+        const HP_ANV_START = 'liubai_hp_anniv_start';
+        const HP_ANV_TITLE = 'liubai_hp_anniv_title';
+        const hpAnnivDate = ref('');
+        const hpAnnivSetOpen = ref(false);
+        const hpAnnivDraft = reactive({ date: '', title: '' });
+        const hpAnnivRecalc = () => {
+            if (!hpAnnivDate.value) { hpAnnivDays.value = 0; return; }
+            const d = new Date(hpAnnivDate.value + 'T00:00:00');
+            if (isNaN(d.getTime())) { hpAnnivDays.value = 0; return; }
+            const n = new Date();
+            const today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+            hpAnnivDays.value = Math.max(0, Math.round((today.getTime() - d.getTime()) / 86400000));
+        };
+        const hpAnnivOpenSet = () => {
+            hpAnnivDraft.date = hpAnnivDate.value || '';
+            hpAnnivDraft.title = hpAnnivTitle.value || ('和 ' + (hpAnnivName.value || 'TA') + ' 在一起');
+            hpAnnivSetOpen.value = true;
+        };
+        const hpAnnivSave = async () => {
+            const d = String(hpAnnivDraft.date || '').trim();
+            const t = String(hpAnnivDraft.title || '').trim() || ('和 ' + (hpAnnivName.value || 'TA') + ' 在一起');
+            hpAnnivDate.value = d;
+            hpAnnivTitle.value = t;
+            try {
+                if (d) await localforage.setItem(HP_ANV_START, d);
+                else await localforage.removeItem(HP_ANV_START);
+                await localforage.setItem(HP_ANV_TITLE, t);
+            } catch (_) {}
+            hpAnnivRecalc();
+            hpAnnivSetOpen.value = false;
+        };
+        const hpAnnivClearImg = async () => {
+            hpAnnivImg.value = '';
+            try { await localforage.removeItem('liubai_hp_anniv_img'); } catch (_) {}
+            try { if (window.__lbImg) window.__lbImg.setStr('liubai_hp_anniv_img_mirror', ''); } catch (_) {}
+        };
+
         const hpLoad = async () => {
             try {
                 const a = await localforage.getItem('liubai_hp_img1'); if (a) hpImg1.value = a;
@@ -28669,11 +29489,15 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
                 } else {
                     const bn = await localforage.getItem('liubai_hp_banner_img'); if (bn) hpBannerImg.value = bn;
                 }
-                const start = await localforage.getItem('liubai_hp_anniv_start');
-                if (start) hpAnnivDays.value = Math.max(0, Math.floor((Date.now() - new Date(start).getTime()) / 86400000));
+                const start = await localforage.getItem(HP_ANV_START);
+                if (start) hpAnnivDate.value = String(start);
+                const tit = await localforage.getItem(HP_ANV_TITLE);
+                if (tit) hpAnnivTitle.value = String(tit);
             } catch (e) {}
             // 名字跟随「偏好」里那个联系人，没填就叫 TA
             try { hpAnnivName.value = (profiles.them && profiles.them.name) ? profiles.them.name : 'TA'; } catch (e) { hpAnnivName.value = 'TA'; }
+            if (!hpAnnivTitle.value) hpAnnivTitle.value = '和 ' + hpAnnivName.value + ' 在一起';
+            hpAnnivRecalc();
         };
 
         const hpUpload = (n, e) => {
@@ -28801,27 +29625,25 @@ mood 写这一刻的气氛，例如 安静 / 开心 / 想你 / 下雨 / 深夜 /
             await calPersist(); calEditOpen.value = false;
         };
         const calSyncHome = async () => {
-            const e = calEvents.value.find(x => x.home) || calEvents.value.find(x => x.kind === '纪念日') || null;
-            if (e) {
-                hpAnnivName.value = e.name || '';
-                hpAnnivTitle.value = (e.kind === '纪念日') ? ('和 ' + e.name + ' 在一起') : (e.name + ' · ' + calKindLabel(e));
-                hpAnnivKind.value = calKindLabel(e);
-                const d = new Date(e.date + 'T00:00:00');
-                hpAnnivDays.value = isNaN(d.getTime()) ? 0 : Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
-                if (e.img) {
-                    hpAnnivImg.value = e.img;
-                    try { await localforage.setItem('liubai_hp_anniv_img', e.img); } catch (_) {}
-                    if (window.__lbImg) window.__lbImg.setStr('liubai_hp_anniv_img_mirror', await window.__lbImg.shrink(e.img, 520, .55));
+            // 首页纪念日卡已独立设置，日历里的日子不再覆盖天数 / 小字 / 背景图。
+            // 仅当从没设过独立起始日时，把旧的「放首页展示」那天沿用一次，避免天数突然归零。
+            try {
+                const st = await localforage.getItem(HP_ANV_START);
+                if (!st) {
+                    const e = calEvents.value.find(x => x.home) || calEvents.value.find(x => x.kind === '纪念日');
+                    if (e && e.date) {
+                        await localforage.setItem(HP_ANV_START, e.date);
+                        hpAnnivDate.value = e.date;
+                        hpAnnivRecalc();
+                        // 旧「放首页展示」那天的背景图也一并接过来，免得换了版本图就空了
+                        if (e.img) {
+                            hpAnnivImg.value = e.img;
+                            try { await localforage.setItem('liubai_hp_anniv_img', e.img); } catch (_) {}
+                            try { if (window.__lbImg) window.__lbImg.setStr('liubai_hp_anniv_img_mirror', await window.__lbImg.shrink(e.img, 520, .55)); } catch (_) {}
+                        }
+                    }
                 }
-            } else {
-                hpAnnivName.value = (profiles.them && profiles.them.name) ? profiles.them.name : 'TA';
-                hpAnnivTitle.value = '和 ' + hpAnnivName.value + ' 在一起';
-                hpAnnivKind.value = '纪念日';
-                try {
-                    const st = await localforage.getItem('liubai_hp_anniv_start');
-                    hpAnnivDays.value = st ? Math.max(0, Math.floor((Date.now() - new Date(st).getTime()) / 86400000)) : 0;
-                } catch (_) { hpAnnivDays.value = 0; }
-            }
+            } catch (_) {}
         };
         // 双份存档：同步镜像保文字（不带大图），IndexedDB 放完整；任一份空了都不许盖掉另一份
         const calPersist = async () => {
@@ -29529,29 +30351,6 @@ const mmBackMoments = () => { mmFromMoments.value = false; switchView('moments')
 const mmBigImg = ref('');
 const mmViewImg = (src) => { mmBigImg.value = src; };
 const mmEnter = () => { mmOpen.value = ''; switchView('moments'); };
-// 系统全屏里键盘弹出不会缩小布局视口，底部白卡就卡在键盘后面。
-// 用 visualViewport 量出键盘高度，让白卡整体上浮，并把按钮钉在卡底。
-const fsKbSync = () => {
-    try {
-        const vv = window.visualViewport;
-        const full = window.innerHeight || document.documentElement.clientHeight;
-        const vis = vv ? (vv.height + (vv.offsetTop || 0)) : full;
-        const kb = Math.max(0, Math.round(full - vis));
-        const root = document.documentElement;
-        root.style.setProperty('--kb-h', kb + 'px');
-        root.classList.toggle('kb-on', kb > 80);
-    } catch (e) {}
-};
-try {
-    if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', fsKbSync);
-        window.visualViewport.addEventListener('scroll', fsKbSync);
-    }
-    window.addEventListener('resize', fsKbSync);
-    window.addEventListener('focusin', () => setTimeout(fsKbSync, 260));
-    window.addEventListener('focusout', () => setTimeout(fsKbSync, 260));
-    fsKbSync();
-} catch (e) {}
 const mmClickEl = (id) => { const el = document.getElementById(id); if (el) el.click(); };
 
 // ---- 他每天自己发 1~2 条：打开时排好今天的时刻，到点轻轻发一条，刷新不重发 ----
@@ -29696,11 +30495,11 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
             if (v === 'mailbox') { mailboxView.value = 'list'; if (unreadLetters.value > 0) mailTab.value = 'inbox'; mailCheckSealed(); }
             if (v === 'companion') { cpShowMore.value = false; cpShowSticker.value = false; }
             if (v === 'journal') { jbView.value = 'closed'; jbPanel.value = ''; jbSel.value = ''; jbWxOpen.value = false; jbWho.value = 'me'; jbThemArm(); jbThemTick(); }
-            if (v === 'tarot') { trView.value = 'home'; trPhase.value = 'idle'; trCards.value = []; trDetail.value = null; trAiOn.value = false; trAiSummary.value = ''; trSavedId.value = ''; if (trShuffleTimer) { clearInterval(trShuffleTimer); trShuffleTimer = null; } }
+            if (v === 'tarot') { trView.value = 'home'; trPhase.value = 'idle'; trCards.value = []; trDetail.value = null; trAiOn.value = false; trAiSummary.value = ''; trAiErr.value = ''; trAiUsage.value = ''; trSavedId.value = ''; if (trShuffleTimer) { clearInterval(trShuffleTimer); trShuffleTimer = null; } }
             if (v === 'weather') { checkVirtualWeatherExpiry(); if (!myWeather.cityName && !myWeather.loading) locateAndFetchWeather(); }
             nextTick(() => {
                 if (window.lucide) lucide.createIcons();
-                if (v === 'chat') scrollChatToLatest();
+                if (v === 'chat') { scrollChatToLatest(); chatWallFix(); }
                 if (v === 'watch' && watchState.started) setTimeout(scrollWatchBottom, 0);
             });
         };
@@ -29755,105 +30554,6 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
         // <i> 被重建后 lucide 不会自动补，会留下空白；监听 homeIcons 变化重新扫描一次即可恢复。
         watch(() => JSON.stringify(Object.values(homeIcons || {}).map(v => (v && (v.img || v.icon)) || '')), () => { nextTick(() => { if (window.lucide) lucide.createIcons(); }); });
 
-        // ================= 强制全屏：网站自绘上下两条状态栏 =================
-        const fsBarsOn = computed(() => settings.forceFullscreen === true);
-        watch(fsBarsOn, (v) => { try { document.body.classList.toggle('fs-active', v); } catch (e) {} }, { immediate: true });
-        const fsTime = ref('--:--');
-        const fsDate = ref('');
-        const fsBattery = ref(null);      // null = 浏览器不给，绝不编数字
-        const fsCharging = ref(false);
-        const fsActive = ref(false);      // 真的在系统全屏里吗：只认浏览器事实，不认开关
-        const fsHint = ref('');           // '' 正常 / 'tap' 未全屏，点一下可重进 / 'quiet' 浏览器不支持
-        let fsBatObj = null, fsRetryBound = false, fsBusy = false;
-
-        const fsStandalone = () => {
-            try {
-                return !!(window.navigator.standalone ||
-                    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-                    (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches));
-            } catch (e) { return false; }
-        };
-        const fsInFull = () => {
-            try { return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement); }
-            catch (e) { return false; }
-        };
-        const fsTick = () => {
-            const d = new Date();
-            fsTime.value = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-            fsDate.value = (d.getMonth() + 1) + '月' + d.getDate() + '日 · 周' +
-                ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
-        };
-        const fsInitBattery = async () => {
-            try {
-                if (!navigator.getBattery) { fsBattery.value = null; return; }
-                fsBatObj = await navigator.getBattery();
-                const upd = () => {
-                    try { fsBattery.value = Math.round(fsBatObj.level * 100); fsCharging.value = !!fsBatObj.charging; }
-                    catch (e) { fsBattery.value = null; }
-                };
-                upd();
-                try { fsBatObj.addEventListener('levelchange', upd); fsBatObj.addEventListener('chargingchange', upd); } catch (e) {}
-            } catch (e) { fsBattery.value = null; }
-        };
-        // 进入全屏：带参数失败就再试无参数，老浏览器 / WebView 常只认后者
-        const fsEnter = async () => {
-            if (!settings.forceFullscreen || fsBusy) return;
-            if (fsStandalone()) { fsActive.value = true; fsHint.value = ''; return; }
-            if (fsInFull()) { fsActive.value = true; fsHint.value = ''; return; }
-            const el = document.documentElement;
-            const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-            if (!fn) { fsActive.value = false; fsHint.value = 'quiet'; return; }
-            fsBusy = true;
-            try {
-                try { await fn.call(el, { navigationUI: 'hide' }); }
-                catch (e) { await fn.call(el); }
-                fsActive.value = true; fsHint.value = '';
-            } catch (e2) {
-                // 失败也保持「可再点」，绝不挂一个假的已全屏标志
-                fsActive.value = false; fsHint.value = 'tap';
-            } finally { fsBusy = false; }
-        };
-        // 常驻重试：只要没真全屏，随便点一下页面都会再试一次（不再只绑一次就丢）
-        const fsRetry = (e) => {
-            if (!settings.forceFullscreen || fsBusy || fsActive.value || fsInFull() || fsStandalone()) return;
-            try { if (e && e.target && e.target.closest && e.target.closest('.fs-exit')) return; } catch (_) {}
-            fsEnter();
-        };
-        const fsBindRetry = () => {
-            if (fsRetryBound) return;
-            fsRetryBound = true;
-            document.addEventListener('pointerdown', fsRetry, false);
-            document.addEventListener('click', fsRetry, false);
-        };
-        const fsExit = () => {
-            try {
-                const fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-                if (fsInFull() && fn) { const r = fn.call(document); if (r && r.catch) r.catch(() => {}); }
-            } catch (e) {}
-            fsActive.value = false; fsHint.value = '';
-        };
-        const fsToggle = () => {
-            settings.forceFullscreen = !settings.forceFullscreen;
-            if (settings.forceFullscreen) fsEnter(); else fsExit();
-            saveAll();
-        };
-        const fsOnFullChange = () => {
-            const inFs = fsInFull();
-            fsActive.value = inFs || fsStandalone();
-            if (!settings.forceFullscreen) { fsHint.value = ''; return; }
-            // ESC / 手势退出后：如实显示「轻点进入全屏」，点屏幕就能重进
-            fsHint.value = inFs ? '' : 'tap';
-        };
-        const fsBoot = () => {
-            fsTick(); setInterval(fsTick, 30000);
-            fsInitBattery();
-            document.addEventListener('fullscreenchange', fsOnFullChange);
-            document.addEventListener('webkitfullscreenchange', fsOnFullChange);
-            fsActive.value = fsInFull() || fsStandalone();
-            fsBindRetry();
-            if (settings.forceFullscreen && !fsActive.value) fsHint.value = 'tap';
-        };
-
         onMounted(async () => {
             try { localStorage.removeItem('liubai_anniversary_string'); } catch (e) {}
             loadSiteIcon();
@@ -29877,7 +30577,6 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
             await callLiveRestore();          // 上一通没挂断的电话，刷新后接着打
             await calLoad();
             calCheckNotice();
-            fsBoot();
             await spLoad(); spCheck(); spDailyTick();
             await wxCareLoad(); wxCareJudge();
             await aiGlobalLoad(); aiGlobalResetDay();
@@ -29885,6 +30584,7 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
             stateBoot();         // 他的状态：恢复上次状态、补上过期的刷新
             habitBoot();         // 作息自习：静默开记
             kaResume();          // 上次没发完的话，这次打开接着发
+            remindResume();      // 没结算完的提醒卡，刷新后接着给结果
             await loadWeatherData();
             checkOfflineLetter();
             await loadWatchHistory();
@@ -29914,6 +30614,7 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
                         if (wc) { wc.style.maxHeight = ''; wc.scrollTop = wc.scrollHeight; }
                     } else {
                         app.style.height = '';
+                        chatWallFix();   // 只在键盘收起、布局稳定时重算，弹出期间不动变量
                     }
                 };
                 window.visualViewport.addEventListener('resize', handleKeyboard);
@@ -29921,6 +30622,7 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
                 // 聚焦/失焦时重排并分次延时纠偏（各家浏览器上报时机不同）
                 document.addEventListener('focusin', (e) => {
                     if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) {
+                        if (e.target.classList && e.target.classList.contains('chat-input')) chatJumpBottom();
                         [0, 80, 180, 320, 600].forEach(d => setTimeout(handleKeyboard, d));
                     }
                 });
@@ -30232,6 +30934,96 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
         watch(moments, () => { biliPurgeMoments(); }, { deep: true });
         biliPurgeMoments();
 
+        // ================= [MOD-27] 三个点面板分页 + 提醒小卡片 =================
+        const morePager = ref(null);
+        const morePage = ref(0);
+        const onMorePagerScroll = () => {
+            const el = morePager.value; if (!el) return;
+            const w = el.clientWidth || 1;
+            morePage.value = Math.max(0, Math.min(1, Math.round(el.scrollLeft / w)));
+        };
+        const moreGoPage = (i) => {
+            const el = morePager.value; if (!el) return;
+            el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
+            morePage.value = i;
+        };
+        watch(showMorePanel, (v) => {
+            if (v) nextTick(() => { if (morePager.value) { morePager.value.scrollLeft = 0; morePage.value = 0; } });
+        });
+
+        const _rmSvg = (body) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
+        const REMIND_ITEMS = [
+            { k:'吃饭', line:'记得好好吃饭，别饿着', svg:_rmSvg('<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M2 11h20M8 7.5c0-1 1-1.4 1-2.5M13 7.5c0-1 1-1.4 1-2.5"/>') },
+            { k:'喝水', line:'喝口水吧，别渴着', svg:_rmSvg('<path d="M6 4h12l-1.2 15.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8z"/><path d="M6.3 9h11.4"/>') },
+            { k:'睡觉', line:'早点睡，别熬太晚', svg:_rmSvg('<path d="M19.6 15.8A8.1 8.1 0 0 1 9 5.1a8.2 8.2 0 1 0 10.6 10.7z"/>') },
+            { k:'起床', line:'该起来啦，别赖床', svg:_rmSvg('<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5L17 7M7 17l-1.5 1.5"/>') },
+            { k:'吃药', line:'记得按时吃药哦', svg:_rmSvg('<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/>') },
+            { k:'添衣', line:'外面凉，多穿一件', svg:_rmSvg('<path d="M9 4l3 2 3-2 5 3-2 4-2-1v10H8V10L6 11 4 7z"/>') },
+            { k:'别熬夜', line:'今晚别熬夜了，好不好', svg:_rmSvg('<circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.1 1.8"/>') },
+            { k:'歇会儿', line:'先歇一会儿，别太累', svg:_rmSvg('<path d="M12 20.3C7.2 17.2 4.2 14.1 4.2 10.6A4.1 4.1 0 0 1 12 8.1a4.1 4.1 0 0 1 7.8 2.5c0 3.5-3 6.6-7.8 9.7z"/>') }
+        ];
+        const REMIND_AGREE = [
+            '好，听宝宝的，这就去{k}。',
+            '知道啦，{k}这就安排上 ✦',
+            '嗯，宝宝说了算，我现在就{k}。',
+            '收到，马上去{k}，别念叨啦。'
+        ];
+        const REMIND_REFUSE = [
+            '宝宝现在真的好忙，一会回你。',
+            '等一下宝宝',
+            '宝宝我忙完了马上来找你',
+            '宝宝先别急，我这边走不开。',
+            '再等我一小会儿，宝宝。',
+            '手上有点事，忙完立刻回来找你。'
+        ];
+        let _rmLastRefuse = -1;
+        const remindOpen = ref(false);
+        const remindOpenPanel = () => {
+            showMorePanel.value = false;
+            remindOpen.value = true;
+        };
+        const remindResolve = (m, delay) => {
+            const wait = delay == null ? 700 + Math.floor(Math.random() * 800) : delay;
+            setTimeout(() => {
+                const cur = messages.value.find(x => x.id === m.id);
+                if (!cur || cur.type !== 'remind' || cur.state !== 'waiting') return;
+                const agree = Math.random() * 100 < 50;
+                let line;
+                if (agree) {
+                    line = REMIND_AGREE[Math.floor(Math.random() * REMIND_AGREE.length)].replace(/{k}/g, cur.kind || '');
+                } else {
+                    let i = Math.floor(Math.random() * REMIND_REFUSE.length);
+                    if (i === _rmLastRefuse && REMIND_REFUSE.length > 1) i = (i + 1) % REMIND_REFUSE.length;
+                    _rmLastRefuse = i; line = REMIND_REFUSE[i];
+                }
+                cur.state = agree ? 'agreed' : 'refused';
+                cur.reply = line;
+                themPush({ id: genId(), sender: 'them', type: 'text',
+                    content: line, timestamp: Date.now(), remindReply: true });
+                try { playTone('recv'); } catch (e) {}
+                try { scrollToBottom(); } catch (e) {}
+                try { saveAll(); } catch (e) {}
+            }, wait);
+        };
+        const remindSend = (it) => {
+            if (!it) return;
+            remindOpen.value = false;
+            showMorePanel.value = false;
+            const m = { id: genId(), sender: 'me', type: 'remind', kind: it.k, line: it.line,
+                state: 'waiting', reply: '', timestamp: Date.now() };
+            themPush(m);
+            try { playTone('send'); } catch (e) {}
+            try { scrollToBottom(); } catch (e) {}
+            try { saveAll(); } catch (e) {}
+            remindResolve(m);
+        };
+        // 刷新时若还卡在「正在想」，接着把它结算掉，不留永远转圈的车
+        const remindResume = () => {
+            messages.value.forEach(m => {
+                if (m && m.type === 'remind' && m.state === 'waiting') remindResolve(m, 400 + Math.floor(Math.random() * 600));
+            });
+        };
+
         return {
             aiGlobalState, aiGlobalToday, aiGlobalOn, aiGlobalManual, aiGlobalTick, aiGlobalRun, aiGlobalLoad, aiGlobalSave, aiGlobalPass, aiGlobalAllowed, aiGlobalNote, aiGlobalResetDay, aiToast, aiSay, aiActionPrompt, aiParseAction, aiBuildContext, aiRequest, aiRunAction, aiStateBrief,
             // 全局 AI 的四项能力写死在这里，偏好页不再展示、不给调
@@ -30247,12 +31039,14 @@ Promise.resolve(mmLoadDone).then(mmAutoStart).catch(mmAutoStart);
             patOpenEditor, patSaveCard, patDelete, patPickFromLibrary, patViewCard, patOpenPicker, patPickFromChat, patGoManage, patSend,
             openCardEditor, saveCard, deleteCard, toggleCardEnable, addNewGroup, editGroupName, deleteGroup, setGroupColor, totalCardsCount,
             globalWallpaper, chatWallpaper, customBubbleCSS, customFontUrl, setWallpaper, clearWallpaper, applyBubbleCSS, applyFontUrl,
+            chatJumpBottom, chatWallFix,
             homeIcons, setHomeIcon, clearHomeIcon, hpIconErr, hpIconGuard,
             watchHistory, clearWatchHistory, playHistory,
             chatState, switchView, handleSend, forceReply, deleteMsg, editName, editAvatar, shouldShowAvatar, formatTime,
             sparkMode, sparkPhase, sparkCand, sparkPeek, sparkCollapsed, sparkQueueMore, sparkPast, sparkToggle, sparkDismiss, sparkTogglePeek, sparkToggleFold, sparkResetView, sparkLineText, sparkTalk, sparkThem, sparkThoughts, sparkRound, sparkAbort, sparkReplyDelay, sparkStepMs,
             themStateNow, themStateLabel, stateOfflineRate, stateRefresh, stateScan, toggleStateMode,
-            toggleSearch, executeSearch, jumpSearch, toggleDarkMode, toggleSound, clearChat, exportData, importData, diagnoseStorage, cleanOrphanKeys,
+            wakeBarShow, wakeBusy, wakeReplyText, wakeToast, wakeAskOnline, wakeDismiss,
+            toggleSearch, executeSearch, jumpSearch, toggleDarkMode, toggleSound, clearChat, exportData, importData, exportChatJson, importChatLog, diagnoseStorage, cleanOrphanKeys,
             storageInfo, boostStorage, requestPersist,
             statData, replyMinDelay, replyMaxDelay, replyMinCount, replyMaxCount,
             stickers, showMorePanel, chatSettingsOpen, openChatSettings, toggleBlockThem, maybeCallFromReply, incomingVideoCall, blockedBang, blockedMoodRateNow, blockedMoodHit, blockedMoodDelayMs, themSendBlockedMood, showStickerPanel, showRedPacketModal, openedRP, newRP,
@@ -30380,7 +31174,6 @@ mensFmtDate, mensHasRecord, mensToggleSymptom,
             jbToast, jbSaved, jbItemH, jbWho, jbSetWho, jbThemWrite, jbThemBusy, jbThemHasText, jbThemAuto, jbToggleThemAuto, jbThemWaitText,
             jbThemArm, jbThemTick,
             toggleKeepAlive, kaResume, pendingReply,
-        fsBarsOn, fsTime, fsDate, fsBattery, fsCharging, fsActive, fsHint, fsEnter, fsToggle,
         habitTarget, habitDaysDone, habitReady, habitOpenText, habitTalkText, habitNowPct, habitSetDays, habitReset,
         habitPctTable, habitOnlinePct,
             jbMoods, jbWxList, jbWx, jbWxOpen, jbPanel, jbArtList, jbFileInput,
@@ -30391,7 +31184,7 @@ mensFmtDate, mensHasRecord, mensToggleSymptom,
             jbTogglePanel, jbAddArt, jbAddSticker, jbPickPhoto, jbOnPhoto,
             jbStartDrag, jbRotItem, jbScaleItem, jbDelItem, jbOpenWx, jbSaveWx, jbSaveNow,
             TR_BACK_INNER, TR_SPREADS, trSpreads, trView, trPhase, trSpreadKey, trCards, trHistory, trDetail,
-            trNoteOpen, trNoteText, trAiOn, trAiBusy, trSavedId, trDeleted, trShuffleT, trShuffleStyle,
+            trNoteOpen, trNoteText, trAiOn, trAiBusy, trAiErr, trAiUsage, trSavedId, trDeleted, trShuffleT, trShuffleStyle,
             TR_DECK, trSuits, trDeckFilter, trDeckQuery, trDeckGroups, trDeckTotal, trDeckCard, trDeckRev,
             trDeckCardOf, trDeckFlat, trDeckIdx, trStepCard, trOpenDeck, trOpenCard, trCloseCard,
             trCardSVG, trMsgCardSVG, trMsgCards, trSpreadName, trSpreadDef, trDef, trNeed, trLayout, trHeaderTitle, trHint, trFmtTime, trFmtClock,
@@ -30405,7 +31198,8 @@ mensFmtDate, mensHasRecord, mensToggleSymptom,
             snOverTitle, snOverSub, snDir, snTogglePause, snStart, snNewGame, snStartGame, snClose,
             snTouchStart, snTouchMove, snTouchEnd, snDraw, snResize, snSetupCanvas, snDirMe, snNextDirMe,
             hpBannerSrc, hpBannerImg, hpBannerPick, hpBannerDown, hpBannerUp, hpBannerReset, hpFileBanner,
-            hpPage, hpFront, hpEight, hpImg1, hpImg2, hpImg3, hpAnnivImg, hpAnnivName, hpAnnivDays,
+            hpPage, hpFront, hpEight, hpImg1, hpImg2, hpImg3, hpAnnivImg, hpAnnivName, hpAnnivDays, hpAnnivTitle,
+            hpAnnivDate, hpAnnivSetOpen, hpAnnivDraft, hpAnnivOpenSet, hpAnnivSave, hpAnnivClearImg,
             hrHouseLines, hrTicks, hrZodiacs, hrCardinals, hrPlanets, hrAspects, hrAngle,
             hrPhase, hrQuestion, hrHistory, hrHistoryOpen, hrLast, hrTodayCount, hrBondNow,
             hrDraw, hrBuild, hrOpenHistory, hrCloseHistory, hrExit, hrFmtTime,
@@ -30446,6 +31240,9 @@ mensFmtDate, mensHasRecord, mensToggleSymptom,
             rdDanmuOn, rdDanmus, rdLineMode, rdDanmuSpeed, rdSpeedLabel, rdCycleDanmuSpeed, rdImportOpen, rdImportTab, rdImportTitle, rdImportAuthor, rdImportText, rdAppendId, rdBusy, rdErr, rdToast,
             rdBookPages, rdBookPct, rdFmtNum, rdBack, rdBackToShelf, rdOpenBook, rdTurn, rdInvite, rdInviteSent, rdInviteFromChat, rdOpenFromInvite,
             rdOpenImport, rdSaveText, rdOnFile, rdDeleteBook, rdPushDanmu, rdPickLine, rdSaveBooks, rdSaveState,
+            REMIND_ITEMS, REMIND_AGREE, REMIND_REFUSE, remindOpen, remindOpenPanel, remindSend, remindResolve, remindResume,
+            morePager, morePage, onMorePagerScroll, moreGoPage,
+            ECHO_PCT, echoRateNow, echoFragment, echoLine, echoMaybe,
         };
     }
 }).mount('#app');
